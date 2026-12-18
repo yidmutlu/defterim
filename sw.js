@@ -1,15 +1,16 @@
 // Defterim — made by yid.
 // The app opens from the copy stored on the phone, so it works with no internet.
 // When online, the page itself (index.html) is fetched fresh first, so updates show up right away.
-const CACHE = 'defterim-v10';
+const CACHE = 'defterim-v11';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VOICE = 'defterim-voice'; // the downloaded French voice lives in its own store and is kept across updates
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith(VOICE)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -19,6 +20,19 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('version.json')) return; // always straight from the internet
+
+  // Voice files: from the phone's voice store when downloaded, otherwise the internet.
+  if (url.pathname.includes('/voice/')) {
+    e.respondWith((async () => {
+      for (const k of await caches.keys()) {
+        if (!k.startsWith(VOICE)) continue;
+        const hit = await (await caches.open(k)).match(req, { ignoreSearch: true });
+        if (hit) return hit;
+      }
+      try { return await fetch(req); } catch (_) { return new Response('Offline', { status: 503 }); }
+    })());
+    return;
+  }
 
   // The page: try the internet briefly (fresh version), otherwise the stored copy.
   if (req.mode === 'navigate') {

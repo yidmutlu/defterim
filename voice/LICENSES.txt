@@ -1,0 +1,7 @@
+Defterim built-in French voice — made by yid.
+
+- Piper text-to-speech voices (MIT) — https://github.com/rhasspy/piper
+- Voice "fr_FR-siwis-medium": SIWIS French Speech Synthesis Database, CC BY 4.0,
+  University of Edinburgh — https://datashare.is.ed.ac.uk/handle/10283/2353
+- piper-wasm phonemizer (MIT, @diffusionstudio/piper-wasm), includes espeak-ng data
+- onnxruntime-web 1.18.0 (MIT, Microsoft)

@@ -233,6 +233,17 @@ select{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:var(--pa
 .cbst{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 4px}
 .cbst::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
 .cbst.ok::before{background:#61c554}.cbst.wait::before{background:#f4bf4f}.cbst.err::before{background:#ec6a5e}.cbst.busy::before{background:#f4bf4f;animation:twinkle 1s infinite}
+.vb{background:var(--paper);border-radius:16px;padding:14px;margin-bottom:6px}
+.vb-h{display:flex;gap:12px;align-items:center}
+.vb .seg3 button.on{background:var(--acc);color:#fff}
+.vb-h b{display:block;font-size:16px}.vb-h small{color:var(--muted);font-size:13px}
+.vb-ic{font-size:26px;width:44px;height:44px;border-radius:14px;background:var(--acc-soft);display:grid;place-items:center;flex:0 0 auto}
+.vbar{position:relative;height:30px;border-radius:999px;background:var(--bg2);overflow:hidden;margin-top:10px}
+.vbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);transition:width .3s}
+.vbar span{position:relative;display:block;text-align:center;line-height:30px;font-size:13px;font-weight:600}
+.vpromo{display:flex;align-items:center;gap:10px;background:var(--acc-soft);border-radius:18px;padding:10px 6px 10px 10px;margin-top:16px;animation:aIn .5s var(--ease) both}
+.vpromo div{flex:1;min-width:0}.vpromo b{display:block;font-size:15px}.vpromo small{color:var(--ink2);font-size:12.5px}
+.vpromo .vb-ic{background:var(--paper)}
 .vhelp{font-size:13px!important;color:var(--muted)!important;margin:8px 0 0!important}
 input[type=range]{padding:0;height:28px;box-shadow:none;background:none;accent-color:var(--acc)}
 
@@ -291,6 +302,12 @@ nav button.on svg{transform:scale(1.08)}
     <div class="stats">
       <div class="stat"><b id="sTotal">0</b><span>words &amp; phrases</span></div>
       <div class="stat hot"><b id="sDone">0</b><span>learned</span></div>
+    </div>
+    <div class="vpromo" id="vPromo" hidden>
+      <span class="vb-ic">🎧</span>
+      <div><b>Hear French even on silent</b><small>Get the built-in female voice (100 MB, once)</small></div>
+      <button class="btn sm" id="vPromoGo">Get</button>
+      <button class="icon" id="vPromoX" aria-label="Hide">✕</button>
     </div>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -418,14 +435,28 @@ nav button.on svg{transform:scale(1.08)}
 
     <h3 class="rv">Voice</h3>
     <div class="box rv">
-      <p>French is read by your iPhone's own voices, so it works offline too.</p>
-      <label class="field" style="margin-top:0">French voice</label>
-      <select id="voiceSel"></select>
-      <p id="voiceHelp" class="vhelp"></p>
+      <div class="vb" id="vb">
+        <div class="vb-h"><span class="vb-ic">🎧</span><div><b>Built-in French voice</b><small>female · works offline · plays even on silent</small></div></div>
+        <div id="vbGet">
+          <p class="vhelp" style="margin:10px 0!important">One-time download, about 100 MB. Best on Wi-Fi.</p>
+          <button class="btn block" id="vbDl">Download voice</button>
+          <div class="vbar" id="vbBar" hidden><i></i><span></span></div>
+        </div>
+        <div id="vbOk" hidden>
+          <label class="field">Read French with</label>
+          <div class="seg3" id="vMode"><button data-m="builtin">🎧 Built-in (female)</button><button data-m="iphone">📱 iPhone voice</button></div>
+        </div>
+      </div>
+      <div id="iphoneVoice">
+        <label class="field">iPhone voice</label>
+        <select id="voiceSel"></select>
+        <p id="voiceHelp" class="vhelp"></p>
+      </div>
       <label class="field">Speaking speed</label>
       <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.9">
       <button class="btn block soft" id="testVoice" style="margin-top:10px">Listen: « Je voudrais un café »</button>
     </div>
+    <button class="btn block danger rv" id="vbDel" style="margin-top:6px;height:40px;font-size:14.5px" hidden>Remove built-in voice (frees ~100 MB)</button>
     <button class="btn block soft rv" id="upd" style="margin-top:14px">Check for updates</button>
     <button class="btn block danger rv" id="wipe" style="margin-top:6px">Move all words to trash</button>
     <div class="sig"><span class="mono">yid</span><br><b>Defterim</b> · made by yid · est. 2026<br>a little French notebook<br><span class="ver"></span></div>
@@ -469,6 +500,7 @@ nav button.on svg{transform:scale(1.08)}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="voice/engine.js"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -584,7 +616,34 @@ function unlockAudio() {
 document.addEventListener('visibilitychange', () => { if (!keepAlive) return; if (document.hidden) keepAlive.pause(); });
 
 var speakTimer = null, lastUtter = null;
+// ---------- built-in (offline, female) voice: plays as a normal sound, so the silent switch doesn't mute it ----------
+var vReady = false, voiceEl = null, voiceTok = 0, voicePrimed = false;
+function useBuiltin() { return vReady && db.settings.voiceMode !== 'iphone' && window.FrVoice; }
+function primeVoiceEl() {
+  // an audio element started inside a tap may play again later without a tap
+  if (!voiceEl) { voiceEl = new Audio(); voiceEl.setAttribute('playsinline', ''); voiceEl.setAttribute('webkit-playsinline', ''); voiceEl.preload = 'auto'; }
+  if (voicePrimed) return;
+  voicePrimed = true; voiceEl.src = silentWavUrl(); const p = voiceEl.play(); if (p) p.then(() => voiceEl.pause()).catch(() => { voicePrimed = false; });
+}
+async function sayBuiltin(text) {
+  const tok = ++voiceTok;
+  try { speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+  if (voiceEl) voiceEl.pause();
+  const blob = await FrVoice.synth(text, (db.settings.rate || 0.9) / 0.9);
+  if (tok !== voiceTok || !blob) return true;
+  if (!voiceEl) primeVoiceEl();
+  if (voiceEl.dataset.url) URL.revokeObjectURL(voiceEl.dataset.url);
+  voiceEl.dataset.url = voiceEl.src = URL.createObjectURL(blob);
+  await voiceEl.play();
+  return true;
+}
 function say(text) {
+  if (!text) return;
+  unlockAudio(); primeVoiceEl();
+  if (useBuiltin()) { sayBuiltin(text).catch(err => { console.warn('built-in voice', err); sayIphone(text); }); return; }
+  sayIphone(text);
+}
+function sayIphone(text) {
   if (!('speechSynthesis' in window) || !text) return;
   unlockAudio();
   if (!frVoices.length) pickVoice();
@@ -971,6 +1030,38 @@ $('#imp').onchange = async e => {
 $('#rate').value = db.settings.rate || 0.9;
 $('#rate').oninput = e => { db.settings.rate = +e.target.value; save(); };
 $('#testVoice').onclick = () => say('Je voudrais un café, s’il vous plaît.');
+
+// ---------- built-in voice: download & choose ----------
+async function renderVoiceBox() {
+  vReady = !!(window.FrVoice && await FrVoice.isDownloaded());
+  $('#vbGet').hidden = vReady; $('#vbOk').hidden = !vReady; $('#vbDel').hidden = !vReady;
+  const m = db.settings.voiceMode === 'iphone' ? 'iphone' : 'builtin';
+  $$('#vMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#iphoneVoice').hidden = vReady && m === 'builtin';
+  $('#vPromo').hidden = vReady || !window.FrVoice || localStorage.getItem('defterim.vpromo') === 'x';
+  if (vReady && m === 'builtin') setTimeout(() => FrVoice.init().catch(() => {}), 800); // warm up
+}
+let vDownloading = false;
+async function downloadVoice() {
+  if (vDownloading) return; if (!navigator.onLine) { toast('Connect to the internet to download'); return; }
+  vDownloading = true; go2more();
+  const bar = $('#vbBar'); bar.hidden = false; $('#vbDl').hidden = true;
+  try {
+    await FrVoice.download(p => { bar.querySelector('i').style.width = (p * 100).toFixed(1) + '%'; bar.querySelector('span').textContent = 'Downloading… ' + Math.round(p * 100) + '%'; });
+    db.settings.voiceMode = 'builtin'; save();
+    bar.querySelector('span').textContent = 'Getting the voice ready…';
+    await FrVoice.init();
+    await renderVoiceBox(); toast('French voice ready ✓'); say('Bonjour ! Je suis prête.');
+  } catch (e) { console.warn(e); toast('Download stopped, tap to try again'); }
+  finally { vDownloading = false; bar.hidden = true; $('#vbDl').hidden = false; }
+}
+function go2more() { if ($('#s-more').hidden) { $('#nav button[data-tab=more]').click(); setTimeout(() => $('#vb').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350); } }
+$('#vbDl').onclick = downloadVoice;
+$('#vPromoGo').onclick = downloadVoice;
+$('#vPromoX').onclick = () => { localStorage.setItem('defterim.vpromo', 'x'); $('#vPromo').hidden = true; };
+$('#vMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; db.settings.voiceMode = b.dataset.m; save(); renderVoiceBox().then(() => say('Bonjour !')); });
+$('#vbDel').onclick = async () => { if (!confirm('Remove the built-in French voice? You can download it again later.')) return; await FrVoice.remove(); await renderVoiceBox(); toast('Built-in voice removed'); };
+renderVoiceBox();
 $('#wipe').onclick = () => {
   if (!db.words.length) return;
   if (!confirm(`Move all ${db.words.length} words to the trash? You can restore them from Trash for 30 days.`)) return;
@@ -984,12 +1075,12 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 10;
+const VERSION = 11;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
   try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {}
-  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  try { for (const k of await caches.keys()) if (!k.startsWith('defterim-voice')) await caches.delete(k); } catch (e) {}
   location.reload();
 }
 async function checkUpdate(manual) {
