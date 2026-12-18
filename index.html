@@ -150,6 +150,7 @@ textarea{resize:none}
 .sig{text-align:center;margin:40px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
 .sig .mono{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);font-family:var(--serif);font-style:italic;font-size:15px;color:var(--acc-text);margin-bottom:6px}
 .sig b{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--ink2)}
+.sig .ver{font-size:11.5px;opacity:.7}
 
 /* practice home */
 .dir{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:18px;padding:8px 8px 8px 16px}
@@ -271,7 +272,7 @@ nav button.on svg{transform:scale(1.08)}
     </div>
     <div class="chips" id="chips"></div>
     <div class="list" id="list"></div>
-    <div class="sig"><span class="mono">yid</span><br><b>Defterim</b> · made by yid · est. 2026</div>
+    <div class="sig"><span class="mono">yid</span><br><b>Defterim</b> · made by yid · est. 2026<br><span class="ver"></span></div>
   </section>
 
   <!-- ===== PRACTICE: home ===== -->
@@ -372,8 +373,9 @@ nav button.on svg{transform:scale(1.08)}
       <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.9">
       <button class="btn block soft" id="testVoice" style="margin-top:10px">Listen: « Je voudrais un café »</button>
     </div>
-    <button class="btn block danger rv" id="wipe" style="margin-top:14px">Delete all words</button>
-    <div class="sig"><span class="mono">yid</span><br><b>Defterim</b> · made by yid · est. 2026<br>a little French notebook</div>
+    <button class="btn block soft rv" id="upd" style="margin-top:14px">Check for updates</button>
+    <button class="btn block danger rv" id="wipe" style="margin-top:6px">Delete all words</button>
+    <div class="sig"><span class="mono">yid</span><br><b>Defterim</b> · made by yid · est. 2026<br>a little French notebook<br><span class="ver"></span></div>
   </section>
 </main>
 
@@ -792,10 +794,35 @@ $('#wipe').onclick = () => {
 // ---------- start ----------
 renderStats(); renderList(); show('words');
 requestAnimationFrame(placeNav);
+// ---------- updates ----------
+// Every open (and every return to the app) asks the site which version is newest.
+// If it is newer than this one, the stored copy is replaced and the app reloads itself.
+const VERSION = 5;
+$$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
+async function freshStart(msg) {
+  if (msg) toast(msg);
+  try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  location.reload();
+}
+async function checkUpdate(manual) {
+  if (!navigator.onLine && !manual) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.json()).version;
+    if (v > VERSION) {
+      if (sessionStorage.updTried == v) return; // don't loop if the site is still serving an old copy
+      sessionStorage.updTried = v; freshStart('Updating…');
+    } else if (manual) toast('You have the latest version ✓');
+  } catch (e) { if (manual) toast("You're offline, try again later"); }
+}
+$('#upd').onclick = () => checkUpdate(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); });
+  checkUpdate();
 }
 })();
 </script>
