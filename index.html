@@ -132,6 +132,10 @@ textarea{resize:none}
 .seg3{display:flex;background:var(--bg2);border-radius:16px;padding:4px;gap:4px}
 .seg3 button{flex:1;border:0;background:none;border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:600;color:var(--ink2);transition:background .2s,color .2s}
 .seg3 button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.mboth,.qboth{display:flex;flex-direction:column;gap:3px}
+.qboth{align-items:center;gap:6px}
+.qboth .ml{font-size:.82em}
+.mboth .ml{line-height:1.3}
 .q .ask{display:block;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-text);margin-bottom:8px}
 .item .ex{font-size:14px;color:var(--muted);font-style:italic;margin-top:8px;padding-left:10px;border-left:2px solid var(--acc-soft)}
 .item .tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted);background:var(--card);border-radius:999px;padding:2px 9px}
@@ -291,7 +295,7 @@ nav button.on svg{transform:scale(1.08)}
     </div>
 
     <div class="label">Quiz asks in</div>
-    <div class="seg3" id="qLang"><button data-l="en" class="on">🇬🇧 English</button><button data-l="tr">🇹🇷 Türkçe</button><button data-l="mix">Mixed</button></div>
+    <div class="seg3" id="qLang"><button data-l="en" class="on">🇬🇧 English</button><button data-l="tr">🇹🇷 Türkçe</button><button data-l="mix">Both 🇬🇧🇹🇷</button></div>
 
     <div class="label">List</div>
     <div class="pick" id="pick"></div>
@@ -651,7 +655,8 @@ $('#swap').onclick = () => {
 
 // ---------- session ----------
 let mode = null; // 'cards' | 'quiz' | 'done'
-function stopSession() { mode = null; cur = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+let run = 0; // bumps on every start/exit so old timers from a previous round are ignored
+function stopSession() { run++; mode = null; cur = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 function exitSession() { haptic(); stopSession(); renderPick(); show('practice'); }
 $$('[data-exit]').forEach(b => b.onclick = exitSession);
 
@@ -660,7 +665,7 @@ let deck = [], di = 0, cur = null, flipped = false, seen = 0, knew = 0, total = 
 function startCards() {
   const pool = poolFor(pickList);
   if (!pool.length) { toast('This list is empty'); return; }
-  mode = 'cards';
+  mode = 'cards'; run++;
   deck = shuffle(pool).sort((a, b) => (a.level || 0) - (b.level || 0)); total = deck.length;
   di = 0; seen = 0; knew = 0;
   show('cards'); showCard();
@@ -691,7 +696,7 @@ function grade(ok, dir) {
   const f = $('#flash'), d = dir ?? (ok ? 1 : -1);
   f.classList.remove('enter'); f.style.transition = 'transform .4s var(--ease), opacity .35s';
   f.style.transform = `translateX(${d * 130}%) rotate(${d * 18}deg)`; f.style.opacity = 0;
-  cur = null; setTimeout(() => { if (mode === 'cards') { di++; showCard(); } }, 320);
+  cur = null; const r = run; setTimeout(() => { if (mode === 'cards' && r === run) { di++; showCard(); } }, 320);
 }
 (() => {
   const st = $('#stage'), f = $('#flash'); let x0 = 0, y0 = 0, dx = 0, drag = false, moved = false, id = null;
@@ -721,7 +726,7 @@ let qz = [], qi = 0, qScore = 0, qPool = [], qLock = false;
 function startQuiz() {
   qPool = poolFor(pickList).filter(w => qLang === 'mix' ? (hasL(w, 'en') || hasL(w, 'tr')) : hasL(w, qLang));
   if (qPool.length < 4) { toast(qLang === 'tr' ? 'A quiz needs 4 words with a Türkçe meaning' : qLang === 'en' ? 'A quiz needs 4 words with an English meaning' : 'A quiz needs at least 4 words'); return; }
-  mode = 'quiz';
+  mode = 'quiz'; run++;
   qz = shuffle(shuffle(qPool).sort((a, b) => (a.level || 0) - (b.level || 0)).slice(0, 10)); qi = 0; qScore = 0;
   show('quiz'); showQ();
 }
@@ -729,15 +734,23 @@ function showQ() {
   if (qi >= qz.length) return finish();
   qLock = false;
   const w = qz[qi];
-  const langs = qLang === 'mix' ? ['en', 'tr'].filter(l => hasL(w, l)) : [qLang];
-  let L = langs[Math.random() * langs.length | 0];
-  // make sure there are enough other words in this language for 4 choices
-  if (qPool.filter(x => hasL(x, L)).length < 4 && langs.length > 1) L = langs.find(l => l !== L);
-  const ans = frFirst ? w[L] : w.fr, pick = x => frFirst ? x[L] : x.fr, opts = [ans];
-  for (const o of shuffle(qPool)) { if (o === w || (frFirst && !hasL(o, L))) continue; const v = pick(o); if (!opts.some(x => norm(x) === norm(v))) opts.push(v); if (opts.length === 4) break; }
-  const flag = L === 'en' ? '🇬🇧 English' : '🇹🇷 Türkçe';
-  $('#qQ').innerHTML = frFirst ? `<span class="ask">pick the ${flag} meaning</span>${esc(w.fr)}` : `<span class="ask">${flag} → 🇫🇷 French</span>${esc(w[L])}`;
-  $('#qOpts').innerHTML = shuffle(opts).map((o, i) => `<button class="opt" style="animation-delay:${i * 55}ms" data-ok="${o === ans ? 1 : 0}">${esc(o)}<span class="dot"></span></button>`).join('');
+  // each choice: k = text used to spot duplicates, h = what is shown
+  const both = x => [hasL(x, 'en') && `<span class="ml">🇬🇧 ${esc(x.en)}</span>`, hasL(x, 'tr') && `<span class="ml">🇹🇷 ${esc(x.tr)}</span>`].filter(Boolean).join('');
+  let ask, q, mk;
+  if (qLang === 'mix') { // Both: English and Türkçe together
+    ask = frFirst ? 'pick the meaning 🇬🇧🇹🇷' : '🇬🇧🇹🇷 → 🇫🇷 French';
+    q = frFirst ? esc(w.fr) : `<span class="qboth">${both(w)}</span>`;
+    mk = x => frFirst ? { k: meanText(x), h: `<span class="mboth">${both(x)}</span>` } : { k: x.fr, h: esc(x.fr) };
+  } else {
+    const L = qLang, flag = L === 'en' ? '🇬🇧 English' : '🇹🇷 Türkçe';
+    ask = frFirst ? `pick the ${flag} meaning` : `${flag} → 🇫🇷 French`;
+    q = esc(frFirst ? w.fr : w[L]);
+    mk = x => frFirst ? { k: x[L], h: esc(x[L]) } : { k: x.fr, h: esc(x.fr) };
+  }
+  const ans = mk(w), opts = [ans];
+  for (const o of shuffle(qPool)) { if (o === w) continue; const c = mk(o); if (!opts.some(x => norm(x.k) === norm(c.k))) opts.push(c); if (opts.length === 4) break; }
+  $('#qQ').innerHTML = `<span class="ask">${ask}</span>${q}`;
+  $('#qOpts').innerHTML = shuffle(opts).map((o, i) => `<button class="opt" style="animation-delay:${i * 55}ms" data-ok="${o === ans ? 1 : 0}">${o.h}<span class="dot"></span></button>`).join('');
   $('#qCount').textContent = `${qi + 1} of ${qz.length} · ${qScore} right`;
   $('#qBar').style.width = (qi / qz.length * 100) + '%';
   if (frFirst) say(w.fr);
@@ -750,7 +763,7 @@ $('#qOpts').addEventListener('click', e => {
   if (!ok) { const r = $$('#qOpts .opt').find(x => x.dataset.ok === '1'); r.classList.add('ok'); r.querySelector('.dot').textContent = '✓'; }
   if (ok) { qScore++; w.level = Math.min(6, (w.level || 0) + 1); } else w.level = 0;
   save(); haptic(); if (!frFirst) say(w.fr);
-  setTimeout(() => { if (mode === 'quiz') { qi++; showQ(); } }, ok ? 750 : 1700);
+  const r = run; setTimeout(() => { if (mode === 'quiz' && r === run) { qi++; showQ(); } }, ok ? 750 : 1700);
 });
 $('#qRestart').onclick = () => { haptic(); startQuiz(); };
 
@@ -824,7 +837,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 6;
+const VERSION = 7;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
