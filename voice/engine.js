@@ -61,24 +61,29 @@ window.FrVoice = (() => {
       cfg = await (await fetchCached(MODEL + '.json')).json();
       const model = await (await fetchCached(MODEL)).arrayBuffer();
       session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+      await getPhon();
     })();
     initP.catch(() => { initP = null; });
     return initP;
   }
 
-  // text -> phoneme ids (espeak-ng via WebAssembly). A fresh small module per call is the reliable way.
-  function phonemize(text) {
-    return new Promise((resolve, reject) => {
-      let got = false;
-      createPiperPhonemize({
-        print: line => { try { got = true; resolve(JSON.parse(line).phoneme_ids); } catch (e) { reject(e); } },
-        printErr: () => {},
-        locateFile: f => BASE + f,
-      }).then(m => {
-        m.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']);
-        if (!got) setTimeout(() => !got && reject(new Error('phonemize')), 3000);
-      }, reject);
-    });
+  // text -> phoneme ids (espeak-ng via WebAssembly). The module is loaded once and reused: fast.
+  let onLine = null;
+  function getPhon() {
+    if (!phon) {
+      phon = createPiperPhonemize({ print: l => onLine && onLine(l), printErr: () => {}, locateFile: f => BASE + f });
+      phon.catch(() => { phon = null; });
+    }
+    return phon;
+  }
+  async function phonemize(text) {
+    const m = await getPhon();
+    let ids = null;
+    onLine = line => { try { ids = JSON.parse(line).phoneme_ids; } catch (e) {} };
+    try { m.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']); }
+    finally { onLine = null; }
+    if (!ids) { phon = null; throw new Error('phonemize'); }
+    return ids;
   }
 
   function wav(samples, rate) {
