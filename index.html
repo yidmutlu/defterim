@@ -140,6 +140,9 @@ textarea{resize:none}
 .item .ex{font-size:14px;color:var(--muted);font-style:italic;margin-top:8px;padding-left:10px;border-left:2px solid var(--acc-soft)}
 .item .tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted);background:var(--card);border-radius:999px;padding:2px 9px}
 .item .tag.ok{color:var(--ok);background:var(--ok-soft)}
+.item .tags{display:flex;gap:6px;flex-wrap:wrap}
+.item .tag.lt{border:0;font:inherit;font-size:12px;cursor:pointer;transition:transform .2s var(--spring)}
+.item .tag.lt:active{transform:scale(.9)}
 .icon.star.on{color:#e0a526}
 .icon.star.on svg{fill:currentColor;animation:pop .45s var(--spring)}
 .empty{text-align:center;color:var(--muted);padding:44px 10px}
@@ -500,7 +503,7 @@ nav button.on svg{transform:scale(1.08)}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=12"></script>
+<script src="voice/engine.js?v=13"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -513,6 +516,7 @@ const haptic = () => navigator.vibrate && navigator.vibrate(8);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'");
 const LEARNED = 3;
+const isLearned = w => (w.level || 0) >= LEARNED;
 
 // ---------- data: fr, en (English), tr (Türkçe) ----------
 let db = load();
@@ -721,7 +725,7 @@ function renderList() {
         ${hasL(w, 'en') ? `<div class="mean"><span class="fl">🇬🇧</span><span>${esc(w.en)}</span></div>` : ''}
         ${hasL(w, 'tr') ? `<div class="mean"><span class="fl">🇹🇷</span><span>${esc(w.tr)}</span></div>` : ''}
         ${w.ex ? `<div class="ex">${esc(w.ex)}</div>` : ''}
-        ${(w.level || 0) >= LEARNED ? '<span class="tag ok">learned ✓</span>' : `<span class="tag">${esc(listOf(w))}</span>`}
+        <span class="tags"><button class="tag lt ${isLearned(w) ? 'ok' : ''}" data-act="learn">${isLearned(w) ? 'learned ✓' : 'not learned'}</button><span class="tag">${esc(listOf(w))}</span></span>
       </div>
       <button class="icon" data-act="say" aria-label="Listen">${SPEAK}</button>
       <button class="icon star ${w.star ? 'on' : ''}" data-act="star" aria-label="Star">${STAR}</button>
@@ -736,6 +740,7 @@ $('#list').addEventListener('click', e => {
   const row = el.closest('.sw'), w = db.words.find(x => x.id === row.dataset.id); if (!w) return;
   if (el.dataset.act === 'del') { removeWord(w, row); return; }
   if (el.dataset.act === 'say') say(w.fr);
+  else if (el.dataset.act === 'learn') { const on = !isLearned(w); w.level = on ? Math.max(LEARNED, w.level || 0) : 0; save(); haptic(); el.classList.toggle('ok', on); el.textContent = on ? 'learned ✓' : 'not learned'; toast(on ? 'Marked as learned' : 'Back to practice'); }
   else if (el.dataset.act === 'star') { w.star = !w.star; save(); el.classList.toggle('on', w.star); haptic(); renderChips(); }
   else openSheet(w);
 });
@@ -843,15 +848,15 @@ function closeRow() { if (!openRow) return; const r = openRow, it = r.querySelec
 renderTrash();
 
 // ---------- practice home ----------
-let pickList = '__all', frFirst = true, qLang = 'en';
+let pickList = db.settings.pick || '__new', frFirst = true, qLang = 'en';
 $('#qLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qLang = b.dataset.l; haptic(); $$('#qLang button').forEach(x => x.classList.toggle('on', x === b)); });
-function poolFor(key) { return key === '__all' ? db.words.slice() : key === '__star' ? db.words.filter(w => w.star) : db.words.filter(w => listOf(w) === key); }
+function poolFor(key) { return key === '__all' ? db.words.slice() : key === '__new' ? db.words.filter(w => !isLearned(w)) : key === '__star' ? db.words.filter(w => w.star) : db.words.filter(w => listOf(w) === key); }
 function renderPick() {
-  const opts = [['__all', 'All words'], ['__star', '★ Starred'], ...listsOf().map(n => [n, n])];
-  if (!opts.some(o => o[0] === pickList)) pickList = '__all';
+  const opts = [['__new', 'Not learned yet'], ['__all', 'All words'], ['__star', '★ Starred'], ...listsOf().map(n => [n, n])];
+  if (!opts.some(o => o[0] === pickList)) pickList = '__new';
   $('#pick').innerHTML = opts.map(([k, n]) => `<button class="lst ${k === pickList ? 'on' : ''}" data-k="${esc(k)}"><span class="nm">${esc(n)}</span><span class="ct">${poolFor(k).length}</span><span class="rd"></span></button>`).join('');
 }
-$('#pick').addEventListener('click', e => { const b = e.target.closest('.lst'); if (!b) return; pickList = b.dataset.k; haptic(); $$('#pick .lst').forEach(x => x.classList.toggle('on', x === b)); });
+$('#pick').addEventListener('click', e => { const b = e.target.closest('.lst'); if (!b) return; pickList = b.dataset.k; db.settings.pick = pickList; save(); haptic(); $$('#pick .lst').forEach(x => x.classList.toggle('on', x === b)); });
 $('#swap').onclick = () => {
   frFirst = !frFirst; $('#swap').classList.toggle('turn', !frFirst); haptic();
   $('#dirA').innerHTML = frFirst ? 'French<small>then 🇬🇧 English + 🇹🇷 Türkçe</small>' : 'Meanings<small>then French</small>';
@@ -868,7 +873,7 @@ $$('[data-exit]').forEach(b => b.onclick = exitSession);
 let deck = [], di = 0, cur = null, flipped = false, seen = 0, knew = 0, total = 0;
 function startCards() {
   const pool = poolFor(pickList);
-  if (!pool.length) { toast('This list is empty'); return; }
+  if (!pool.length) { toast(pickList === '__new' && db.words.length ? 'You have learned them all 🎉' : 'This list is empty'); return; }
   mode = 'cards'; run++;
   deck = shuffle(pool).sort((a, b) => (a.level || 0) - (b.level || 0)); total = deck.length;
   di = 0; seen = 0; knew = 0;
@@ -928,10 +933,13 @@ $('#cRestart').onclick = () => { haptic(); startCards(); };
 // quiz
 let qz = [], qi = 0, qScore = 0, qPool = [], qLock = false;
 function startQuiz() {
-  qPool = poolFor(pickList).filter(w => qLang === 'mix' ? (hasL(w, 'en') || hasL(w, 'tr')) : hasL(w, qLang));
-  if (qPool.length < 4) { toast(qLang === 'tr' ? 'A quiz needs 4 words with a Türkçe meaning' : qLang === 'en' ? 'A quiz needs 4 words with an English meaning' : 'A quiz needs at least 4 words'); return; }
+  const okLang = w => qLang === 'mix' ? (hasL(w, 'en') || hasL(w, 'tr')) : hasL(w, qLang);
+  const ask = poolFor(pickList).filter(okLang);
+  if (!ask.length && pickList === '__new' && db.words.length) { toast('You have learned them all 🎉'); return; }
+  qPool = ask.length >= 4 ? ask : db.words.filter(okLang); // borrow wrong answers from other words if needed
+  if (!ask.length || qPool.length < 4) { toast(qLang === 'tr' ? 'A quiz needs 4 words with a Türkçe meaning' : qLang === 'en' ? 'A quiz needs 4 words with an English meaning' : 'A quiz needs at least 4 words'); return; }
   mode = 'quiz'; run++;
-  qz = shuffle(shuffle(qPool).sort((a, b) => (a.level || 0) - (b.level || 0)).slice(0, 10)); qi = 0; qScore = 0;
+  qz = shuffle(shuffle(ask).sort((a, b) => (a.level || 0) - (b.level || 0)).slice(0, 10)); qi = 0; qScore = 0;
   show('quiz'); showQ();
 }
 function showQ() {
@@ -1075,7 +1083,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 12;
+const VERSION = 13;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
