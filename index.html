@@ -124,7 +124,15 @@ textarea{resize:none}
 .item:active{transform:scale(.985)}
 .item .txt{flex:1;min-width:0}
 .item .fr{font-family:var(--serif);font-size:20px;word-wrap:break-word}
-.item .mean{color:var(--ink2);margin-top:2px}
+.item .mean{color:var(--ink2);margin-top:3px;display:flex;gap:7px;align-items:baseline}
+.item .mean .fl{font-size:13px;flex:0 0 auto}
+.face .means{display:flex;flex-direction:column;gap:10px;align-items:center}
+.face .means .m{font-family:var(--serif);font-size:clamp(24px,7vw,32px);line-height:1.15}
+.face .means .m small{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.seg3{display:flex;background:var(--bg2);border-radius:16px;padding:4px;gap:4px}
+.seg3 button{flex:1;border:0;background:none;border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:600;color:var(--ink2);transition:background .2s,color .2s}
+.seg3 button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.q .ask{display:block;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-text);margin-bottom:8px}
 .item .ex{font-size:14px;color:var(--muted);font-style:italic;margin-top:8px;padding-left:10px;border-left:2px solid var(--acc-soft)}
 .item .tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted);background:var(--card);border-radius:999px;padding:2px 9px}
 .item .tag.ok{color:var(--ok);background:var(--ok-soft)}
@@ -259,7 +267,7 @@ nav button.on svg{transform:scale(1.08)}
     </div>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search French or English" autocomplete="off">
+      <input id="q" type="search" placeholder="Search French, English or Türkçe" autocomplete="off">
     </div>
     <div class="chips" id="chips"></div>
     <div class="list" id="list"></div>
@@ -275,9 +283,12 @@ nav button.on svg{transform:scale(1.08)}
 
     <div class="label">Show me first</div>
     <div class="dir">
-      <div class="lang" id="dirA">French<small>then English</small></div>
+      <div class="lang" id="dirA">French<small>then 🇬🇧 English + 🇹🇷 Türkçe</small></div>
       <button class="icon round swap" id="swap" aria-label="Swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
     </div>
+
+    <div class="label">Quiz asks in</div>
+    <div class="seg3" id="qLang"><button data-l="en" class="on">🇬🇧 English</button><button data-l="tr">🇹🇷 Türkçe</button><button data-l="mix">Mixed</button></div>
 
     <div class="label">List</div>
     <div class="pick" id="pick"></div>
@@ -341,8 +352,8 @@ nav button.on svg{transform:scale(1.08)}
 
     <h3 class="rv">Add many at once</h3>
     <div class="box rv">
-      <p>One per line: <b>french = english</b></p>
-      <textarea id="bulk" rows="6" placeholder="avoir besoin de = to need&#10;tout à fait = absolutely"></textarea>
+      <p>One per line: <b>french = english = türkçe</b><br><span style="font-size:13.5px;color:var(--muted)">Türkçe is optional: <i>french = english</i> also works.</span></p>
+      <textarea id="bulk" rows="6" placeholder="avoir besoin de = to need = ihtiyacı olmak&#10;tout à fait = absolutely = kesinlikle"></textarea>
       <label class="field">Put them in list</label>
       <input id="bulkList" placeholder="e.g. Phrases">
       <button class="btn block" id="bulkGo" style="margin-top:14px">Add</button>
@@ -382,8 +393,11 @@ nav button.on svg{transform:scale(1.08)}
   <label class="field">French</label>
   <div class="row"><input id="eFr" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="avoir l’air"><button class="icon" id="eSay" type="button" aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
   <div class="acc" id="accents"></div>
-  <label class="field">English</label>
+  <label class="field">🇬🇧 English</label>
   <input id="eEn" autocomplete="off" placeholder="to look, to seem">
+  <label class="field">🇹🇷 Türkçe</label>
+  <input id="eTr" autocomplete="off" placeholder="gibi görünmek">
+  <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Fill in at least one of the two.</p>
   <label class="field">Example sentence (optional)</label>
   <textarea id="eEx" rows="2" placeholder="Il a l’air fatigué."></textarea>
   <label class="field">Note (optional)</label>
@@ -413,7 +427,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'");
 const LEARNED = 3;
 
-// ---------- data (field "tr" = the meaning; kept for old saves) ----------
+// ---------- data: fr, en (English), tr (Türkçe) ----------
 let db = load();
 function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.words)) { d.settings = d.settings || {}; return d; } } catch (e) {}
@@ -425,21 +439,32 @@ const listOf = w => w.list || 'General';
 const listsOf = () => [...new Set(db.words.map(listOf))].sort((a, b) => a.localeCompare(b));
 
 const SEED = [
-  ['avoir besoin de', 'to need', "J'ai besoin de toi."],
-  ['avoir l’air', 'to look, to seem', 'Il a l’air fatigué.'],
-  ['en avoir marre', 'to be fed up', "J'en ai marre de ce temps."],
-  ['tout à fait', 'absolutely, exactly', 'Vous avez tout à fait raison.'],
-  ['ça te dit ?', 'do you fancy it?', 'Un café, ça te dit ?'],
+  ['avoir besoin de', 'to need', "J'ai besoin de toi.", '-e ihtiyacı olmak'],
+  ['avoir l’air', 'to look, to seem', 'Il a l’air fatigué.', 'gibi görünmek'],
+  ['en avoir marre', 'to be fed up', "J'en ai marre de ce temps.", 'bıkmak, gına gelmek'],
+  ['tout à fait', 'absolutely, exactly', 'Vous avez tout à fait raison.', 'kesinlikle, tamamen'],
+  ['ça te dit ?', 'do you fancy it?', 'Un café, ça te dit ?', 'canın ister mi?'],
 ];
+const TR_CHARS = /[çğıöşüİĞŞÇÖÜ]/;
 if (!localStorage.getItem(KEY)) {
-  SEED.forEach(([fr, tr, ex], i) => db.words.push({ id: 'seed' + i, fr, tr, ex, note: '', list: 'Phrases', level: 0, star: false, created: Date.now() - i }));
-  db.settings.v2 = true; save();
-} else if (!db.settings.v2) {
-  // move the old Turkish sample words to English
-  db.words.forEach(w => { const m = /^seed(\d)$/.exec(w.id); if (m && SEED[m[1]]) { w.fr = SEED[m[1]][0]; w.tr = SEED[m[1]][1]; w.ex = SEED[m[1]][2]; } });
+  SEED.forEach(([fr, en, ex, tr], i) => db.words.push({ id: 'seed' + i, fr, en, tr, ex, note: '', list: 'Phrases', level: 0, star: false, created: Date.now() - i }));
+  db.settings.v3 = true; save();
+} else if (!db.settings.v3) {
+  // older saves kept a single meaning in "tr" (Turkish at first, English later). Split it, lose nothing.
+  db.words.forEach(w => {
+    if (w.en !== undefined) return;
+    const m = /^seed(\d)$/.exec(w.id), meaning = w.tr || '';
+    if (m && SEED[m[1]]) { const [fr, en, ex, tr] = SEED[m[1]]; Object.assign(w, { fr, en, ex, tr }); }
+    else if (!db.settings.v2 || TR_CHARS.test(meaning)) { w.en = ''; w.tr = meaning; }
+    else { w.en = meaning; w.tr = ''; }
+  });
   db.words.forEach(w => { if (w.list === 'Kalıplar') w.list = 'Phrases'; if (w.list === 'Genel') w.list = 'General'; });
-  db.settings.v2 = true; save();
+  db.settings.v2 = db.settings.v3 = true; save();
 }
+const hasL = (w, l) => !!(w[l] && w[l].trim());
+const meanText = w => [w.en, w.tr].filter(Boolean).join(' / ');
+const meansHTML = w => [['en', '🇬🇧', 'English'], ['tr', '🇹🇷', 'Türkçe']].filter(([l]) => hasL(w, l)).map(([l, f, n]) => `<div class="m"><small>${f} ${n}</small>${esc(w[l])}</div>`).join('');
+const sameWord = (a, b) => norm(a.fr) === norm(b.fr) && norm(a.en) === norm(b.en) && norm(a.tr) === norm(b.tr);
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1900); }
 const hr = new Date().getHours();
@@ -510,7 +535,7 @@ function renderList() {
   const q = norm($('#q').value.trim());
   let ws = db.words.slice();
   if (filter === '★ Starred') ws = ws.filter(w => w.star); else if (filter !== 'All') ws = ws.filter(w => listOf(w) === filter);
-  if (q) ws = ws.filter(w => norm(w.fr + ' ' + w.tr + ' ' + (w.ex || '') + ' ' + (w.note || '')).includes(q));
+  if (q) ws = ws.filter(w => norm([w.fr, w.en, w.tr, w.ex, w.note].join(' ')).includes(q));
   ws.sort((a, b) => b.created - a.created);
   if (!db.words.length) { $('#list').innerHTML = `<div class="empty"><div class="big">📒</div><p>Your notebook is empty.<br>Tap <b>+</b> to add your first word.</p></div>`; return; }
   if (!ws.length) { $('#list').innerHTML = `<div class="empty"><div class="big">🔍</div><p>Nothing found.</p></div>`; return; }
@@ -518,7 +543,8 @@ function renderList() {
     <div class="item rv" data-id="${w.id}">
       <div class="txt" data-act="edit">
         <div class="fr">${esc(w.fr)}</div>
-        <div class="mean">${esc(w.tr)}</div>
+        ${hasL(w, 'en') ? `<div class="mean"><span class="fl">🇬🇧</span><span>${esc(w.en)}</span></div>` : ''}
+        ${hasL(w, 'tr') ? `<div class="mean"><span class="fl">🇹🇷</span><span>${esc(w.tr)}</span></div>` : ''}
         ${w.ex ? `<div class="ex">${esc(w.ex)}</div>` : ''}
         ${(w.level || 0) >= LEARNED ? '<span class="tag ok">learned ✓</span>' : `<span class="tag">${esc(listOf(w))}</span>`}
       </div>
@@ -549,7 +575,7 @@ $('#accents').addEventListener('click', e => {
 function openSheet(w) {
   editing = w || null;
   $('#shTitle').textContent = w ? 'Edit.' : 'New word.';
-  $('#eFr').value = w ? w.fr : ''; $('#eEn').value = w ? w.tr : '';
+  $('#eFr').value = w ? w.fr : ''; $('#eEn').value = w ? (w.en || '') : ''; $('#eTr').value = w ? (w.tr || '') : '';
   $('#eEx').value = w ? (w.ex || '') : ''; $('#eNote').value = w ? (w.note || '') : '';
   $('#eList').value = w ? listOf(w) : (filter !== 'All' && filter !== '★ Starred' ? filter : (localStorage.getItem('lastList') || ''));
   $('#listNames').innerHTML = listsOf().map(n => `<option value="${esc(n)}">`).join('');
@@ -562,13 +588,14 @@ $('#fab').onclick = () => { haptic(); openSheet(null); };
 $('#eCancel').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
 $('#eSay').onclick = () => say($('#eFr').value.trim());
 $('#eSave').onclick = () => {
-  const fr = $('#eFr').value.trim(), tr = $('#eEn').value.trim();
-  if (!fr || !tr) { toast('Fill in French and English'); return; }
+  const fr = $('#eFr').value.trim(), en = $('#eEn').value.trim(), tr = $('#eTr').value.trim();
+  if (!fr) { toast('Write the French first'); return; }
+  if (!en && !tr) { toast('Add an English or Türkçe meaning'); return; }
   const list = $('#eList').value.trim() || 'General'; localStorage.setItem('lastList', list);
-  const data = { fr, tr, ex: $('#eEx').value.trim(), note: $('#eNote').value.trim(), list }, was = !!editing;
+  const data = { fr, en, tr, ex: $('#eEx').value.trim(), note: $('#eNote').value.trim(), list }, was = !!editing;
   if (editing) Object.assign(editing, data);
   else {
-    if (db.words.some(w => norm(w.fr) === norm(fr) && norm(w.tr) === norm(tr))) { toast('Already in your notebook'); return; }
+    if (db.words.some(w => sameWord(w, data))) { toast('Already in your notebook'); return; }
     db.words.push({ id: uid(), ...data, level: 0, star: false, created: Date.now() });
   }
   save(); closeSheet(); renderList(); toast(was ? 'Saved' : 'Added ✓'); haptic();
@@ -579,7 +606,8 @@ $('#eDel').onclick = () => {
 };
 
 // ---------- practice home ----------
-let pickList = '__all', frFirst = true;
+let pickList = '__all', frFirst = true, qLang = 'en';
+$('#qLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qLang = b.dataset.l; haptic(); $$('#qLang button').forEach(x => x.classList.toggle('on', x === b)); });
 function poolFor(key) { return key === '__all' ? db.words.slice() : key === '__star' ? db.words.filter(w => w.star) : db.words.filter(w => listOf(w) === key); }
 function renderPick() {
   const opts = [['__all', 'All words'], ['__star', '★ Starred'], ...listsOf().map(n => [n, n])];
@@ -589,7 +617,7 @@ function renderPick() {
 $('#pick').addEventListener('click', e => { const b = e.target.closest('.lst'); if (!b) return; pickList = b.dataset.k; haptic(); $$('#pick .lst').forEach(x => x.classList.toggle('on', x === b)); });
 $('#swap').onclick = () => {
   frFirst = !frFirst; $('#swap').classList.toggle('turn', !frFirst); haptic();
-  $('#dirA').innerHTML = frFirst ? 'French<small>then English</small>' : 'English<small>then French</small>';
+  $('#dirA').innerHTML = frFirst ? 'French<small>then 🇬🇧 English + 🇹🇷 Türkçe</small>' : 'Meanings<small>then French</small>';
 };
 
 // ---------- session ----------
@@ -614,8 +642,9 @@ function showCard() {
   const f = $('#flash'); f.style.transition = 'none'; f.style.transform = ''; f.style.opacity = '';
   f.classList.remove('flip', 'enter'); void f.offsetWidth; f.classList.add('enter');
   $$('.stamp').forEach(s => s.style.opacity = 0);
-  $('#labF').textContent = frFirst ? 'French' : 'English'; $('#labB').textContent = frFirst ? 'English' : 'French';
-  $('#fFront').textContent = frFirst ? cur.fr : cur.tr; $('#fBack').textContent = frFirst ? cur.tr : cur.fr;
+  $('#labF').textContent = frFirst ? '🇫🇷 French' : 'Meaning'; $('#labB').textContent = frFirst ? 'Meaning' : '🇫🇷 French';
+  const frH = esc(cur.fr), mH = `<div class="means">${meansHTML(cur)}</div>`;
+  $('#fFront').innerHTML = frFirst ? frH : mH; $('#fBack').innerHTML = frFirst ? mH : frH;
   $('#fEx').textContent = [cur.ex, cur.note].filter(Boolean).join(' · ');
   $('#grade').classList.remove('on');
   $('#cCount').textContent = `${knew} of ${total} done`;
@@ -661,8 +690,8 @@ $('#cRestart').onclick = () => { haptic(); startCards(); };
 // quiz
 let qz = [], qi = 0, qScore = 0, qPool = [], qLock = false;
 function startQuiz() {
-  qPool = poolFor(pickList);
-  if (qPool.length < 4) { toast('A quiz needs at least 4 words'); return; }
+  qPool = poolFor(pickList).filter(w => qLang === 'mix' ? (hasL(w, 'en') || hasL(w, 'tr')) : hasL(w, qLang));
+  if (qPool.length < 4) { toast(qLang === 'tr' ? 'A quiz needs 4 words with a Türkçe meaning' : qLang === 'en' ? 'A quiz needs 4 words with an English meaning' : 'A quiz needs at least 4 words'); return; }
   mode = 'quiz';
   qz = shuffle(shuffle(qPool).sort((a, b) => (a.level || 0) - (b.level || 0)).slice(0, 10)); qi = 0; qScore = 0;
   show('quiz'); showQ();
@@ -670,9 +699,15 @@ function startQuiz() {
 function showQ() {
   if (qi >= qz.length) return finish();
   qLock = false;
-  const w = qz[qi], ans = frFirst ? w.tr : w.fr, pick = x => frFirst ? x.tr : x.fr, opts = [ans];
-  for (const o of shuffle(qPool)) { const v = pick(o); if (o !== w && !opts.some(x => norm(x) === norm(v))) opts.push(v); if (opts.length === 4) break; }
-  $('#qQ').textContent = frFirst ? w.fr : w.tr;
+  const w = qz[qi];
+  const langs = qLang === 'mix' ? ['en', 'tr'].filter(l => hasL(w, l)) : [qLang];
+  let L = langs[Math.random() * langs.length | 0];
+  // make sure there are enough other words in this language for 4 choices
+  if (qPool.filter(x => hasL(x, L)).length < 4 && langs.length > 1) L = langs.find(l => l !== L);
+  const ans = frFirst ? w[L] : w.fr, pick = x => frFirst ? x[L] : x.fr, opts = [ans];
+  for (const o of shuffle(qPool)) { if (o === w || (frFirst && !hasL(o, L))) continue; const v = pick(o); if (!opts.some(x => norm(x) === norm(v))) opts.push(v); if (opts.length === 4) break; }
+  const flag = L === 'en' ? '🇬🇧 English' : '🇹🇷 Türkçe';
+  $('#qQ').innerHTML = frFirst ? `<span class="ask">pick the ${flag} meaning</span>${esc(w.fr)}` : `<span class="ask">${flag} → 🇫🇷 French</span>${esc(w[L])}`;
   $('#qOpts').innerHTML = shuffle(opts).map((o, i) => `<button class="opt" style="animation-delay:${i * 55}ms" data-ok="${o === ans ? 1 : 0}">${esc(o)}<span class="dot"></span></button>`).join('');
   $('#qCount').textContent = `${qi + 1} of ${qz.length} · ${qScore} right`;
   $('#qBar').style.width = (qi / qz.length * 100) + '%';
@@ -720,9 +755,9 @@ $('#bulkGo').onclick = () => {
   $('#bulk').value.split('\n').forEach((line, i) => {
     const m = line.split(/\s*(?:=|\t|;| - | – )\s*/);
     if (m.length < 2 || !m[0].trim() || !m[1].trim()) { if (line.trim()) skip++; return; }
-    const fr = m[0].trim(), tr = m.slice(1).join(', ').trim();
-    if (db.words.some(w => norm(w.fr) === norm(fr) && norm(w.tr) === norm(tr))) { skip++; return; }
-    db.words.push({ id: uid() + i, fr, tr, ex: '', note: '', list, level: 0, star: false, created: Date.now() + i }); n++;
+    const fr = m[0].trim(), en = (m[1] || '').trim(), tr = m.slice(2).join(', ').trim(), nw = { fr, en, tr };
+    if (db.words.some(w => sameWord(w, nw))) { skip++; return; }
+    db.words.push({ id: uid() + i, fr, en, tr, ex: '', note: '', list, level: 0, star: false, created: Date.now() + i }); n++;
   });
   save(); renderList(); $('#bulk').value = '';
   toast(`${n} added` + (skip ? `, ${skip} skipped` : ''));
@@ -740,7 +775,8 @@ $('#imp').onchange = async e => {
     const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.words)) throw 0;
     const merge = confirm(`Found ${d.words.length} words.\n\nOK: add them to your current words\nCancel: replace everything with the backup`);
     if (merge) { const ids = new Set(db.words.map(w => w.id)); d.words.forEach(w => { if (!ids.has(w.id)) db.words.push(w); }); }
-    else db = { words: d.words, settings: Object.assign({ v2: true }, d.settings) };
+    else db = { words: d.words, settings: Object.assign({}, d.settings) };
+    if (db.words.some(w => w.en === undefined)) { db.settings.v3 = false; db.settings.v2 = db.words.some(w => /^seed/.test(w.id) && !TR_CHARS.test(w.tr || '')); save(); location.reload(); return; }
     save(); renderList(); toast('Backup restored ✓');
   } catch (err) { toast("Couldn't read that file"); }
   e.target.value = '';

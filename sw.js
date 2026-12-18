@@ -1,6 +1,6 @@
 // Uygulamanın tüm dosyaları telefona kaydedilir; internet olmasa da anında açılır.
 // Önce telefondaki kopya açılır, internet varsa yeni sürüm arka planda sessizce indirilir.
-const CACHE = 'defterim-v3';
+const CACHE = 'defterim-v4';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
