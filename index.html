@@ -230,6 +230,9 @@ textarea{resize:none}
 .box p{margin:0 0 12px;color:var(--ink2);font-size:15px}
 .box .btn.soft{background:var(--paper)}
 select{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:var(--paper);border:0;border-radius:14px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--line);-webkit-appearance:none;appearance:none}
+.cbst{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 4px}
+.cbst::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.cbst.ok::before{background:#61c554}.cbst.wait::before{background:#f4bf4f}.cbst.err::before{background:#ec6a5e}.cbst.busy::before{background:#f4bf4f;animation:twinkle 1s infinite}
 .vhelp{font-size:13px!important;color:var(--muted)!important;margin:8px 0 0!important}
 input[type=range]{padding:0;height:28px;box-shadow:none;background:none;accent-color:var(--acc)}
 
@@ -373,6 +376,22 @@ nav button.on svg{transform:scale(1.08)}
       <label class="btn block soft" style="margin-top:8px">Restore from backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
     </div>
 
+    <h3 class="rv">Cloud backup</h3>
+    <div class="box rv">
+      <p>Your words are copied to your private GitHub repo <b>defterim-data</b> by themselves, a few seconds after every change. Offline? It waits and sends them when you're back online.</p>
+      <div class="cbst" id="cbStatus">Not set up</div>
+      <div id="cbSetup">
+        <label class="field">GitHub token</label>
+        <input id="cbToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+        <button class="btn block" id="cbSave" style="margin-top:10px">Save token</button>
+      </div>
+      <div id="cbOn" hidden>
+        <button class="btn block soft" id="cbNow">Back up now</button>
+        <button class="btn block soft" id="cbRestore" style="margin-top:8px">Restore from cloud</button>
+        <button class="btn block danger" id="cbOff" style="margin-top:4px;height:40px;font-size:14.5px">Remove token</button>
+      </div>
+    </div>
+
     <h3 class="rv">Voice</h3>
     <div class="box rv">
       <p>French is read by your iPhone's own voices, so it works offline too.</p>
@@ -445,7 +464,7 @@ function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.words)) { d.settings = d.settings || {}; return d; } } catch (e) {}
   return { words: [], settings: {} };
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); }
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); cloudDirty(); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 const listOf = w => w.list || 'General';
 const listsOf = () => [...new Set(db.words.map(listOf))].sort((a, b) => a.localeCompare(b));
@@ -837,7 +856,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 7;
+const VERSION = 8;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
@@ -857,7 +876,135 @@ async function checkUpdate(manual) {
   } catch (e) { if (manual) toast("You're offline, try again later"); }
 }
 $('#upd').onclick = () => checkUpdate(true);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); cloudSync(); } });
+
+// ---------- cloud backup (private GitHub repo) ----------
+// The token is kept only on this phone (its own key, never inside backups or the app's code).
+// words.json goes straight from the phone to api.github.com.
+var CLOUD_REPO = 'yidmutlu/defterim-data', CLOUD_FILE = 'words.json', TOKEN_KEY = 'defterim.ghtoken', SYNC_KEY = 'defterim.sync';
+var cloudTimer = null, cloudBusy = false, cloudAgain = false;
+function syncState() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } }
+function setSync(p) { localStorage.setItem(SYNC_KEY, JSON.stringify(Object.assign(syncState(), p))); renderCloud(); }
+function cloudToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+function cloudDirty() {
+  if (!cloudToken()) return;
+  localStorage.setItem(SYNC_KEY, JSON.stringify(Object.assign(syncState(), { dirty: true })));
+  clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 3000);
+}
+function b64encode(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64decode(b64) { const s = atob(b64.replace(/\s/g, '')), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+async function gh(method, body) {
+  return fetch(`https://api.github.com/repos/${CLOUD_REPO}/contents/${CLOUD_FILE}`, {
+    method, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + cloudToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+}
+function authError(r) { return r.status === 401 || r.status === 403 || r.status === 404; }
+async function cloudSync(force) {
+  if (!cloudToken()) return renderCloud();
+  const st = syncState();
+  if (!st.dirty && !force) return renderCloud();
+  if (!navigator.onLine) return renderCloud();
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true; renderCloud(true);
+  try {
+    // first time this phone connects: bring in words that exist only in the cloud, so they are never overwritten
+    if (!st.linked) {
+      const g = await gh('GET');
+      if (g.ok) {
+        const j = await g.json(), d = JSON.parse(b64decode(j.content)), ids = new Set(db.words.map(w => w.id));
+        const add = (d && Array.isArray(d.words) ? d.words : []).filter(w => !ids.has(w.id));
+        add.forEach(w => db.words.push(w));
+        localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); renderList();
+        setSync({ sha: j.sha }); st.sha = j.sha;
+        if (add.length) toast(`${add.length} words brought back from the cloud ✓`);
+        if (add.some(w => w.en === undefined)) { db.settings.v3 = false; localStorage.setItem(KEY, JSON.stringify(db)); setSync({ linked: true }); location.reload(); return; }
+      } else if (g.status !== 404) { if (authError(g)) throw { auth: true }; throw { net: true }; }
+      setSync({ linked: true });
+    }
+    const snapshot = localStorage.getItem(KEY);
+    const content = b64encode(JSON.stringify({ app: 'Defterim', by: 'yid', savedAt: new Date().toISOString(), ...JSON.parse(snapshot) }, null, 1));
+    let sha = st.sha;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!sha || attempt) {
+        const g = await gh('GET');
+        if (g.ok) sha = (await g.json()).sha; else if (g.status === 404) sha = undefined; else if (authError(g)) throw { auth: true }; else throw { net: true };
+      }
+      const r = await gh('PUT', { message: 'Defterim backup ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content, ...(sha ? { sha } : {}) });
+      if (r.ok) {
+        const j = await r.json();
+        setSync({ sha: j.content && j.content.sha, last: Date.now(), dirty: localStorage.getItem(KEY) !== snapshot, err: '' });
+        break;
+      }
+      if ((r.status === 409 || r.status === 422) && !attempt) continue; // file changed since last time: get the new sha, try once more
+      if (authError(r)) throw { auth: true };
+      throw { net: true };
+    }
+  } catch (e) {
+    setSync({ err: e && e.auth ? 'auth' : 'net' });
+  } finally {
+    cloudBusy = false; renderCloud();
+    if (cloudAgain || syncState().dirty && !syncState().err) { cloudAgain = false; clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 3000); }
+  }
+}
+function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
+function renderCloud(busy) {
+  const el = $('#cbStatus'); if (!el) return;
+  const on = !!cloudToken(), st = syncState();
+  $('#cbSetup').hidden = on; $('#cbOn').hidden = !on;
+  let cls = '', txt = 'Not set up';
+  if (on) {
+    if (busy || cloudBusy) { cls = 'busy'; txt = 'Backing up…'; }
+    else if (st.err === 'auth') { cls = 'err'; txt = 'Token invalid or has no access to defterim-data'; }
+    else if (st.dirty && !navigator.onLine) { cls = 'wait'; txt = 'Waiting for internet'; }
+    else if (st.dirty && st.err === 'net') { cls = 'wait'; txt = "Couldn't reach GitHub, will retry"; }
+    else if (st.dirty) { cls = 'wait'; txt = 'Changes waiting to back up'; }
+    else if (st.last) { cls = 'ok'; txt = 'Synced ' + ago(st.last); }
+    else { cls = 'wait'; txt = 'Ready'; }
+  }
+  el.className = 'cbst ' + cls; el.textContent = txt;
+}
+$('#cbSave').onclick = async () => {
+  const t = $('#cbToken').value.trim();
+  if (!t) { toast('Paste your token first'); return; }
+  localStorage.setItem(TOKEN_KEY, t); $('#cbToken').value = '';
+  setSync({ dirty: true, err: '', sha: undefined, linked: false });
+  if (!navigator.onLine) { toast('Saved. It will back up when you are online'); return; }
+  const n0 = db.words.length;
+  await cloudSync(true);
+  const st = syncState(), got = db.words.length - n0;
+  toast(st.err === 'auth' ? 'GitHub refused this token' : st.err ? "Saved. Couldn't reach GitHub yet" : 'Cloud backup is on ✓' + (got > 0 ? ` · ${got} words brought back` : ''));
+};
+$('#cbNow').onclick = async () => {
+  if (!navigator.onLine) { toast("You're offline, it will back up later"); return; }
+  setSync({ dirty: true, err: '' }); await cloudSync(true);
+  toast(syncState().err ? (syncState().err === 'auth' ? 'GitHub refused the token' : "Couldn't reach GitHub") : 'Backed up ✓');
+};
+$('#cbOff').onclick = () => {
+  if (!confirm('Remove the token from this phone? Your words stay here and in the cloud, but automatic backup stops.')) return;
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(SYNC_KEY); renderCloud(); toast('Token removed');
+};
+$('#cbRestore').onclick = async () => {
+  if (!navigator.onLine) { toast("You're offline"); return; }
+  try {
+    const g = await gh('GET');
+    if (g.status === 404) { toast('No cloud backup yet'); return; }
+    if (!g.ok) { toast(authError(g) ? 'GitHub refused the token' : "Couldn't reach GitHub"); return; }
+    const j = await g.json(), d = JSON.parse(b64decode(j.content));
+    if (!d || !Array.isArray(d.words)) throw 0;
+    const ids = new Set(db.words.map(w => w.id)), add = d.words.filter(w => !ids.has(w.id));
+    if (!confirm(`Cloud backup has ${d.words.length} words. ${add.length} of them are not on this phone.\n\nAdd them?`)) return;
+    add.forEach(w => db.words.push(w));
+    setSync({ sha: j.sha });
+    if (db.words.some(w => w.en === undefined)) { db.settings.v3 = false; save(); location.reload(); return; }
+    save(); renderList(); toast(`${add.length} words restored ✓`);
+  } catch (e) { toast("Couldn't read the cloud backup"); }
+};
+addEventListener('online', () => { renderCloud(); cloudSync(); });
+addEventListener('offline', () => renderCloud());
+setInterval(() => { if (!$('#s-more').hidden) renderCloud(); }, 30000);
+renderCloud(); setTimeout(cloudSync, 1500);
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
