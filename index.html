@@ -523,8 +523,37 @@ function renderVoices() {
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; setTimeout(pickVoice, 600); setTimeout(pickVoice, 2000); }
 $('#voiceSel').onchange = e => { db.settings.voice = e.target.value; frVoice = frVoices.find(v => v.voiceURI === e.target.value) || frVoice; save(); say('Bonjour !'); };
+// ---------- speak even when the iPhone's silent switch is on ----------
+// 1) Newer iOS: ask for a "playback" audio session (like a music app), which ignores the silent switch.
+// 2) Older iOS: after the first tap, keep a tiny silent sound looping. That also puts the app in
+//    playback mode, so speech comes out of the speaker. Made on the phone itself: no internet needed.
+function playbackSession() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
+playbackSession();
+var keepAlive = null;
+function silentWavUrl() {
+  const rate = 8000, n = rate / 2, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); // 8-bit silence
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function unlockAudio() {
+  playbackSession();
+  if (navigator.audioSession) return; // the modern way is enough
+  if (!keepAlive) {
+    keepAlive = new Audio(silentWavUrl());
+    keepAlive.loop = true; keepAlive.setAttribute('playsinline', ''); keepAlive.setAttribute('x-webkit-airplay', 'deny');
+  }
+  if (keepAlive.paused && !document.hidden) keepAlive.play().catch(() => {});
+}
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (keepAlive) { if (document.hidden) keepAlive.pause(); } });
+
 function say(text) {
   if (!('speechSynthesis' in window) || !text) return;
+  unlockAudio();
   if (!frVoices.length) pickVoice();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang = frVoice ? frVoice.lang : 'fr-FR'; try { if (frVoice) u.voice = frVoice; } catch (e) { u.lang = 'fr-FR'; } u.rate = db.settings.rate || 0.9;
@@ -856,7 +885,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 8;
+const VERSION = 9;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
