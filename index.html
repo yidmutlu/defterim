@@ -408,14 +408,15 @@ nav button.on svg{transform:scale(1.08)}
 
     <h3 class="rv">Backup</h3>
     <div class="box rv">
-      <p>Your words live only on this phone. Save a backup to Files or iCloud Drive now and then.</p>
+      <p>Your words live on this device. Save a backup to Files or iCloud Drive now and then.</p>
       <button class="btn block soft" id="exp">Save backup</button>
       <label class="btn block soft" style="margin-top:8px">Restore from backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
     </div>
 
-    <h3 class="rv">Cloud backup</h3>
+    <h3 class="rv">Cloud backup &amp; sync</h3>
     <div class="box rv">
       <p>Your words are copied to your private GitHub repo <b>defterim-data</b> by themselves, a few seconds after every change. Offline? It waits and sends them when you're back online.</p>
+      <p>Save the same token on your iPad too and both keep the same words.</p>
       <div class="cbst" id="cbStatus">Not set up</div>
       <div id="cbSetup">
         <label class="field">GitHub token</label>
@@ -423,7 +424,7 @@ nav button.on svg{transform:scale(1.08)}
         <button class="btn block" id="cbSave" style="margin-top:10px">Save token</button>
       </div>
       <div id="cbOn" hidden>
-        <button class="btn block soft" id="cbNow">Back up now</button>
+        <button class="btn block soft" id="cbNow">Sync now</button>
         <button class="btn block soft" id="cbRestore" style="margin-top:8px">Restore from cloud</button>
         <button class="btn block danger" id="cbOff" style="margin-top:4px;height:40px;font-size:14.5px">Remove token</button>
       </div>
@@ -535,11 +536,28 @@ function nextLook() { // "tomorrow: 3 words"
 
 // ---------- data: fr, en (English), tr (Türkçe) ----------
 let db = load();
+let base = new Map(); snap(); // how every word looked at the last save, to notice what changed
 function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.words)) { d.settings = d.settings || {}; return d; } } catch (e) {}
   return { words: [], settings: {} };
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); cloudDirty(); }
+// Every change stamps its word with the time (mod), so two devices can agree on the newest copy.
+// Words removed for good leave their id and time in db.gone, so another device doesn't bring them back.
+function canon(w) { return JSON.stringify(Object.keys(w).filter(k => k !== 'mod').sort().map(k => [k, w[k]])); }
+function snap() { base = new Map(); (db.trash || []).forEach(w => base.set(w.id, 't' + canon(w))); db.words.forEach(w => base.set(w.id, 'w' + canon(w))); }
+function stampChanges() {
+  const now = Date.now(), gone = db.gone = db.gone || {}, live = new Set(db.words.map(w => w.id));
+  if (db.trash) db.trash = db.trash.filter(w => !live.has(w.id));
+  const old = base; snap();
+  const touch = (w, p) => {
+    if (old.has(w.id)) { if (old.get(w.id) !== p + canon(w)) w.mod = Math.max(now, (w.mod || 0) + 1); }
+    else w.mod = gone[w.id] ? Math.max(now, gone[w.id] + 1) : w.mod || w.deletedAt || w.created || now;
+    delete gone[w.id];
+  };
+  db.words.forEach(w => touch(w, 'w')); (db.trash || []).forEach(w => touch(w, 't'));
+  for (const id of old.keys()) if (!base.has(id)) gone[id] = now;
+}
+function save() { stampChanges(); localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); cloudDirty(); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 const listOf = w => w.list || 'General';
 const listsOf = () => [...new Set(db.words.map(listOf))].sort((a, b) => a.localeCompare(b));
@@ -553,7 +571,7 @@ const SEED = [
 ];
 const TR_CHARS = /[çğıöşüİĞŞÇÖÜ]/;
 if (!localStorage.getItem(KEY)) {
-  SEED.forEach(([fr, en, ex, tr], i) => db.words.push({ id: 'seed' + i, fr, en, tr, ex, note: '', list: 'Phrases', level: 0, star: false, created: Date.now() - i }));
+  SEED.forEach(([fr, en, ex, tr], i) => db.words.push({ id: 'seed' + i, fr, en, tr, ex, note: '', list: 'Phrases', level: 0, star: false, created: Date.now() - i, mod: 1 })); // mod 1: any real copy of these wins
   db.settings.v3 = true; save();
 } else if (!db.settings.v3) {
   // older saves kept a single meaning in "tr" (Turkish at first, English later). Split it, lose nothing.
@@ -1046,13 +1064,13 @@ $('#imp').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.words)) throw 0;
-    const merge = confirm(`Found ${d.words.length} words.\n\nOK: add them to your current words\nCancel: replace everything with the backup`);
+    const merge = confirm(`Found ${d.words.length} words.\n\nOK: add them to your current words\nCancel: replace everything with the backup (words not in it go to Trash)`);
     if (merge) { const ids = new Set(db.words.map(w => w.id)); d.words.forEach(w => { if (!ids.has(w.id)) db.words.push(w); }); }
-    else db = { words: d.words, settings: Object.assign({}, d.settings) };
+    else { const ids = new Set(d.words.map(w => w.id)), now = Date.now(); db.trash = db.words.filter(w => !ids.has(w.id)).map(w => Object.assign({}, w, { deletedAt: now })).concat(db.trash); db.words = d.words; db.settings = Object.assign({}, d.settings); }
     if (db.words.some(w => w.en === undefined)) { db.settings.v3 = false; db.settings.v2 = db.words.some(w => /^seed/.test(w.id) && !TR_CHARS.test(w.tr || '')); save(); location.reload(); return; }
     save(); renderList(); toast('Backup restored ✓');
   } catch (err) { toast("Couldn't read that file"); }
-  e.target.value = '';
+  renderTrash(); e.target.value = '';
 };
 $('#rate').value = db.settings.rate || 0.9;
 $('#rate').oninput = e => { db.settings.rate = +e.target.value; save(); };
@@ -1102,7 +1120,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 14;
+const VERSION = 15;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
@@ -1139,53 +1157,83 @@ function cloudDirty() {
 }
 function b64encode(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 function b64decode(b64) { const s = atob(b64.replace(/\s/g, '')), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
-async function gh(method, body) {
-  return fetch(`https://api.github.com/repos/${CLOUD_REPO}/contents/${CLOUD_FILE}`, {
+async function gh(method, body, path) {
+  return fetch(`https://api.github.com/repos/${CLOUD_REPO}/${path || 'contents/' + CLOUD_FILE}`, {
     method, cache: 'no-store',
     headers: { Authorization: 'Bearer ' + cloudToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
 }
 function authError(r) { return r.status === 401 || r.status === 403 || r.status === 404; }
-async function cloudSync(force) {
-  if (!cloudToken()) return renderCloud();
-  const st = syncState();
-  if (!st.dirty && !force) return renderCloud();
-  if (!navigator.onLine) return renderCloud();
+// The cloud file as { sha, data }; data is null when there is no file yet.
+async function readCloud() {
+  const g = await gh('GET');
+  if (g.status === 404) return { sha: undefined, data: null };
+  if (!g.ok) throw authError(g) ? { auth: true } : { net: true };
+  let j = await g.json(); const sha = j.sha;
+  if (!j.content) { const b = await gh('GET', null, 'git/blobs/' + sha); if (!b.ok) throw { net: true }; j = await b.json(); } // files over 1 MB come this way
+  const data = JSON.parse(b64decode(j.content));
+  if (!data || !Array.isArray(data.words)) throw { net: true }; // unreadable: never overwrite it
+  return { sha, data };
+}
+// Joins the cloud copy with this device, word by word: the newest change wins. Says which side was behind.
+function mergeCloud(d) {
+  const side = src => {
+    const m = new Map();
+    (src.trash || []).forEach(w => m.set(w.id, { p: 't', w, at: w.mod || w.deletedAt || 0 }));
+    src.words.forEach(w => m.set(w.id, { p: 'w', w, at: w.mod || w.created || 0 }));
+    Object.entries(src.gone || {}).forEach(([id, at]) => { if (!m.has(id) || m.get(id).at < at) m.set(id, { p: 'g', at }); });
+    m.forEach(e => e.key = e.p + e.at + (e.w ? canon(e.w) : ''));
+    return m;
+  };
+  const rank = { w: 2, t: 1, g: 0 }; // same time: keep the word, then the higher level
+  const newer = (a, b) => !b ? a : !a ? b : (a.at - b.at || rank[a.p] - rank[b.p] || (a.w && b.w ? (a.w.level || 0) - (b.w.level || 0) : 0) || (a.key >= b.key ? 1 : -1)) > 0 ? a : b;
+  const L = side(db), R = side(d), out = { words: [], trash: [], gone: {} }, now = Date.now();
+  let here = false, there = false;
+  for (const id of new Set([...L.keys(), ...R.keys()])) {
+    const l = L.get(id), r = R.get(id);
+    if (!r && l.p === 'w' && l.w.mod === 1 && !syncState().linked) { here = true; continue; } // untouched sample word on a new device
+    let e = newer(l, r);
+    if (e.p === 't' && now - (e.w.deletedAt || 0) > TRASH_DAYS * 86400000) e = { p: 'g', at: e.at + 1, key: 'g' + (e.at + 1) };
+    if (!l || l.key !== e.key) here = true;
+    if (!r || r.key !== e.key) there = true;
+    if (e.p === 'g') { if (now - e.at < 400 * 86400000) out.gone[id] = e.at; continue; }
+    let w = e.w;
+    if (l && l.w && l.w !== w) { w = l.w; Object.keys(w).forEach(k => delete w[k]); Object.assign(w, e.w); } // same object, so an open card or form keeps working
+    out[e.p === 'w' ? 'words' : 'trash'].push(w);
+  }
+  if (here) {
+    out.trash.sort((a, b) => b.deletedAt - a.deletedAt);
+    Object.assign(db, out); snap(); localStorage.setItem(KEY, JSON.stringify(db));
+    openRow = null; renderStats(); renderList(); renderTrash(); if (!$('#s-practice').hidden) renderPick();
+  }
+  return there;
+}
+async function cloudSync() {
+  if (!cloudToken() || !navigator.onLine) return renderCloud();
   if (cloudBusy) { cloudAgain = true; return; }
   cloudBusy = true; renderCloud(true);
   try {
-    // first time this phone connects: bring in words that exist only in the cloud, so they are never overwritten
-    if (!st.linked) {
-      const g = await gh('GET');
-      if (g.ok) {
-        const j = await g.json(), d = JSON.parse(b64decode(j.content)), ids = new Set(db.words.concat(db.trash || []).map(w => w.id));
-        const add = (d && Array.isArray(d.words) ? d.words : []).filter(w => !ids.has(w.id));
-        add.forEach(w => db.words.push(w));
-        localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); renderList();
-        setSync({ sha: j.sha }); st.sha = j.sha;
-        if (add.length) toast(`${add.length} words brought back from the cloud ✓`);
-        if (add.some(w => w.en === undefined)) { db.settings.v3 = false; localStorage.setItem(KEY, JSON.stringify(db)); setSync({ linked: true }); location.reload(); return; }
-      } else if (g.status !== 404) { if (authError(g)) throw { auth: true }; throw { net: true }; }
-      setSync({ linked: true });
+    const st = syncState();
+    if (st.linked && !st.v2) { // backed up by an older version: its words count as changed at the last backup
+      const at = st.dirty ? Date.now() : st.last || 0;
+      db.words.concat(db.trash).forEach(w => { if ((w.mod || 0) < at) w.mod = at; });
+      localStorage.setItem(KEY, JSON.stringify(db)); setSync({ v2: true });
     }
-    const snapshot = localStorage.getItem(KEY);
-    const content = b64encode(JSON.stringify({ app: 'Defterim', by: 'yid', savedAt: new Date().toISOString(), ...JSON.parse(snapshot) }, null, 1));
-    let sha = st.sha;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (!sha || attempt) {
-        const g = await gh('GET');
-        if (g.ok) sha = (await g.json()).sha; else if (g.status === 404) sha = undefined; else if (authError(g)) throw { auth: true }; else throw { net: true };
+    for (let attempt = 0; ; attempt++) {
+      const { sha, data } = await readCloud();
+      const behind = data ? mergeCloud(data) : true;
+      setSync({ linked: true, v2: true });
+      if (db.words.some(w => w.en === undefined)) { db.settings.v3 = false; localStorage.setItem(KEY, JSON.stringify(db)); location.reload(); return; }
+      const snapshot = localStorage.getItem(KEY);
+      if (behind || syncState().dirty) {
+        const content = b64encode(JSON.stringify({ app: 'Defterim', by: 'yid', savedAt: new Date().toISOString(), ...JSON.parse(snapshot) }, null, 1));
+        const r = await gh('PUT', { message: 'Defterim backup ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content, ...(sha ? { sha } : {}) });
+        if ((r.status === 409 || r.status === 422) && attempt < 3) continue; // another device saved in between: read and join again
+        if (!r.ok) throw authError(r) ? { auth: true } : { net: true };
       }
-      const r = await gh('PUT', { message: 'Defterim backup ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content, ...(sha ? { sha } : {}) });
-      if (r.ok) {
-        const j = await r.json();
-        setSync({ sha: j.content && j.content.sha, last: Date.now(), dirty: localStorage.getItem(KEY) !== snapshot, err: '' });
-        break;
-      }
-      if ((r.status === 409 || r.status === 422) && !attempt) continue; // file changed since last time: get the new sha, try once more
-      if (authError(r)) throw { auth: true };
-      throw { net: true };
+      setSync({ last: Date.now(), dirty: localStorage.getItem(KEY) !== snapshot, err: '' });
+      break;
     }
   } catch (e) {
     setSync({ err: e && e.auth ? 'auth' : 'net' });
@@ -1201,11 +1249,11 @@ function renderCloud(busy) {
   $('#cbSetup').hidden = on; $('#cbOn').hidden = !on;
   let cls = '', txt = 'Not set up';
   if (on) {
-    if (busy || cloudBusy) { cls = 'busy'; txt = 'Backing up…'; }
+    if (busy || cloudBusy) { cls = 'busy'; txt = 'Syncing…'; }
     else if (st.err === 'auth') { cls = 'err'; txt = 'Token invalid or has no access to defterim-data'; }
     else if (st.dirty && !navigator.onLine) { cls = 'wait'; txt = 'Waiting for internet'; }
     else if (st.dirty && st.err === 'net') { cls = 'wait'; txt = "Couldn't reach GitHub, will retry"; }
-    else if (st.dirty) { cls = 'wait'; txt = 'Changes waiting to back up'; }
+    else if (st.dirty) { cls = 'wait'; txt = 'Changes waiting to sync'; }
     else if (st.last) { cls = 'ok'; txt = 'Synced ' + ago(st.last); }
     else { cls = 'wait'; txt = 'Ready'; }
   }
@@ -1215,17 +1263,17 @@ $('#cbSave').onclick = async () => {
   const t = $('#cbToken').value.trim();
   if (!t) { toast('Paste your token first'); return; }
   localStorage.setItem(TOKEN_KEY, t); $('#cbToken').value = '';
-  setSync({ dirty: true, err: '', sha: undefined, linked: false });
+  setSync({ dirty: true, err: '', linked: false });
   if (!navigator.onLine) { toast('Saved. It will back up when you are online'); return; }
   const n0 = db.words.length;
-  await cloudSync(true);
+  await cloudSync();
   const st = syncState(), got = db.words.length - n0;
   toast(st.err === 'auth' ? 'GitHub refused this token' : st.err ? "Saved. Couldn't reach GitHub yet" : 'Cloud backup is on ✓' + (got > 0 ? ` · ${got} words brought back` : ''));
 };
 $('#cbNow').onclick = async () => {
   if (!navigator.onLine) { toast("You're offline, it will back up later"); return; }
-  setSync({ dirty: true, err: '' }); await cloudSync(true);
-  toast(syncState().err ? (syncState().err === 'auth' ? 'GitHub refused the token' : "Couldn't reach GitHub") : 'Backed up ✓');
+  setSync({ dirty: true, err: '' }); await cloudSync();
+  toast(syncState().err ? (syncState().err === 'auth' ? 'GitHub refused the token' : "Couldn't reach GitHub") : 'Synced ✓');
 };
 $('#cbOff').onclick = () => {
   if (!confirm('Remove the token from this phone? Your words stay here and in the cloud, but automatic backup stops.')) return;
@@ -1234,18 +1282,14 @@ $('#cbOff').onclick = () => {
 $('#cbRestore').onclick = async () => {
   if (!navigator.onLine) { toast("You're offline"); return; }
   try {
-    const g = await gh('GET');
-    if (g.status === 404) { toast('No cloud backup yet'); return; }
-    if (!g.ok) { toast(authError(g) ? 'GitHub refused the token' : "Couldn't reach GitHub"); return; }
-    const j = await g.json(), d = JSON.parse(b64decode(j.content));
-    if (!d || !Array.isArray(d.words)) throw 0;
+    const { data: d } = await readCloud();
+    if (!d) { toast('No cloud backup yet'); return; }
     const ids = new Set(db.words.concat(db.trash || []).map(w => w.id)), add = d.words.filter(w => !ids.has(w.id));
     if (!confirm(`Cloud backup has ${d.words.length} words. ${add.length} of them are not on this phone.\n\nAdd them?`)) return;
     add.forEach(w => db.words.push(w));
-    setSync({ sha: j.sha });
     if (db.words.some(w => w.en === undefined)) { db.settings.v3 = false; save(); location.reload(); return; }
     save(); renderList(); toast(`${add.length} words restored ✓`);
-  } catch (e) { toast("Couldn't read the cloud backup"); }
+  } catch (e) { toast(e && e.auth ? 'GitHub refused the token' : "Couldn't read the cloud backup"); }
 };
 addEventListener('online', () => { renderCloud(); cloudSync(); });
 addEventListener('offline', () => renderCloud());
