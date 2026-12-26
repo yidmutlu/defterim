@@ -52,12 +52,15 @@
 .ch .mo{transform:scaleY(calc(var(--m,0)*1.35)) scaleX(calc(1.15 - var(--m,0)*.3));opacity:min(1,calc(var(--m,0)*20))}.ch .ms{opacity:calc(1 - min(1,var(--m,0)*6))}
 .ch .tail{transform-origin:112px 150px;animation:wag 1.6s ease-in-out infinite alternate}.ch .pig{transform-box:fill-box;transform-origin:center 30%;animation:wag 2s ease-in-out infinite alternate}
 .armL{animation:swayL 2.6s ease-in-out infinite alternate}.armR{animation:swayR 2.6s ease-in-out infinite alternate}
-.ch.happy .ey,.ch.dance .ey{display:none}.ch.happy .ez,.ch.dance .ez{display:block}
-.ch.happy .jmp{transform-origin:80px 236px;animation:leap .72s cubic-bezier(.3,.5,.4,1) 2}.ch.happy .shd{transform-origin:80px 238px;animation:shade .72s 2}
-.ch.happy .armL,.ch.dance .armL{animation:cheerL .36s ease-in-out 4 alternate}.ch.happy .armR,.ch.dance .armR{animation:cheerR .36s ease-in-out 4 alternate}.ch.happy .leg0{animation:kickL .72s 2}.ch.happy .leg1{animation:kickR .72s 2}
+.ch.dance .ey{display:none}.ch.dance .ez,.ch.happy .ez{display:block}.ch.happy .ey{animation:awake 1.2s both}.ch.happy .ez{animation:joy 1.2s both}
+.ch.dance .armL{animation:cheerL .36s ease-in-out 4 alternate}.ch.dance .armR{animation:cheerR .36s ease-in-out 4 alternate}
+.ch.happy .jmp{transform-origin:80px 236px;animation:hopup 1.05s both}.ch.happy .shd{transform-origin:80px 238px;animation:hopshade 1.05s both}
+.ch.happy .armL{animation:upL 1.15s ease-in-out both}.ch.happy .armR{animation:upR 1.15s ease-in-out both}
+.ch.happy.h2 .jmp{animation:pleased 1.15s ease-in-out both}.ch.happy.h2 .shd{animation:none}.ch.happy.h2 .hd{animation:nodyes 1.15s ease-in-out both}.ch.happy.h2 .armL{animation:outL 1.15s ease-in-out both}.ch.happy.h2 .armR{animation:pump 1.15s ease-in-out both}
+.ch.happy.h3 .jmp{animation:swing 1.2s ease-in-out both}.ch.happy.h3 .shd{animation:none}.ch.happy.h3 .hd{animation:tilt 1.2s ease-in-out both}.ch.happy.h3 .armL{animation:swingL 1.2s ease-in-out both}.ch.happy.h3 .armR{animation:swingR 1.2s ease-in-out both}
 .ch.dance .armL,.ch.dance .armR{animation-iteration-count:infinite}
 .ch.dance .jmp{transform-origin:80px 236px;animation:dance .96s ease-in-out infinite}.ch.dance .shd{transform-origin:80px 238px;animation:shade .48s infinite}
-.ch.sad .ms{display:none}.ch.sad .mf{display:block}.ch.sad .hd{animation:shakeno .5s ease-in-out 2,droop .4s 1s forwards}.ch.sad .bd{animation:slump .5s forwards}
+.ch.sad .mf{display:block;animation:frown 1.45s both}.ch.sad .ms{animation:unsmile 1.45s both}.ch.sad .ey{animation:lookdown 1.45s ease-in-out both}.ch.sad .hd{animation:ohno 1.45s ease-in-out both}.ch.sad .bd{animation:sigh 1.45s ease-in-out both}.ch.sad .armL{animation:shrugL 1.45s ease-in-out both}.ch.sad .armR{animation:shrugR 1.45s ease-in-out both}
 .leg0,.leg1{transform-box:fill-box;transform-origin:center top}
 
 /* what each one does while waiting */
@@ -100,8 +103,8 @@
 .lf{padding:14px 18px calc(var(--sb) + 18px);display:grid;gap:12px;width:100%;border-top:2px solid var(--ln)}.lf>*{max-width:600px;width:100%;margin:0 auto}
 .lgo{border:0;border-radius:14px;min-height:52px;background:var(--gn);color:#fff;font-weight:900;font-size:17px;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--gne)}.lgo:active{transform:translateY(4px);box-shadow:none}.lgo:disabled{background:var(--off);color:var(--offi);box-shadow:none}.lgo.soft{background:none;color:var(--bli);box-shadow:inset 0 0 0 2px var(--ln);width:100%}
 @media (prefers-color-scheme:dark){.lgo{color:#0f2008}.lf.bad .lgo{color:#2a0b0b}.lgo.soft{color:var(--bli)}}
-.lf.up{border:0;animation:riseup .3s cubic-bezier(.2,1.15,.4,1)}.lf.ok{background:var(--gns)}.lf.bad{background:var(--rds);color:var(--rdi)}.lf.bad .lgo{background:var(--rd);box-shadow:0 4px 0 var(--rde)}
-.lres{display:flex;gap:13px;align-items:flex-start}.lres>span{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--b0);color:var(--gn);animation:popin .4s cubic-bezier(.3,1.8,.6,1)}.bad .lres>span{color:var(--rd)}.lres svg{width:28px;height:28px;stroke-width:3.500}
+.lf.up{border:0;animation:riseup .34s cubic-bezier(.16,.9,.3,1)}.lf.ok{background:var(--gns)}.lf.bad{background:var(--rds);color:var(--rdi)}.lf.bad .lgo{background:var(--rd);box-shadow:0 4px 0 var(--rde)}
+.lres{display:flex;gap:13px;align-items:flex-start}.lres>span{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--b0);color:var(--gn);animation:popin .42s .1s cubic-bezier(.3,1.5,.6,1) both}.bad .lres>span{color:var(--rd);animation:popin .3s .1s ease-out both}.lres svg{width:28px;height:28px;stroke-width:3.500}
 .lres b,.lres small{display:block}.lres b{font-size:22px;font-weight:900}.lres p{margin:1px 0 0;font-size:18px;font-weight:700}.lres small{font-size:16px}.lf.ok .lres{color:var(--gni)}
 .lcombo{position:fixed;left:50%;top:22%;z-index:25;display:flex;align-items:center;gap:8px;background:var(--b0);color:var(--i0);border:2px solid var(--ln);padding:12px 20px 12px 14px;border-radius:16px;font-size:22px;box-shadow:0 8px 26px rgba(0,0,0,.25);animation:combo 1.5s both}.lcombo b{font-weight:900}.lcombo svg{width:34px;height:34px}
 .lmid{text-align:center;padding-top:8vh}.lmid .ch{height:270px}
@@ -148,6 +151,22 @@
 @keyframes strum{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}@keyframes notes{0%{opacity:0;transform:translateY(16px)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-34px) rotate(14deg)}}@keyframes pant{to{transform:scaleY(1.35)}}
 @keyframes ring{from{transform:scale(1)}to{transform:scale(1.07)}}@keyframes float{to{transform:translate(9px,-3px) rotate(2deg)}}@keyframes wv{to{transform:scaleY(.4)}}@keyframes barhit{40%{filter:brightness(1.35);transform:scaleY(1.35)}}
 @keyframes swayL{from{transform:rotate(-3deg)}to{transform:rotate(5deg)}}@keyframes swayR{from{transform:rotate(3deg)}to{transform:rotate(-5deg)}}@keyframes cheerL{from{transform:rotate(108deg)}to{transform:rotate(148deg)}}@keyframes cheerR{from{transform:rotate(-108deg)}to{transform:rotate(-148deg)}}
-@keyframes leap{0%,100%{transform:none}14%{transform:scale(1.1,.86)}48%{transform:translateY(-48px) scale(.95,1.07)}84%{transform:scale(1.07,.92)}}@keyframes shade{0%,100%{transform:none;opacity:.16}48%{transform:scale(.6);opacity:.08}}@keyframes kickL{48%{transform:rotate(16deg)}}@keyframes kickR{48%{transform:rotate(-16deg)}}
-@keyframes shakeno{0%,100%{transform:none}25%{transform:rotate(-8deg) translateX(-4px)}75%{transform:rotate(8deg) translateX(4px)}}@keyframes droop{to{transform:rotate(-7deg) translateY(7px)}}@keyframes slump{to{transform:scaleY(.95) translateY(2px)}}
+@keyframes shade{0%,100%{transform:none;opacity:.16}48%{transform:scale(.6);opacity:.08}}
+
+/* reactions: a small wind-up, the move, a soft landing, and back to rest */
+@keyframes joy{0%,9%,92%,100%{opacity:0}13%,87%{opacity:1}}@keyframes awake{0%,9%,92%,100%{opacity:1}13%,87%{opacity:0}}
+@keyframes hopup{0%{transform:none;animation-timing-function:ease-out}14%{transform:scale(1.045,.94);animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-30px) scale(.985,1.02);animation-timing-function:cubic-bezier(.6,0,.85,.4)}58%{transform:scale(1.045,.945);animation-timing-function:ease-out}74%{transform:translateY(-4px) scale(.997,1.008);animation-timing-function:ease-in-out}88%{transform:scale(1.01,.99)}100%{transform:none}}
+@keyframes hopshade{0%,14%,58%,100%{transform:none;opacity:.16}38%{transform:scale(.74);opacity:.1}}
+@keyframes upL{0%{transform:none}12%{transform:rotate(-12deg)}36%{transform:rotate(138deg)}50%{transform:rotate(122deg)}64%{transform:rotate(134deg)}92%{transform:rotate(-4deg)}100%{transform:none}}@keyframes upR{0%{transform:none}14%{transform:rotate(12deg)}38%{transform:rotate(-134deg)}52%{transform:rotate(-118deg)}66%{transform:rotate(-130deg)}94%{transform:rotate(4deg)}100%{transform:none}}
+@keyframes pleased{0%,100%{transform:none}16%{transform:scale(1.02,.97)}34%{transform:translateY(-6px) rotate(1.5deg)}50%{transform:scale(1.02,.98) rotate(.6deg)}66%{transform:translateY(-4px) rotate(1.2deg)}84%{transform:scale(1.008,.992)}}
+@keyframes nodyes{0%,100%{transform:none}18%{transform:translateY(-3px) rotate(-2deg)}34%{transform:translateY(5px) rotate(2deg)}50%{transform:translateY(-1px)}66%{transform:translateY(4px) rotate(1deg)}84%{transform:none}}
+@keyframes pump{0%{transform:none}14%{transform:rotate(14deg)}36%{transform:rotate(-128deg)}50%{transform:rotate(-98deg)}64%{transform:rotate(-124deg)}92%{transform:rotate(3deg)}100%{transform:none}}@keyframes outL{0%,100%{transform:none}36%{transform:rotate(26deg)}66%{transform:rotate(20deg)}90%{transform:rotate(-3deg)}}
+@keyframes swing{0%,100%{transform:none}12%{transform:scale(1.02,.97)}30%{transform:translateY(-5px) rotate(-3.5deg)}48%{transform:scale(1.015,.985)}64%{transform:translateY(-5px) rotate(3deg)}84%{transform:rotate(-.6deg)}}
+@keyframes tilt{0%,100%{transform:none}32%{transform:rotate(-7deg)}66%{transform:rotate(7deg)}86%{transform:rotate(-1deg)}}
+@keyframes swingL{0%{transform:none}30%{transform:rotate(92deg)}48%{transform:rotate(66deg)}64%{transform:rotate(100deg)}92%{transform:rotate(-3deg)}100%{transform:none}}@keyframes swingR{0%{transform:none}30%{transform:rotate(-70deg)}48%{transform:rotate(-94deg)}64%{transform:rotate(-68deg)}92%{transform:rotate(3deg)}100%{transform:none}}
+@keyframes frown{0%,12%,94%,100%{opacity:0}20%,82%{opacity:1}}@keyframes unsmile{0%,12%,94%,100%{opacity:1}20%,82%{opacity:0}}
+@keyframes lookdown{0%,8%,100%{transform:none}13%{transform:scaleY(1.12)}30%,72%{transform:translateY(2.5px) scaleY(.78)}86%{transform:scaleY(.1)}93%{transform:none}}
+@keyframes ohno{0%,100%{transform:none}13%{transform:translateY(-4px) rotate(2deg)}36%{transform:translateY(6px) rotate(-6deg)}72%{transform:translateY(5px) rotate(-5deg)}}
+@keyframes sigh{0%,100%{transform:none}13%{transform:scaleY(1.018)}38%{transform:scaleY(.965)}72%{transform:scaleY(.972)}}
+@keyframes shrugL{0%,100%{transform:none}13%{transform:rotate(16deg)}38%{transform:rotate(-5deg)}72%{transform:rotate(-4deg)}}@keyframes shrugR{0%,100%{transform:none}13%{transform:rotate(-16deg)}38%{transform:rotate(5deg)}72%{transform:rotate(4deg)}}
 #trip.calm *,#tl.calm *{animation:none!important;transition:none!important}

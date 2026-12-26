@@ -60,21 +60,35 @@ window.Trip = app => {
   // ---------- sounds: small effects made on the spot, voices from files ----------
   let ac = null;
   const fxOn = () => set().tripFx !== false;
-  function note(f, at = 0, len = .16, type = 'sine', vol = .16, to) {
-    if (!fxOn()) return; try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
-      const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02);
-    } catch (e) {}
+  let out = null;
+  function studio() { // every small sound goes through a soft room, so nothing is a bare electronic beep
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    if (out) return; out = ac.createGain(); const soft = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), n = ac.sampleRate * .7 | 0, b = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .35; d[i] = y * (1 - i / n) ** 4; } }
+    room.buffer = b; wet.gain.value = .3; out.connect(soft); out.connect(room).connect(wet).connect(soft); soft.connect(ac.destination);
   }
+  function tone(f, t, len, vol, type = 'sine', to) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0004, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02);
+  }
+  function knock(t, vol, hz, len = .03) { // the touch of a mallet, a tile or a stamp
+    const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; s.buffer = b; f.type = 'lowpass'; f.frequency.value = hz; g.gain.value = vol; s.connect(f).connect(g).connect(out); s.start(t);
+  }
+  const play = fn => { if (!fxOn()) return; try { studio(); fn(ac.currentTime + .005); } catch (e) {} };
+  const note = (f, at = 0, len = .16, type = 'sine', vol = .16, to) => play(t => tone(f, t + at, len, vol, type, to));
+  const bar = (f, at = 0, vol = .2, len = .55) => play(t => { t += at; const v = vol * (.94 + Math.random() * .12); tone(f, t, len, v); tone(f * 3.93, t, len * .3, v * .22); tone(f * 9.6, t, len * .09, v * .07); knock(t, v * .5, 2600, .012); }); // a wooden bar, like a marimba
+  const wood = (f, at = 0, vol = .2, len = .13) => play(t => { t += at; tone(f, t, len, vol, 'sine', f * .94); tone(f * 2.4, t, len * .4, vol * .2); knock(t, vol * .6, 1500, .018); });
+  const UP = [0, 2, 4, 5, 7]; // right answers in a row climb a little
   const fx = {
-    tap: () => note(520, 0, .07, 'triangle', .1, 700), drop: () => note(420, 0, .07, 'triangle', .08, 300),
-    good: () => { note(660, 0, .13, 'triangle', .2); note(990, .1, .26, 'triangle', .2); }, bad: () => { note(240, 0, .18, 'triangle', .2, 190); note(180, .15, .28, 'triangle', .2, 140); },
-    pair: () => { note(780, 0, .1, 'triangle', .14); note(1170, .07, .16, 'triangle', .14); },
-    win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, i * .12, i === 5 ? .6 : .2, 'triangle', .18)),
-    whistle: () => { for (const f of [740, 880, 1108]) { note(f, 0, .22, 'triangle', .07); note(f, .3, .7, 'triangle', .07); } },
-    chug: () => { for (let i = 0; i < 9; i++) note(150 - i * 3, i * .13, .08, 'square', .035, 70); },
-    chest: () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * .07, .3, 'sine', .15)), stamp: () => { note(110, 0, .22, 'square', .2, 50); }, count: () => note(1200, 0, .04, 'square', .03)
+    tap: () => wood(620 + Math.random() * 40, 0, .15, .06), drop: () => wood(440, 0, .14, .08),
+    good: (n = 1) => { const k = 2 ** (UP[Math.min(4, Math.max(0, n - 1))] / 12); bar(659.3 * k, 0, .17, .4); bar(987.8 * k, .095, .2, .75); bar(1318.5 * k, .1, .05, .6); },
+    bad: () => { wood(349.2, 0, .24, .2); wood(277.2, .15, .24, .32); },
+    pair: () => { bar(880, 0, .13, .35); bar(1174.7, .07, .13, .45); },
+    win: () => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => bar(f, i * .11, .17, .5)); [784, 1046.5, 1318.5].forEach(f => bar(f, .52, .14, 1.3)); },
+    whistle: () => { for (const f of [740, 880, 1108]) { note(f, 0, .22, 'triangle', .05); note(f, .3, .7, 'triangle', .05); } },
+    chug: () => play(t => { for (let i = 0; i < 9; i++) knock(t + i * .13, .16 - i * .008, 900, .07); }),
+    chest: () => [523.3, 659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => bar(f, i * .065, .14, .7)), stamp: () => play(t => { knock(t, 2.2, 520, .12); tone(130, t, .16, .5, 'sine', 60); }), count: () => wood(900, 0, .04, .03)
   };
   const el = new Audio(); el.setAttribute('playsinline', ''); el.preload = 'auto';
   let primed = false, playing = 0, talker = null;
@@ -239,6 +253,12 @@ window.Trip = app => {
     if (q.t === 'type') { const i = $('#lin'); i.focus({ preventScroll: true }); i.oninput = () => { $('#lf [data-check]').disabled = !i.value.trim(); }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (L.done) next(); else if (i.value.trim()) check(); } }; }
   }
   function hint(b) { const old = $('#tl .lhint'), was = old && old.parentElement === b; if (old) old.remove(); if (was) return; const p = document.createElement('i'); p.className = 'lhint'; p.textContent = b.dataset.hw; b.append(p); const x = p.getBoundingClientRect(); if (x.left < 8) p.style.marginLeft = 8 - x.left + 'px'; else if (x.right > innerWidth - 8) p.style.marginLeft = innerWidth - 8 - x.right + 'px'; if (!L || !L.done) speak('w', bare(b.firstChild.textContent).toLowerCase()); }
+  let lastMood = 0;
+  function react(c, ok, big) { // one short reaction, never the same twice in a row, then back to normal
+    if (!c) return; c.classList.remove('happy', 'sad', 'dance', 'h1', 'h2', 'h3'); void c.getBoundingClientRect(); clearTimeout(c.mood);
+    lastMood = 1 + (lastMood + (Math.random() * 2 | 0)) % 3; c.classList.add(...(!ok ? ['sad'] : big ? ['dance'] : ['happy', 'h' + lastMood]));
+    c.mood = setTimeout(() => c.classList.remove('happy', 'sad', 'dance', 'h1', 'h2', 'h3'), !ok ? 1500 : big ? 1920 : 1250);
+  }
   const who = () => $('#tl .lchar .ch');
   const hear = slow => { const q = L.qs[L.at]; speak(q.x.v, q.x.raw || q.x.fr, slow, who()); };
   function interlude() {
@@ -255,19 +275,19 @@ window.Trip = app => {
   }
   function result(ok, note) {
     const q = L.qs[L.at], t = st(), ids = q.xs ? q.xs.map(x => x.id) : [q.x.id]; L.done = true;
-    if (ok) { if (!q.again) L.right++; L.combo++; L.best = Math.max(L.best || 0, L.combo); ids.forEach(i => { if (i && t.miss[i]) t.ok[i] = Date.now(); }); fx.good(); }
+    if (ok) { if (!q.again) L.right++; L.combo++; L.best = Math.max(L.best || 0, L.combo); ids.forEach(i => { if (i && t.miss[i]) t.ok[i] = Date.now(); }); fx.good(L.combo); }
     else { L.combo = 0; if (q.x.id) t.miss[q.x.id] = Date.now(); L.qs.push({ ...q, again: true, ...(q.opts ? { opts: shuffle(q.opts) } : {}), ...(q.tiles ? { tiles: shuffle(q.tiles) } : {}) }); fx.bad(); }
     haptic(); $('#lb').classList.add('locked');
     const bar = $('#tl .lp'); bar.classList.toggle('hot', L.combo >= 5); bar.querySelector('em').textContent = L.combo > 1 ? `${L.combo} in a row` : ''; if (ok) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); }
     if (q.opts) $$('#lb [data-o]').forEach(b => { const o = q.opts[b.dataset.o]; if (o === (q.t === 'pic' ? q.x : q.ans)) b.classList.add('ok'); else if (+b.dataset.o === L.sel) b.classList.add('bad'); });
-    const c = who(); if (c) c.classList.add(ok ? 'happy' : 'sad');
+    react(who(), ok, L.combo && L.combo % 5 === 0);
     const u = $('#lb u'); if (u) u.textContent = q.ans;
     const full = q.xs ? '' : q.sayAns ? `${q.show} – ${q.ans}` : q.x.fr, m = q.xs || q.sayAns ? '' : mean(q.x);
     $('#tl .lp i').style.width = (L.at + (ok ? 1 : 0)) / L.qs.length * 100 + '%';
     $('#lf').className = 'lf up ' + (ok ? 'ok' : 'bad');
     $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(['Correct!', 'Great!', 'Nicely done!', 'Excellent!', 'Amazing!']) : 'Correct answer:'}</b>${full ? `<p>${esc(q.en ? q.x.en : full)}</p>` : ''}${m ? `<small>${ok ? 'Meaning: ' : ''}${esc(q.en ? q.x.fr : m)}</small>` : ''}</div></div><button class="lgo" data-next>Continue</button>`;
     if (ok && L.combo && L.combo % 5 === 0) banner(`${L.combo} in a row`);
-    if (!q.xs) setTimeout(() => { if (L && L.done && L.qs && L.qs[L.at] === q) q.sayAns ? speak('I', q.sayAns) : hear(); }, 450);
+    if (!q.xs) setTimeout(() => { if (L && L.done && L.qs && L.qs[L.at] === q) q.sayAns ? speak('I', q.sayAns) : hear(); }, ok ? 800 : 1000); // after the sound and the reaction, not on top of them
   }
   function banner(text) { const b = document.createElement('div'); b.className = 'lcombo'; b.innerHTML = `${ic.flame}<b>${text}</b>`; box.append(b); fx.pair(); setTimeout(() => b.remove(), 1500); }
   function next() { if (!L || !L.done) return; L.at++; $('#lb').classList.remove('locked'); L.at >= L.qs.length ? finish() : ask(); }
@@ -346,7 +366,7 @@ window.Trip = app => {
     d.scrollIntoView({ block: 'end', behavior: calm ? 'auto' : 'smooth' });
     if (r[0] !== '?') { const face = L.radio && r[0] === 'M' ? $('#tl .lradio .ch') : d.querySelector('.ch'); if (L.radio) $('#tl .radio').classList.add('live'); await Promise.race([speak(r[0], r[1], false, face), wait(9000)]); if (L !== me || !box.contains(f)) return; $('#tl .radio')?.classList.remove('live'); const b = $('#lf [data-line]'); if (b) b.disabled = false; }
   }
-  function answerStory(b) { if (!L.ans) return; const ok = b.dataset.sq === L.ans, face = $$('#tl .lstory .ch').at(-1); if (face) { face.classList.remove('happy', 'sad'); void face.getBoundingClientRect(); face.classList.add(ok ? 'happy' : 'sad'); } if (ok) { if (!b.parentElement.querySelector('.bad')) L.right++; b.classList.add('ok'); L.ans = null; fx.good(); $('#lf [data-line]').disabled = false; } else { b.classList.add('bad'); b.disabled = true; fx.bad(); } haptic(); }
+  function answerStory(b) { if (!L.ans) return; const ok = b.dataset.sq === L.ans, face = $$('#tl .lstory .ch').at(-1); react(face, ok); if (ok) { if (!b.parentElement.querySelector('.bad')) L.right++; b.classList.add('ok'); L.ans = null; fx.good(); $('#lf [data-line]').disabled = false; } else { b.classList.add('bad'); b.disabled = true; fx.bad(); } haptic(); }
 
   // ---------- guidebook and passport ----------
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -374,7 +394,7 @@ window.Trip = app => {
   }
   function meet(b) {
     const k = b.dataset.friend, f = C.friends[k].split('|'), c = b.querySelector('.ch'); $$('#tl .lcast .ch').forEach(x => x.classList.remove('dance')); void c.getBoundingClientRect(); c.classList.add('dance'); setTimeout(() => c.classList.remove('dance'), 2700);
-    if (!f[1]) { note(420, 0, .09, 'square', .12, 180); note(400, .2, .1, 'square', .12, 170); return; } // Biscuit only barks
+    if (!f[1]) { note(420, 0, .09, 'square', .06, 180); note(400, .2, .1, 'square', .06, 170); return; } // Biscuit only barks
     if (!b.querySelector('p')) b.insertAdjacentHTML('beforeend', `<p>${esc(nb(f[1]))}</p><span>${esc(f[2])}</span>`);
     speak(k, f[1], false, c);
   }
