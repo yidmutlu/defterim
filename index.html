@@ -182,7 +182,8 @@ textarea{resize:none}
 .q .big{font-weight:500;letter-spacing:-.035em;font-size:clamp(28px,8.5vw,38px);line-height:1.1}
 .q .say{position:absolute;top:8px;right:8px}
 .opts{display:flex;flex-direction:column;gap:10px}
-.opt{width:100%;display:flex;align-items:center;gap:14px;min-height:60px;padding:14px 18px;text-align:left;background:var(--paper);border:0;border-radius:18px;font-size:17px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .15s,transform .2s var(--ease),box-shadow .15s;animation:aIn .45s var(--ease) both}
+.opt{width:100%;display:flex;align-items:center;gap:14px;min-height:60px;padding:14px 18px;text-align:left;background:var(--paper);border:0;border-radius:18px;font-size:17px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .15s,transform .2s var(--ease),box-shadow .15s;flex:1;min-width:0}
+.optw{display:flex;align-items:center;gap:4px;animation:aIn .45s var(--ease) both}.optw .icon{color:var(--acc);width:48px;height:56px;margin-left:-8px}
 .opt:active{transform:scale(.98)}
 .opt .dot{width:24px;height:24px;border-radius:50%;margin-left:auto;flex:0 0 auto;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
 .opt.ok{background:var(--ok-soft);box-shadow:inset 0 0 0 2px var(--ok)}
@@ -224,7 +225,7 @@ input[type=range]{padding:0;height:28px;box-shadow:none;background:none;accent-c
 nav{position:fixed;left:14px;right:14px;bottom:calc(var(--sb) + 12px);z-index:6;display:flex;max-width:560px;margin:0 auto;padding:4px;border-radius:32px;
   background:rgba(44,44,44,.82);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
   box-shadow:inset 0 0 0 1px var(--line)}
-body[data-tab=words] nav{right:88px}@media(max-height:645px){#s-practice .hero{font-size:32px}#s-practice .cnt{min-height:32px}#s-practice .cnt .icon{height:34px}.stage{height:max(150px,calc(100vh - 404px))!important;margin-bottom:32px}.grade button{width:54px;height:54px}}@media(min-width:800px){.screen{max-width:760px;margin:0 auto}#s-learn{max-width:none}#lnAll{max-width:760px;margin:0 auto}.fab{right:calc(50% - 380px)}body[data-tab=words] nav{right:14px}}body[data-tab=learn],body[data-tab=learn] #main{background:#131f24}
+body[data-tab=words] nav{right:88px}@media(max-height:645px){#s-practice .hero{font-size:32px}#s-practice .cnt{min-height:32px}#s-practice .cnt .icon{height:34px}.stage{height:max(150px,calc(100vh - 404px))!important;margin-bottom:32px}.grade button{width:54px;height:54px}}@media(min-width:800px){.screen{max-width:760px;margin:0 auto}#s-learn{max-width:none}#lnAll{max-width:760px;margin:0 auto}.fab{right:calc(50% - 380px)}body[data-tab=words] nav{right:14px}}body[data-tab=learn],body[data-tab=learn] #main{background:#131f24}body[data-tab=learn] nav,body[data-tab=learn] #lnView{background:#22323a;-webkit-backdrop-filter:none;backdrop-filter:none}
 nav .ind{position:absolute;top:4px;bottom:4px;left:0;border-radius:28px;background:var(--card2);transition:transform .45s var(--ease),width .45s var(--ease)}
 nav button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--muted);height:54px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .3s}
 nav button svg{width:22px;height:22px;transition:transform .35s var(--spring)}
@@ -305,7 +306,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=23">
+<link rel="stylesheet" href="trip/trip.css?v=24">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -603,14 +604,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=23"></script>
-<script src="lessons.js?v=23"></script>
-<script src="learn.js?v=23"></script>
-<script src="trip/course.js?v=23"></script>
-<script src="trip/words.js?v=23"></script>
-<script src="trip/art.js?v=23"></script>
-<script src="trip/sounds.js?v=23"></script>
-<script src="trip/trip.js?v=23"></script>
+<script src="voice/engine.js?v=24"></script>
+<script src="lessons.js?v=24"></script>
+<script src="learn.js?v=24"></script>
+<script src="trip/course.js?v=24"></script>
+<script src="trip/words.js?v=24"></script>
+<script src="trip/art.js?v=24"></script>
+<script src="trip/sounds.js?v=24"></script>
+<script src="trip/trip.js?v=24"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -754,6 +755,7 @@ function unlockAudio() {
     keepAlive.setAttribute('playsinline', ''); keepAlive.setAttribute('webkit-playsinline', ''); keepAlive.setAttribute('x-webkit-airplay', 'deny');
   }
   if (keepAlive.paused && !document.hidden) { const p = keepAlive.play(); if (p) p.catch(() => {}); }
+  clearTimeout(keepAlive.rest); keepAlive.rest = setTimeout(() => keepAlive.pause(), 20000); // let the phone's sound hardware sleep when nothing has been touched for a while; the next tap wakes it
 }
 // Safari only counts these as a real tap (not pointerdown)
 ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
@@ -1112,7 +1114,7 @@ $('#grade').addEventListener('click', e => { const b = e.target.closest('[data-g
 $('#cRestart').onclick = () => { haptic(); startCards(); };
 
 // quiz
-let qz = [], qi = 0, qScore = 0, qPool = [], qLock = false;
+let heardAt = 0, qz = [], qi = 0, qScore = 0, qPool = [], qLock = false;
 function startQuiz() {
   const okLang = w => qLang === 'mix' ? (hasL(w, 'en') || hasL(w, 'tr')) : hasL(w, qLang);
   const ask = poolFor(pickList).filter(okLang);
@@ -1143,20 +1145,21 @@ function showQ() {
   const ans = mk(w), opts = [ans];
   for (const o of shuffle(qPool)) { if (o === w) continue; const c = mk(o); if (!opts.some(x => norm(x.k) === norm(c.k))) opts.push(c); if (opts.length === 4) break; }
   $('#qQ').innerHTML = `<span class="ask">${ask}</span>${q}`;
-  $('#qOpts').innerHTML = shuffle(opts).map((o, i) => `<button class="opt" style="animation-delay:${i * 55}ms" data-ok="${o === ans ? 1 : 0}">${o.h}<span class="dot"></span></button>`).join('');
+  $('#qOpts').innerHTML = shuffle(opts).map((o, i) => `<div class="optw" style="animation-delay:${i * 55}ms">${frFirst ? '' : `<button class="icon" data-say="${esc(o.k)}" aria-label="Listen">${SPEAK}</button>`}<button class="opt" data-ok="${o === ans ? 1 : 0}">${o.h}<span class="dot"></span></button></div>`).join('');
   $('#qCount').textContent = `${qi + 1} of ${qz.length} · ${qScore} right`;
   $('#qBar').style.width = (qi / qz.length * 100) + '%';
   if (frFirst && !hush) say(w.fr); hush = false;
 }
 $('#qSay').onclick = () => qz[qi] && say(qz[qi].fr);
 $('#qOpts').addEventListener('click', e => {
+  const s = e.target.closest('[data-say]'); if (s) { heardAt = Date.now(); return say(s.dataset.say); }
   const b = e.target.closest('.opt'); if (!b || qLock || mode !== 'quiz') return; qLock = true;
   const ok = b.dataset.ok === '1', w = qz[qi];
   b.classList.add(ok ? 'ok' : 'bad'); b.querySelector('.dot').textContent = ok ? '✓' : '✕';
   if (!ok) { const r = $$('#qOpts .opt').find(x => x.dataset.ok === '1'); r.classList.add('ok'); r.querySelector('.dot').textContent = '✓'; }
   answered(w, ok); if (ok) qScore++;
   save(); haptic(); if (!frFirst) say(w.fr);
-  const r = run; setTimeout(() => { if (mode === 'quiz' && r === run) { qi++; showQ(); } }, ok ? 750 : 1700);
+  const r = run, go = () => { if (mode !== 'quiz' || r !== run) return; if (Date.now() - heardAt < 1500) return setTimeout(go, 500); qi++; showQ(); }; setTimeout(go, ok ? 750 : 1700); // a choice being listened to is not cut off
 });
 $('#qRestart').onclick = () => { haptic(); startQuiz(); };
 
@@ -1281,7 +1284,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 23;
+const VERSION = 24;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);

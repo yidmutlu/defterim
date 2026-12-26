@@ -40,7 +40,7 @@
 
 /* characters: idle, talking, happy, sad */
 .ch .bd{transform-origin:80px 200px;animation:breathe 2.6s ease-in-out infinite}.ch .hd{transform-origin:80px 116px;animation:nod 4.6s ease-in-out infinite}
-.ch .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.300s infinite}.ch .ez,.ch .mf{display:none}
+.ch .ey{transform-box:fill-box;transform-origin:center}.ch.blk .ey{animation:blink .26s}.ch .ez,.ch .mf{display:none}
 .ch .mo{transform:scaleY(calc(var(--m,0)*1.35)) scaleX(calc(1.15 - var(--m,0)*.3));opacity:min(1,calc(var(--m,0)*20))}.ch .ms{opacity:calc(1 - min(1,var(--m,0)*6))}
 .ch .tail{transform-origin:112px 150px;animation:wag 1.6s ease-in-out infinite alternate}.ch .pig{transform-box:fill-box;transform-origin:center 30%;animation:wag 2s ease-in-out infinite alternate}
 .armL{animation:swayL 2.6s ease-in-out infinite alternate}.armR{animation:swayR 2.6s ease-in-out infinite alternate}
@@ -74,7 +74,7 @@
 .ltag{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.03em;margin:4px 0 2px;animation:popin .4s .1s both;transform-origin:left}.ltag svg{width:26px;height:26px;padding:4px;border-radius:50%;color:#fff}
 .ltag.new{color:#9a4fd8}.ltag.new svg{background:#a560e0}.ltag.miss{color:#d97a00}.ltag.miss svg{background:#f08a00}.ltag.hard{color:var(--rdi)}.ltag.hard svg{background:var(--rd)}.ltag.hard path{fill:#fff}@media all{.ltag.new{color:#d3a5f7}.ltag.miss{color:#ffb04d}}
 .lq h2{font-family:var(--f);font-size:24px;line-height:1.22;font-weight:800;margin:4px 0 18px}
-.lb.locked .lopts,.lb.locked .lpics,.lb.locked .ltiles,.lb.locked .lline,.lb.locked .lacc{pointer-events:none}
+.lb.locked .ltiles,.lb.locked .lline,.lb.locked .lacc{pointer-events:none}
 .lsc{display:flex;align-items:flex-end;gap:8px;margin-bottom:20px}.lchar{flex:0 0 116px;height:180px}
 .lbub{position:relative;flex:1;min-width:0;border:2px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:62px}.lbub::before{content:"";position:absolute;left:-9px;bottom:20px;width:14px;height:14px;background:var(--b0);border:2px solid var(--ln);border-width:0 0 2px 2px;transform:rotate(45deg)}
 .lbub p{margin:0;font-size:19px;line-height:1.55;font-weight:600}.lbub small{display:block;color:var(--i1);font-size:16px;margin-top:5px}.lbub u{display:inline-block;min-width:62px;border-bottom:2.5px solid var(--i1);text-decoration:none;text-align:center;color:var(--bli)}
@@ -96,7 +96,7 @@
 .lgo{border:0;border-radius:14px;min-height:52px;background:var(--gn);color:#fff;font-weight:900;font-size:17px;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 var(--gne)}.lgo:active{transform:translateY(4px);box-shadow:none}.lgo:disabled{background:var(--off);color:var(--offi);box-shadow:none}.lgo.soft{background:none;color:var(--bli);box-shadow:inset 0 0 0 2px var(--ln);width:100%}
 @media all{.lgo{color:#0f2008}.lf.bad .lgo{color:#2a0b0b}.lgo.soft{color:var(--bli)}}
 .lf.up{border:0;animation:riseup .34s cubic-bezier(.16,.9,.3,1)}.lf.ok{background:var(--gns)}.lf.bad{background:var(--rds);color:var(--rdi)}.lf.bad .lgo{background:var(--rd);box-shadow:0 4px 0 var(--rde)}
-.lres{display:flex;gap:13px;align-items:flex-start}.lres>span{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--b0);color:var(--gn);animation:popin .42s .1s cubic-bezier(.3,1.5,.6,1) both}.bad .lres>span{color:var(--rd);animation:popin .3s .1s ease-out both}.lres svg{width:28px;height:28px;stroke-width:3.500}
+.lres{display:flex;gap:13px;align-items:flex-start}.lres>span:first-child{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--b0);color:var(--gn);animation:popin .42s .1s cubic-bezier(.3,1.5,.6,1) both}.bad .lres>span{color:var(--rd);animation:popin .3s .1s ease-out both}.lres svg{width:28px;height:28px;stroke-width:3.500}
 .lres b,.lres small{display:block}.lres b{font-size:22px;font-weight:900}.lres p{margin:1px 0 0;font-size:18px;font-weight:700}.lres small{font-size:16px}.lf.ok .lres{color:var(--gni)}
 .lcombo{position:fixed;left:50%;top:22%;z-index:25;display:flex;align-items:center;gap:8px;background:var(--b0);color:var(--i0);border:2px solid var(--ln);padding:12px 20px 12px 14px;border-radius:16px;font-size:22px;box-shadow:0 8px 26px rgba(0,0,0,.25);animation:combo 1.5s both}.lcombo b{font-weight:900}.lcombo svg{width:34px;height:34px}
 .lmid{text-align:center;padding-top:8vh}.lmid .ch{height:270px}
@@ -130,9 +130,16 @@
 .lcast{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.lcast button{text-align:center;padding:14px 8px 12px}.lcast .ch{height:180px;margin-bottom:10px}.lcast b{display:block;font-size:19px;font-weight:800}.lcast span{display:block;color:var(--i1);font-size:15px;line-height:1.35}.lcast p{margin:8px 0 0;font-size:16.5px;font-weight:700;color:var(--bli)}
 .lrow{display:flex;gap:4px;overflow-x:auto;padding-top:14px;margin-bottom:12px;scrollbar-width:none}.lrow .ch{flex:0 0 74px;height:84px}
 
+/* at rest nothing is redrawn: a character's small habits run only while it is awake (see wake() in trip.js) */
+.ch:where(:not(.alive,.happy,.sad,.dance)) :is(.bd,.hd,.tail,.pig,.armL,.armR,.wave,.sip,.steam,.ball,.k1,.k2,.pan,.crepe,.point,.bk,.strum,.notes,.tail2,.ear1,.ear2,.tongue){animation-play-state:paused}
+.inlesson #main,.inlesson #nav,.inlesson .fab{visibility:hidden}.inlesson #trip *{animation-play-state:paused!important}
+/* choices that speak */
+.lopts .fr1,.lopts .fr2{display:flex;align-items:center;gap:12px}.lopts svg{flex:none;width:25px;height:25px;color:var(--bl)}.lopts .fr2 svg{display:none}.locked .lopts .fr2 svg{display:block}.lopts .ok svg{color:var(--gni)}.lopts .bad svg{color:var(--rdi)}
+.osq{display:flex;gap:8px}.osq [data-sq]{flex:1}.osq [data-os]{flex:none;width:58px;padding:0!important;display:grid;place-items:center;color:var(--bl)!important}.osq svg{width:25px;height:25px}
+.lagain{display:flex;gap:4px;margin:-3px -6px 0 auto!important;width:auto!important;height:auto!important;background:none!important;border-radius:0!important;color:inherit!important;animation:none!important}.lagain button{border:0;background:none;color:inherit;width:46px;height:48px;display:grid;place-items:center}.lagain button:active{transform:scale(.88)}
 @keyframes bob{to{transform:translateY(-7px)}}@keyframes popin{from{opacity:0;transform:scale(.5)}}@keyframes fadein{from{opacity:0}}@keyframes slidein{from{opacity:0;transform:translateX(36px)}}@keyframes riseup{from{transform:translateY(100%)}}
 @keyframes smoke{0%{opacity:0;transform:scale(.4)}15%{opacity:.75}100%{opacity:0;transform:translate(14px,-46px) scale(2)}}@keyframes rattle{50%{transform:translateY(-1.5px) rotate(.8deg)}}@keyframes glow{to{opacity:.45}}@keyframes drift{to{transform:translateX(46px)}}
-@keyframes breathe{50%{transform:scaleY(1.018)}}@keyframes nod{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}@keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes breathe{50%{transform:scaleY(1.018)}}@keyframes nod{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}@keyframes blink{50%{transform:scaleY(.08)}}@keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
 @keyframes hop{0%,100%{transform:none}15%{transform:scale(1.05,.93)}50%{transform:translateY(-20px) scale(.97,1.04)}}@keyframes dance{0%,100%{transform:rotate(-6deg)}25%{transform:translateY(-15px)}50%{transform:rotate(6deg)}75%{transform:translateY(-15px)}}
 @keyframes yes{40%{transform:scale(1.05)}}@keyframes combo{0%{opacity:0;transform:translate(-50%,30px) scale(.6)}18%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-24px)}}@keyframes flame{to{transform:scale(1.07,1.1) rotate(2deg)}}
 @keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(14deg)}75%{opacity:1;transform:scale(.94)}100%{transform:none}}@keyframes spinin{from{opacity:0;transform:rotate(-160deg) scale(.2)}}@keyframes wobble{0%,60%,100%{transform:none}68%,84%{transform:rotate(-4deg)}76%,92%{transform:rotate(4deg)}}@keyframes rays{from{opacity:0;transform:scale(.4)}40%{opacity:1}to{opacity:1;transform:scale(1.12)}}

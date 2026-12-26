@@ -60,9 +60,10 @@ window.Trip = app => {
   // ---------- sounds: small effects made on the spot, voices from files ----------
   let ac = null;
   const fxOn = () => set().tripFx !== false;
-  let out = null;
+  let out = null, rest = 0;
   function studio() { // every small sound goes through a soft room, so nothing is a bare electronic beep
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
+    clearTimeout(rest); rest = setTimeout(() => ac.suspend(), 4000); // the sound engine sleeps between effects
     if (out) return; out = ac.createGain(); const soft = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), n = ac.sampleRate * .7 | 0, b = ac.createBuffer(2, n, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .35; d[i] = y * (1 - i / n) ** 4; } }
     room.buffer = b; wet.gain.value = .3; out.connect(soft); out.connect(room).connect(wet).connect(soft); soft.connect(ac.destination);
@@ -103,22 +104,24 @@ window.Trip = app => {
   async function speak(v, text, slow, who) {
     const me = ++playing; hush();
     const s = find(v, text.replace(/\u00a0/g, ' ').trim());
-    if (!s) { app.say(text); return; }
+    if (!s) { if (!/^\S{1,2}’$/.test(text)) app.say(text); return; } // l’ and t’ have no sound of their own
     try {
       const b = await file(url(s)); if (me !== playing) return;
       if (el.dataset.u) URL.revokeObjectURL(el.dataset.u);
       el.src = el.dataset.u = URL.createObjectURL(b); el.preservesPitch = true; el.playbackRate = slow ? .68 : 1;
-      talker = who || null; const env = s.slice(12);
+      talker = who || null; if (talker) wake(talker, 3200); const env = s.slice(12); let was = '';
       await el.play();
-      (function lips() { if (me !== playing || el.paused || el.ended) { if (me === playing) hush(); return; } if (talker) talker.style.setProperty('--m', (+env[el.currentTime * 14 | 0] || 0) / 9); requestAnimationFrame(lips); })();
+      (function lips() { if (me !== playing || el.paused || el.ended) { if (me === playing) hush(); return; } const m = env[el.currentTime * 14 | 0] || '0'; if (talker && m !== was) talker.style.setProperty('--m', (was = m) / 9); setTimeout(lips, 45); })();
       await new Promise(r => { const t = setInterval(() => { if (me !== playing || el.ended || el.paused) { clearInterval(t); r(); } }, 60); });
     } catch (e) { if (me === playing && !(e && e.name === 'NotAllowedError')) app.say(text); }
   }
   function hush() { if (talker) talker.style.setProperty('--m', 0); talker = null; }
   function quiet() { playing++; hush(); el.pause(); }
+  let got = null; // which voice files are already on this device (looked up once)
   async function fetchCity(ids, onStep) { // voices for offline use, a few at a time
-    const urls = [...new Set(Object.values(S).filter(s => !ids || ids.includes(s.slice(0, 2))).map(url))]; let i = 0, n = 0, failed = 0;
-    await Promise.all(Array.from({ length: 5 }, async () => { while (i < urls.length) { const u = urls[i++]; try { await file(u); } catch (e) { failed++; } onStep && onStep(++n / urls.length); } }));
+    if (!got) try { got = new Set((await (await caches.open(STORE)).keys()).map(r => r.url.slice(r.url.indexOf('/audio/') + 1))); } catch (e) { got = new Set(); }
+    const urls = [...new Set(Object.values(S).filter(s => !ids || ids.includes(s.slice(0, 2))).map(url))].filter(u => !got.has(u)); if (!urls.length && onStep) onStep(1); let i = 0, n = 0, failed = 0;
+    await Promise.all(Array.from({ length: 5 }, async () => { while (i < urls.length) { const u = urls[i++]; try { await file(u); got.add(u); } catch (e) { failed++; } onStep && onStep(++n / urls.length); } }));
     return !failed;
   }
 
@@ -140,7 +143,7 @@ window.Trip = app => {
       + C.cities.map((c, ci) => {
         const [node, edge] = PAINT[c.id], sec = c.level === last ? '' : `<div class="tsec"><b>${c.level}</b><span>${LEVELS[c.level]}</span></div>`; last = c.level;
         return `${sec}<div class="tcity" data-ci="${ci}" style="--node:${node};--edge:${edge}"><div class="tsign"><div><small>${esc(c.name)}, ${c.level}</small><h2>${esc(c.about)}</h2></div><button data-guide="${ci}" aria-label="Guidebook">${ic.story}</button></div><div class="tline" style="height:${H}px"></div></div>`;
-      }).join('') + `<div class="tend">${A.char('M', 'dance')}<p>Terminus! Annecy is the last stop, for now.</p></div>`;
+      }).join('') + `<div class="tend">${A.char('M')}<p>Terminus! Annecy is the last stop, for now.</p></div>`;
     if (eye) eye.disconnect();
     eye = new IntersectionObserver(es => es.forEach(e => fill(e.target, e.isIntersecting)), { root: $('#main'), rootMargin: '500px 0px' });
     const at_ = NODES[cur < 0 ? NODES.length - 1 : cur].ci;
@@ -182,9 +185,9 @@ window.Trip = app => {
   const Q = {
     pic: (x, s) => ({ t: 'pic', x, ask: `Which one of these is “${mean(x)}”?`, opts: shuffle([x, ...some(s.w.filter(w => w.pic), 3, [x.pic], w => w.pic)]) }),
     mean: (x, s) => ({ t: 'pick', x, ask: 'What does it mean?', show: x.fr, auto: true, ans: mean(x), opts: shuffle([mean(x), ...some(x.word ? s.w : s.l, 2, [mean(x)], mean).map(mean)]) }),
-    hear: (x, s) => ({ t: 'pick', x, ask: 'What do you hear?', auto: true, big: true, ans: x.fr, opts: shuffle([x.fr, ...some(x.word ? s.w : s.l, 2, [x.fr], w => w.fr).map(w => w.fr)]) }),
-    gap: (x, s) => ({ t: 'pick', x, ask: 'Fill in the blank', show: x.gapped, hint: mean(x), ans: x.gap, opts: shuffle([x.gap, ...some(s.l, 2, [x.gap], w => w.gap).map(w => w.gap)]) }),
-    reply: (r, s) => ({ t: 'pick', x: { id: '', v: r.v, raw: r.raw, fr: r.q }, ask: 'What do you answer?', show: r.q, auto: true, ans: nb(r.ok), opts: shuffle([r.ok, ...some(REPLIES[s.ci].filter(o => !s.r.includes(o) && !(kind(o.ok) && kind(r.ok))), 2, [r.ok], o => o.ok).map(o => o.ok)].map(nb)), sayAns: r.ok }),
+    hear: (x, s) => ({ t: 'pick', x, ask: 'What do you hear?', fr: 2, auto: true, big: true, ans: x.fr, opts: shuffle([x.fr, ...some(x.word ? s.w : s.l, 2, [x.fr], w => w.fr).map(w => w.fr)]) }),
+    gap: (x, s) => ({ t: 'pick', x, ask: 'Fill in the blank', fr: 1, show: x.gapped, hint: mean(x), ans: x.gap, opts: shuffle([x.gap, ...some(s.l, 2, [x.gap], w => w.gap).map(w => w.gap)]) }),
+    reply: (r, s) => ({ t: 'pick', x: { id: '', v: r.v, raw: r.raw, fr: r.q }, ask: 'What do you answer?', fr: 1, show: r.q, auto: true, ans: nb(r.ok), opts: shuffle([r.ok, ...some(REPLIES[s.ci].filter(o => !s.r.includes(o) && !(kind(o.ok) && kind(r.ok))), 2, [r.ok], o => o.ok).map(o => o.ok)].map(nb)), sayAns: r.ok }),
     read: (x, s) => ({ t: 'tiles', x, ask: 'Write this in English', show: x.fr, auto: true, en: true, tiles: shuffle([...tokEn(x), ...some(s.l.flatMap(tokEn), 3, tokEn(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
     build: (x, s) => ({ t: 'tiles', x, ask: 'Write this in French', show: mean(x), tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 3, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
     listen: (x, s) => ({ t: 'tiles', x, ask: 'Tap what you hear', auto: true, big: true, tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 2, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
@@ -219,8 +222,8 @@ window.Trip = app => {
 
   // ---------- playing a lesson ----------
   let L = null; // { n, qs, at, right, first, combo, t0 }
-  function open(html, cls = '') { box.className = 'on ' + cls + (calm ? ' calm' : ''); box.hidden = false; box.innerHTML = html; }
-  function close(moved) { quiet(); stopMic(); L = null; box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
+  function open(html, cls = '') { document.documentElement.classList.add('inlesson'); box.className = 'on ' + cls + (calm ? ' calm' : ''); box.hidden = false; box.innerHTML = html; }
+  function close(moved) { quiet(); stopMic(); L = null; document.documentElement.classList.remove('inlesson'); box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
   function start(n) {
     prime(); fetchCity([String(n.ci + 1).padStart(2, '0')]); haptic();
     if (n.type === 'chest') return openChest(n);
@@ -231,23 +234,34 @@ window.Trip = app => {
   const scene = (q, body) => `<div class="lsc"><div class="lchar">${A.char(q.x.v || 'I')}</div><div class="lbub">${body}</div></div>`;
   const ears = q => `<span class="lear ${q.big ? 'only' : ''}"><button data-hear class="${q.big ? 'big' : ''}" aria-label="Listen">${ic.ear}</button>${q.big ? `<button data-slow aria-label="Listen slowly">${ic.slow}</button>` : ''}</span>`;
   function ask() {
-    const q = L.qs[L.at]; quiet(); L.done = false; L.sel = null; L.picked = [];
+    const q = L.qs[L.at]; quiet(); L.done = L.heard = false; L.sel = null; L.picked = [];
     $('#tl .lp i').style.width = L.at / L.qs.length * 100 + '%';
     if (q.again && !L.told) { L.told = true; return interlude(); }
     const tag = q.again ? ['miss', 'Previous mistake'] : q.tag === 'new' ? ['new', 'New word'] : q.tag === 'hard' ? ['hard', 'Hard exercise'] : null;
     let h = `${tag ? `<div class="ltag ${tag[0]}">${ic[tag[0] === 'miss' ? 'again' : tag[0] === 'new' ? 'stop' : 'bolt']}${tag[1]}</div>` : ''}<h2>${esc(q.ask)}</h2>`;
     if (q.t === 'pic') h += `<div class="lpics">${q.opts.map((o, i) => `<button data-o="${i}"><span>${o.pic}</span>${esc(o.fr)}</button>`).join('')}</div>`;
-    if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${q.show ? `<p>${q.sayAns || q.show === q.x.fr ? tips(q.show) : esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+    if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${q.show ? `<p>${q.sayAns || q.show === q.x.fr ? tips(q.show) : esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}" class="${q.fr ? 'fr' + q.fr : ''}">${q.fr ? ic.ear : ''}<span>${esc(o)}</span></button>`).join('')}</div>`;
     if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
     if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
     if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'f' : 'm'}" ${q.heard ? `aria-label="Sound"` : ''}>${q.heard ? `${ic.ear}<i class="wave2"><b></b><b></b><b></b><b></b><b></b><b></b></i>` : esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'm' : 'f'}">${esc(q.heard ? mean(x) : x.fr)}</button>`).join('')}</div></div>`; }
     if (q.t === 'talk') h += scene(q, `${ears(q)}<p>${tips(q.show)}</p><small>${esc(q.hint)}</small>`) + `<div class="lmic"><button data-mic aria-label="Record">${ic.mic}</button><p>Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
     $('#lb').innerHTML = `<div class="lq">${h}</div>`; $('#lb').scrollTop = 0;
     $('#lf').className = 'lf'; $('#lf').innerHTML = q.t === 'pairs' ? '' : q.t === 'talk' ? '<button class="lgo soft" data-nomic>I can’t speak now</button><button class="lgo" data-ok disabled>Done</button>' : '<button class="lgo" data-check disabled>Check</button>';
-    if (q.auto) hear();
+    wake(who(), 2800); if (q.auto) hear();
     if (q.t === 'type') { const i = $('#lin'); i.focus({ preventScroll: true }); i.oninput = () => { $('#lf [data-check]').disabled = !i.value.trim(); }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (L.done) next(); else if (i.value.trim()) check(); } }; }
   }
   function hint(b) { const old = $('#tl .lhint'), was = old && old.parentElement === b; if (old) old.remove(); if (was) return; const p = document.createElement('i'); p.className = 'lhint'; p.textContent = b.dataset.hw; b.append(p); const x = p.getBoundingClientRect(); if (x.left < 8) p.style.marginLeft = 8 - x.left + 'px'; else if (x.right > innerWidth - 8) p.style.marginLeft = innerWidth - 8 - x.right + 'px'; if (!L || !L.done) speak('w', bare(b.firstChild.textContent).toLowerCase()); }
+  // Characters rest between small moments of life: one or two of those in view move at a time, the rest cost the phone nothing.
+  const within = e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
+  let beat = 0;
+  function wake(c, ms = 2600) { if (!c || calm) return; c.classList.add('alive'); clearTimeout(c.nap); c.nap = setTimeout(() => c.classList.remove('alive'), ms); }
+  function blink(c) { c.classList.add('blk'); setTimeout(() => c.classList.remove('blk'), 280); }
+  setInterval(() => {
+    if (document.hidden || calm || $('#s-learn').hidden || root.hidden) return;
+    const pool = $$(box.hidden ? '#trip .ch' : '#tl .ch').filter(within); if (!pool.length) return; beat++;
+    blink(pool[Math.random() * pool.length | 0]);
+    if (pool.length === 1) { if (beat % 3) wake(pool[0], 1600); } else if (beat % 3 === 1) for (const c of shuffle(pool).slice(0, pool.length > 4 ? 2 : 1)) wake(c, 2300);
+  }, 1500);
   let lastMood = 0;
   function react(c, ok, big) { // one short reaction, never the same twice in a row, then back to normal
     if (!c) return; c.classList.remove('happy', 'sad', 'dance', 'h1', 'h2', 'h3'); void c.getBoundingClientRect(); clearTimeout(c.mood);
@@ -280,9 +294,9 @@ window.Trip = app => {
     const full = q.xs ? '' : q.sayAns ? `${q.show} – ${q.ans}` : q.x.fr, m = q.xs || q.sayAns ? '' : mean(q.x);
     $('#tl .lp i').style.width = (L.at + (ok ? 1 : 0)) / L.qs.length * 100 + '%';
     $('#lf').className = 'lf up ' + (ok ? 'ok' : 'bad');
-    $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(['Correct!', 'Great!', 'Nicely done!', 'Excellent!', 'Amazing!']) : 'Correct answer:'}</b>${full ? `<p>${esc(q.en ? q.x.en : full)}</p>` : ''}${m ? `<small>${ok ? 'Meaning: ' : ''}${esc(q.en ? q.x.fr : m)}</small>` : ''}</div></div><button class="lgo" data-next>Continue</button>`;
+    $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(['Correct!', 'Great!', 'Nicely done!', 'Excellent!', 'Amazing!']) : 'Correct answer:'}</b>${full ? `<p>${esc(q.en ? q.x.en : full)}</p>` : ''}${m ? `<small>${ok ? 'Meaning: ' : ''}${esc(q.en ? q.x.fr : m)}</small>` : ''}</div>${q.xs ? '' : `<span class="lagain"><button data-replay aria-label="Listen again">${ic.ear}</button><button data-replay="slow" aria-label="Listen slowly">${ic.slow}</button></span>`}</div><button class="lgo" data-next>Continue</button>`;
     if (ok && L.combo && L.combo % 5 === 0) banner(`${L.combo} in a row`);
-    if (!q.xs) setTimeout(() => { if (L && L.done && L.qs && L.qs[L.at] === q) q.sayAns ? speak('I', q.sayAns) : hear(); }, ok ? 800 : 1000); // after the sound and the reaction, not on top of them
+    if (!q.xs) setTimeout(() => { if (L && L.done && !L.heard && L.qs && L.qs[L.at] === q) q.sayAns ? speak('I', q.sayAns) : hear(); }, ok ? 800 : 1000); // after the sound and the reaction, not on top of them
   }
   function banner(text) { const b = document.createElement('div'); b.className = 'lcombo'; b.innerHTML = `${ic.flame}<b>${text}</b>`; box.append(b); fx.pair(); setTimeout(() => b.remove(), 1500); }
   function next() { if (!L || !L.done) return; L.at++; $('#lb').classList.remove('locked'); L.at >= L.qs.length ? finish() : ask(); }
@@ -354,14 +368,14 @@ window.Trip = app => {
     const d = document.createElement('div');
     if (r[0] === '?') {
       if (L.radio) $$('#tl .lsl.veil').forEach(x => x.classList.remove('veil'));
-      L.ans = nb(r[2]); d.className = 'lsq'; d.innerHTML = `<b>${esc(nb(r[1]))}</b>${shuffle([r[2], r[3], r[4]]).map(o => `<button data-sq="${esc(nb(o))}">${esc(nb(o))}</button>`).join('')}`; list.append(d); speak('I', r[1]);
+      L.ans = nb(r[2]); d.className = 'lsq'; d.innerHTML = `<b>${esc(nb(r[1]))}</b>${shuffle([r[2], r[3], r[4]]).map(o => `<div class="osq"><button data-sq="${esc(nb(o))}">${esc(nb(o))}</button><button data-os="${esc(nb(o))}" aria-label="Listen">${ic.ear}</button></div>`).join('')}`; list.append(d); speak('I', r[1]);
     } else {
       d.className = 'lsl' + (L.radio ? ' veil' : ''); d.innerHTML = `<span class="lface">${A.char(r[0], '', 1)}</span><button data-sl="${L.at}"><small>${esc(C.cast[r[0]])}</small><b>${esc(nb(r[1]))}</b><i>${esc(r[2])}</i></button>`; list.append(d);
     }
     d.scrollIntoView({ block: 'end', behavior: calm ? 'auto' : 'smooth' });
     if (r[0] !== '?') { const face = L.radio && r[0] === 'M' ? $('#tl .lradio .ch') : d.querySelector('.ch'); if (L.radio) $('#tl .radio').classList.add('live'); await Promise.race([speak(r[0], r[1], false, face), wait(9000)]); if (L !== me || !box.contains(f)) return; $('#tl .radio')?.classList.remove('live'); const b = $('#lf [data-line]'); if (b) b.disabled = false; }
   }
-  function answerStory(b) { if (!L.ans) return; const ok = b.dataset.sq === L.ans, face = $$('#tl .lstory .ch').at(-1); react(face, ok); if (ok) { if (!b.parentElement.querySelector('.bad')) L.right++; b.classList.add('ok'); L.ans = null; fx.good(); $('#lf [data-line]').disabled = false; } else { b.classList.add('bad'); b.disabled = true; fx.bad(); } haptic(); }
+  function answerStory(b) { if (!L.ans) return speak('I', b.dataset.sq); const ok = b.dataset.sq === L.ans, face = $$('#tl .lstory .ch').at(-1); react(face, ok); if (ok) { if (!b.closest('.lsq').querySelector('.bad')) L.right++; b.classList.add('ok'); L.ans = null; fx.good(); $('#lf [data-line]').disabled = false; } else { b.classList.add('bad'); b.disabled = true; fx.bad(); } haptic(); const me = L; setTimeout(() => { if (L === me && b.isConnected) speak('I', b.dataset.sq); }, 420); }
 
   // ---------- guidebook and passport ----------
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -381,7 +395,7 @@ window.Trip = app => {
       <div class="lset"><span>Animations</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-anim="${k}" class="${!!k === !calm ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Sound effects</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-fx="${k}" class="${!!k === fxOn() ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Speaking exercises</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-mics="${k}" class="${!!k === (set().tripMic !== false) ? 'on' : ''}">${v}</button>`).join('')}</div></div>
-      <button class="lgo soft" data-dl>Download every city (about 30 MB)</button></div></div>`);
+      <button class="lgo soft" data-dl>Download every city (about 32 MB)</button></div></div>`);
   }
 
   function friends() {
@@ -407,8 +421,11 @@ window.Trip = app => {
     if (d.goal) { set().tripGoal = +d.goal; save(); return passport(); } if ('anim' in d) { set().tripAnim = !!d.anim; save(); motion(); return passport(); } if ('fx' in d) { set().tripFx = !!d.fx; save(); return passport(); } if ('mics' in d) { set().tripMic = !!d.mics; save(); return passport(); }
     if ('dl' in d) { b.disabled = true; const ok = await fetchCity(null, p => { b.textContent = `Downloading… ${Math.round(p * 100)}%`; }); b.textContent = ok ? 'All voices are on this device ✓' : 'Some are missing, tap to try again'; b.disabled = ok; return; }
     if ('mic' in d) return mic(b); if ('mine' in d) return playMine(); if ('nomic' in d) { stopMic(); return skipTalk(); } if ('ok' in d) { stopMic(); L.right++; L.done = true; fx.good(); return next(); }
+    if ('replay' in d) { const q = L.qs[L.at], slow = d.replay === 'slow'; L.heard = true; return q.sayAns ? speak('I', q.sayAns, slow) : hear(slow); }
+    if (d.os) return speak('I', d.os);
+    if (L && L.done && d.o && L.qs) { const q = L.qs[L.at]; L.heard = true; if (q.t === 'pic') speak(q.x.v, q.opts[d.o].fr); else if (q.fr) speak('I', q.opts[d.o]); return; } // after the answer every choice can still be heard
     if (!L || L.done) return;
-    if (d.o) { const q = L.qs[L.at]; L.sel = +d.o; $$('#lb [data-o]').forEach(x => x.classList.toggle('sel', x === b)); $('#lf [data-check]').disabled = false; fx.tap(); if (q.t === 'pic') speak(q.x.v, q.opts[L.sel].fr); }
+    if (d.o) { const q = L.qs[L.at]; L.sel = +d.o; $$('#lb [data-o]').forEach(x => x.classList.toggle('sel', x === b)); $('#lf [data-check]').disabled = false; fx.tap(); if (q.t === 'pic') speak(q.x.v, q.opts[L.sel].fr); else if (q.fr === 1) speak('I', q.opts[L.sel]); }
     else if (d.t) { if (!b.classList.contains('used')) tile(+d.t); } else if (d.l) tile(+d.l); else if (d.p) pair(b);
     else if (d.a) { const i = $('#lin'); i.setRangeText(d.a, i.selectionStart, i.selectionEnd, 'end'); i.focus(); i.oninput(); }
   });

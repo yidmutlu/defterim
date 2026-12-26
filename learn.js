@@ -38,10 +38,10 @@ window.Learn = app => {
   const both = x => `${x.fr} = ${x.en}`;
   const fr = x => x.fr;
   function pickMean(x, pool) { return { ask: 'What does it mean?', q: x.fr, say: x.fr, full: both(x), ...choice(x, pool, mean) }; }
-  function pickFr(x, pool) { return { ask: 'Say it in French', q: mean(x), after: x.fr, full: both(x), ...choice(x, pool, fr) }; }
-  function hear(x, pool) { return { ask: 'What do you hear?', q: '', say: x.fr, full: both(x), ...choice(x, pool, fr) }; }
+  function pickFr(x, pool) { return { ask: 'Say it in French', q: mean(x), after: x.fr, full: both(x), ov: o => o, ...choice(x, pool, fr) }; }
+  function hear(x, pool) { return { ask: 'What do you hear?', q: '', say: x.fr, full: both(x), ov: o => o, late: true, ...choice(x, pool, fr) }; }
   function type(x) { return { ask: 'Write it in French', q: mean(x), type: true, ans: x.fr, after: x.fr, full: both(x) }; }
-  function gender(x) { const [, a, n] = /^(une?) (.+)$/.exec(x.fr); return { ask: 'Un or une?', q: `___ ${n}`, opts: ['un', 'une'], ans: a, after: x.fr, full: both(x) }; }
+  function gender(x) { const [, a, n] = /^(une?) (.+)$/.exec(x.fr); return { ask: 'Un or une?', q: `___ ${n}`, opts: ['un', 'une'], ov: o => `${o} ${n}`, ans: a, after: x.fr, full: both(x) }; }
   function tiles(x, pool) {
     const ws = x.fr.split(' ');
     const extra = shuffle(pool.filter(o => o !== x).flatMap(o => o.fr.split(' '))).filter(w => !ws.includes(w)).slice(0, 2);
@@ -65,8 +65,8 @@ window.Learn = app => {
     if (u.kind === 'dialogues') {
       const ls = rows(u.text), long = f => (f.match(/\p{L}+/gu) || []).sort((a, b) => b.length - a.length)[0];
       const gaps = ls.map(([who, f, en]) => ({ who, f, en, w: long(f) })).filter(g => g.w.length > 3);
-      const qs = [...rows(u.more).map(([q, ok, a, b]) => ({ ask: 'About the dialogue', q, opts: shuffle([ok, a, b]), ans: ok, full: ok })),
-        ...shuffle(gaps).slice(0, 5).map(g => ({ ask: `Complete what ${g.who} says`, q: g.f.replace(g.w, '___'), hint: g.en, after: g.f, full: `${g.f} = ${g.en}`, ...choice(g, gaps, x => x.w.toLowerCase()) }))];
+      const qs = [...rows(u.more).map(([q, ok, a, b]) => ({ ask: 'About the dialogue', q, ov: o => o, opts: shuffle([ok, a, b]), ans: ok, full: ok })),
+        ...shuffle(gaps).slice(0, 5).map(g => ({ ask: `Complete what ${g.who} says`, q: g.f.replace(g.w, '___'), ov: o => g.f.replace(g.w, o), hint: g.en, after: g.f, full: `${g.f} = ${g.en}`, ...choice(g, gaps, x => x.w.toLowerCase()) }))];
       return begin(u, `<p class="lede">Tap a line to hear it and see what it means.</p>${ls.map(([who, f, en]) => `<button class="lnl" data-say="${esc(f)}"><small>${esc(who)}</small><b>${esc(f)}</b><span>${esc(en)}</span></button>`).join('')}`, qs);
     }
     if (u.kind === 'verbs') {
@@ -74,13 +74,13 @@ window.Learn = app => {
       const join = (i, form) => i === 0 && /^[aeéèêiouyh]/.test(form) ? `j’${form}` : `${SUBJ[i]} ${form}`;
       const past = v => v.aux === 'être' ? `il est ${v.pp}` : `j’ai ${v.pp}`;
       const qs = shuffle(vs.flatMap(v => shuffle([0, 1, 2, 3, 4, 5]).slice(0, 4).map((i, k) => {
-        const full = join(i, v.f[i]), base = { q: full.slice(0, full.length - v.f[i].length) + '___', hint: `${v.inf} = ${v.en}`, ans: v.f[i], after: full, full };
+        const full = join(i, v.f[i]), stem = full.slice(0, full.length - v.f[i].length), base = { q: stem + '___', ov: o => stem + o, hint: `${v.inf} = ${v.en}`, ans: v.f[i], after: full, full };
         return k < 2 ? { ask: 'Pick the right form', ...base, opts: shuffle([v.f[i], ...shuffle([...new Set(v.f)].filter(f => f !== v.f[i])).slice(0, 3)]) } : { ask: 'Write the right form', ...base, type: true };
-      }).concat({ ask: 'In the past', q: past(v).replace(v.pp, '___'), hint: `${v.inf} = ${v.en}`, ...choice(v, vs, x => x.pp), after: past(v), full: past(v) })));
+      }).concat({ ask: 'In the past', q: past(v).replace(v.pp, '___'), ov: o => past(v).replace(v.pp, o), hint: `${v.inf} = ${v.en}`, ...choice(v, vs, x => x.pp), after: past(v), full: past(v) })));
       return begin(u, vs.map(v => `<div class="lnv"><h3>${esc(v.inf)}</h3><p>${esc(v.en)}</p><div>${v.f.map((f, i) => `<button data-say="${esc(join(i, f))}">${esc(join(i, f))}</button>`).join('')}</div><button data-say="${esc(past(v))}">Past: ${esc(past(v))}</button></div>`).join(''), qs);
     }
     begin(u, `<div class="lnn">${u.text.split('\n').map(p => `<p>${esc(nb(p))}</p>`).join('')}</div>`,
-      shuffle(rows(u.more)).map(([q, ok, a, b]) => ({ ask: 'Complete the sentence', q, opts: shuffle([ok, a, b]), ans: ok, after: fill(q, ok), full: fill(q, ok) })));
+      shuffle(rows(u.more)).map(([q, ok, a, b]) => ({ ask: 'Complete the sentence', q, ov: o => fill(q, o), opts: shuffle([ok, a, b]), ans: ok, after: fill(q, ok), full: fill(q, ok) })));
   }
 
   // ---------- lesson ----------
@@ -100,7 +100,7 @@ window.Learn = app => {
     $('#lsBody').innerHTML = `<div class="q">${c.say ? `<button class="icon say" data-say="${esc(c.say)}" aria-label="Listen">${SPEAK}</button>` : ''}<span class="ask">${esc(c.ask)}</span><div class="big">${c.q ? esc(c.q) : `<button class="lnear" data-say="${esc(c.say)}" aria-label="Listen again">${SPEAK}</button>`}</div>${c.hint ? `<div class="lnhint">${esc(c.hint)}</div>` : ''}</div>`
       + (c.type ? `<input id="lsType" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Your answer" enterkeyhint="done"><div class="acc" id="lsAcc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button type="button">${a}</button>`).join('')}</div><button class="btn block" data-check style="margin-top:14px">Check</button>`
         : c.tiles ? `<div class="lnline" id="lsLine"></div><div class="lntiles" id="lsTiles">${c.tiles.map((w, i) => `<button data-t="${i}">${esc(w)}</button>`).join('')}</div><button class="btn block" data-check style="margin-top:14px">Check</button>`
-          : `<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-o="${i}">${esc(o)}<span class="dot"></span></button>`).join('')}</div>`)
+          : `<div class="opts">${c.opts.map((o, i) => `<div class="optw">${c.ov ? `<button class="icon" data-say="${esc(c.ov(o))}" aria-label="Listen"${c.late ? ' hidden' : ''}>${SPEAK}</button>` : ''}<button class="opt" data-o="${i}">${esc(o)}<span class="dot"></span></button></div>`).join('')}</div>`)
       + '<div id="lsFb" role="status"></div>';
     $('#main').scrollTop = 0;
     if (c.say) say(c.say);
@@ -117,6 +117,7 @@ window.Learn = app => {
     $$('#lsBody [data-check]').forEach(b => b.remove()); if (c.type) { $('#lsType').blur(); $('#lsType').readOnly = true; $('#lsAcc').remove(); }
     $('#lsFb').innerHTML = `<div class="lnfb ${ok ? 'ok' : 'bad'}"><b>${ok ? accent ? 'Right, watch the accents' : 'Right' : 'Not quite'}</b><span>${esc(c.full)}</span></div><button class="btn block" data-next>Continue</button>`;
     $('#lsFb').scrollIntoView({ block: 'end' }); haptic();
+    $$('#lsBody .optw [hidden]').forEach(b => { b.hidden = false; });
     if (c.after) say(c.after);
   }
   function finish() {
