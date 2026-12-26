@@ -86,8 +86,6 @@ window.Trip = app => {
     bad: () => { wood(349.2, 0, .24, .2); wood(277.2, .15, .24, .32); },
     pair: () => { bar(880, 0, .13, .35); bar(1174.7, .07, .13, .45); },
     win: () => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => bar(f, i * .11, .17, .5)); [784, 1046.5, 1318.5].forEach(f => bar(f, .52, .14, 1.3)); },
-    whistle: () => { for (const f of [740, 880, 1108]) { note(f, 0, .22, 'triangle', .05); note(f, .3, .7, 'triangle', .05); } },
-    chug: () => play(t => { for (let i = 0; i < 9; i++) knock(t + i * .13, .16 - i * .008, 900, .07); }),
     chest: () => [523.3, 659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => bar(f, i * .065, .14, .7)), stamp: () => play(t => { knock(t, 2.2, 520, .12); tone(130, t, .16, .5, 'sine', 60); }), count: () => wood(900, 0, .04, .03)
   };
   const el = new Audio(); el.setAttribute('playsinline', ''); el.preload = 'auto';
@@ -126,43 +124,40 @@ window.Trip = app => {
 
   // ---------- the line on the map ----------
   const PALS = { paris: 'PNLGIB', lyon: 'TCRHKZ', marseille: 'INPTLM', nice: 'HCKRZB', bordeaux: 'TGRKCI', toulouse: 'LGZNHR', strasbourg: 'KTPLNC', lille: 'HICKZL', nantes: 'RNGIPT', montpellier: 'PKRGLB', rennes: 'CHLTIR', annecy: 'GZKNRI' }; // who waits beside the line
-  const PAINT = { paris: ['#1d3568', '#e0485a', '#a02a39'], lyon: ['#2a7c9c', '#ec7a3c', '#a94c1b'], marseille: ['#1767a0', '#f0a020', '#a96c0a'], nice: ['#c8663f', '#1fa3a8', '#11696d'], bordeaux: ['#434f8e', '#d5587f', '#93304f'], toulouse: ['#96402f', '#f0a93c', '#a86d12'], strasbourg: ['#2e5a84', '#d8505a', '#93303a'], lille: ['#466152', '#e08a3a', '#9b5613'], nantes: ['#23606e', '#e2596a', '#9c3040'], montpellier: ['#8a6c2a', '#3a9bc0', '#1f6482'], rennes: ['#4d3a73', '#ec8a5c', '#a5532c'], annecy: ['#246f97', '#5cb070', '#2f7442'] };
-  const GAP = 108, TOP = 128, X = i => 170 + Math.round(Math.sin(i * .95 + .5) * 92), per = NODES.length / C.cities.length, H = TOP + per * GAP + 26;
-  let openNode = null, trainAt = null, eye = null;
+  const PAINT = { paris: ['#e0485a', '#a02a39'], lyon: ['#ec7a3c', '#a94c1b'], marseille: ['#f0a020', '#a96c0a'], nice: ['#1fa3a8', '#11696d'], bordeaux: ['#d5587f', '#93304f'], toulouse: ['#f0a93c', '#a86d12'], strasbourg: ['#d8505a', '#93303a'], lille: ['#e08a3a', '#9b5613'], nantes: ['#e2596a', '#9c3040'], montpellier: ['#3a9bc0', '#1f6482'], rennes: ['#ec8a5c', '#a5532c'], annecy: ['#5cb070', '#2f7442'] };
+  const GAP = 90, TOP = 92, WAVE = [0, -44, -70, -44, 0, 44, 70, 44], X = i => 170 + WAVE[i % 8], per = NODES.length / C.cities.length, ROOM = 52, H = TOP + per * GAP + ROOM - 16;
+  const Y = k => { const cur = current(), i = k % per; return TOP + i * GAP + (cur >= 0 && NODES[cur].ci === NODES[k].ci && k >= cur ? ROOM : 0); }; // room for the Start sign above the next stop
+  let openNode = null, stopAt = null, eye = null;
   function line_(ci) {
-    const ns = NODES.filter(n => n.ci === ci), cur = current(), pts = ns.map((n, i) => [X(i), TOP + i * GAP]);
-    const d = `M170 -10C170 ${TOP / 2} ${pts[0][0]} ${TOP / 3} ${pts[0]}` + pts.slice(1).map((p, i) => `C${pts[i][0]} ${pts[i][1] + GAP / 2} ${p[0]} ${p[1] - GAP / 2} ${p}`).join('') + `C${pts.at(-1)[0]} ${pts.at(-1)[1] + 60} 170 ${H - 40} 170 ${H + 10}`;
-    return `<svg viewBox="0 0 340 ${H}" width="340" height="${H}" aria-hidden="true"><path class="r1" d="${d}"/><path class="r2" d="${d}"/><path class="r3" d="${d}"/><path class="r4" d="${d}"/><path class="r2 r5" d="${d}"/></svg>`
-      + ns.map((n, i) => { const k = NODES.indexOf(n), done = lvl(n), state = done ? done >= n.max ? 'full' : 'done' : k === cur ? 'now' : k < cur ? 'done' : 'shut'; return `<button class="tn ${state} k-${n.type}" data-n="${k}" style="left:${X(i) - 36}px;top:${TOP + i * GAP - 36}px" aria-label="${esc(n.name)}${state === 'shut' ? ', locked' : ''}">${n.type === 'stop' && done >= 3 ? ic.check : ic[n.type]}${n.max > 1 && done ? `<span class="pips">${[0, 1, 2].map(p => `<i class="${p < done ? 'on' : ''}"></i>`).join('')}</span>` : ''}${state === 'now' ? '<em>Start</em>' : ''}</button>`; }).join('')
-      + [...PALS[C.cities[ci].id]].map((p, j) => { const i = 1 + j * 2; return `<div class="tpal" style="left:${X(i) > 170 ? 2 : 226}px;top:${TOP + i * GAP - 92}px">${A.char(p)}</div>`; }).join('');
+    const cur = current(), o = ci * per;
+    return NODES.slice(o, o + per).map((n, i) => { const k = o + i, done = lvl(n), state = done ? done >= n.max && n.max > 1 ? 'full' : 'done' : k === cur ? 'now' : k < cur ? 'done' : 'shut'; return `<button class="tn ${state} k-${n.type}" data-n="${k}" style="left:${X(i) - 36}px;top:${Y(k) - 33}px" aria-label="${esc(n.name)}${state === 'shut' ? ', locked' : ''}">${done >= n.max && n.type !== 'chest' ? ic.check : ic[n.type]}${n.max > 1 && done ? `<span class="pips">${[0, 1, 2].map(p => `<i class="${p < done ? 'on' : ''}"></i>`).join('')}</span>` : ''}${state === 'now' ? '<em>Start</em>' : ''}</button>`; }).join('')
+      + [2, 6, 10].map((i, j) => `<div class="tpal" style="left:${X(i) > 170 ? 0 : 232}px;top:${Y(o + i) - 88}px">${A.char(PALS[C.cities[ci].id][j])}</div>`).join('');
   }
-  function fill(c, on) { const ci = +c.dataset.ci, l = c.querySelector('.tline'); if (on === !!l.firstChild) return; c.querySelector('.tview').innerHTML = on ? A.view(C.cities[ci].id) : ''; l.innerHTML = on ? line_(ci) : ''; }
+  function fill(c, on) { const ci = +c.dataset.ci, l = c.querySelector('.tline'); if (on === !!l.firstChild) return; l.innerHTML = on ? line_(ci) : ''; }
   function home(moved) {
     const cur = current(), t = today(); let last = ''; openNode = null;
     root.innerHTML = `<div class="tbar"><button data-pass aria-label="Passport and streak"><span class="${t.xp ? '' : 'off'}">${ic.flame}</span><b>${streak()}</b></button><button data-pass aria-label="Points today"><span>${ic.bolt}</span><b>${t.xp || 0} / ${goal()}</b><i class="tgoal"><i style="width:${Math.min(100, (t.xp || 0) / goal() * 100)}%"></i></i></button><button data-pass class="tpass">Passport</button></div>`
       + C.cities.map((c, ci) => {
-        const [bg, node, edge] = PAINT[c.id], sec = c.level === last ? '' : `<div class="tsec"><b>${c.level}</b><span>${LEVELS[c.level]}</span></div>`; last = c.level;
-        return `${sec}<div class="tcity" data-ci="${ci}" style="--bg1:${bg};--node:${node};--edge:${edge}"><div class="tview"></div><div class="tsign"><div><small>${c.level}, stop ${ci + 1}</small><h2>${esc(c.name)}</h2><p>${esc(c.about)}</p></div><button data-guide="${ci}" aria-label="Guidebook">${ic.story}</button></div><div class="tline" style="height:${H}px"></div></div>`;
-      }).join('') + `<div class="tend">${A.char('M', 'dance')}<p>Terminus! Annecy is the last stop, for now.</p></div><div class="ttrain" hidden>${A.train}<i></i><i></i><i></i></div>`;
+        const [node, edge] = PAINT[c.id], sec = c.level === last ? '' : `<div class="tsec"><b>${c.level}</b><span>${LEVELS[c.level]}</span></div>`; last = c.level;
+        return `${sec}<div class="tcity" data-ci="${ci}" style="--node:${node};--edge:${edge}"><div class="tsign"><div><small>${esc(c.name)}, ${c.level}</small><h2>${esc(c.about)}</h2></div><button data-guide="${ci}" aria-label="Guidebook">${ic.story}</button></div><div class="tline" style="height:${H}px"></div></div>`;
+      }).join('') + `<div class="tend">${A.char('M', 'dance')}<p>Terminus! Annecy is the last stop, for now.</p></div>`;
     if (eye) eye.disconnect();
     eye = new IntersectionObserver(es => es.forEach(e => fill(e.target, e.isIntersecting)), { root: $('#main'), rootMargin: '500px 0px' });
     const at_ = NODES[cur < 0 ? NODES.length - 1 : cur].ci;
     $$('#trip .tcity').forEach((c, i) => { if (Math.abs(i - at_) < 2) fill(c, true); eye.observe(c); });
     place(cur < 0 ? NODES.length - 1 : cur, moved);
   }
-  const spot = k => { const c = $(`#trip [data-ci="${NODES[k].ci}"]`), l = c && c.querySelector('.tline'); if (!l) return null; const i = k % per, x = X(i); return { x: l.offsetLeft + x + (x > 170 ? -72 : 72), y: c.offsetTop + l.offsetTop + TOP + i * GAP }; };
-  async function place(k, moved) {
-    const tr = $('#trip .ttrain'), to = spot(k); if (!tr || !to) return;
-    const from = moved && trainAt !== null && trainAt !== k && Math.abs(trainAt - k) < 6 ? spot(trainAt) : null; trainAt = k; tr.hidden = false;
-    tr.style.left = to.x - 30 + 'px'; tr.style.top = to.y - 38 + 'px';
-    if (moved || moved === undefined) requestAnimationFrame(() => { const m = $('#main'); m.scrollTo({ top: to.y - m.clientHeight * .45, behavior: moved && !calm ? 'smooth' : 'auto' }); });
-    if (from && !calm) { fx.whistle(); setTimeout(fx.chug, 350); tr.classList.add('go'); const dx = from.x - to.x, dy = from.y - to.y; tr.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx * .4}px,${dy * .65}px)`, offset: .4 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.45,0,.2,1)' }).onfinish = () => tr.classList.remove('go'); }
+  function place(k, moved) { // bring the next stop into view; when a new one has just opened, it lands with a small bounce
+    const c = $(`#trip [data-ci="${NODES[k].ci}"]`), l = c && c.querySelector('.tline'); if (!l) return;
+    const fresh = moved && stopAt !== null && stopAt !== k; stopAt = k;
+    if (moved || moved === undefined) requestAnimationFrame(() => { const m = $('#main'); m.scrollTo({ top: c.offsetTop + l.offsetTop + Y(k) - m.clientHeight * .45, behavior: moved && !calm ? 'smooth' : 'auto' }); });
+    if (fresh && !calm) { const b = $(`#trip [data-n="${k}"]`); setTimeout(fx.pair, 420); if (b) b.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.14)', opacity: 1, offset: .6 }, { transform: 'scale(.96)', offset: .8 }, { transform: 'none' }], { duration: 520, delay: 260, fill: 'backwards', easing: 'ease-out' }); }
   }
   function bubble(k) {
     const n = NODES[k], old = $('#trip .tpop'); if (old) old.remove();
     if (openNode === k) { openNode = null; return; } openNode = k;
     const b = $(`#trip [data-n="${k}"]`), done = lvl(n), shut = !done && k !== current(), x = parseFloat(b.style.left) + 36;
-    const p = document.createElement('div'); p.className = 'tpop'; p.style.top = parseFloat(b.style.top) + 90 + 'px'; p.style.setProperty('--x', x + 'px');
+    const p = document.createElement('div'); p.className = 'tpop'; p.style.top = parseFloat(b.style.top) + 92 + 'px'; p.style.setProperty('--x', x + 'px');
     const go = n.type === 'chest' ? done ? '' : 'Open' : n.type === 'stop' ? done >= 3 ? 'Practise again' : done ? `Round ${done + 1} of 3` : 'Start' : done ? 'Play again' : 'Start';
     p.innerHTML = `<b>${esc(n.name)}</b><p>${esc(n.goal || (done ? 'Already opened.' : 'Something nice is inside.'))}</p>${go ? `<button data-go="${k}">${shut ? 'Skip ahead to here' : go}</button>` : ''}`;
     b.parentElement.append(p); fx.tap(); p.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
@@ -335,7 +330,7 @@ window.Trip = app => {
     const steps = [];
     steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div class="s1"><span>Points</span><b data-c="${xp}">0</b></div>${pct == null ? '' : `<div class="s2"><span>${pct >= 90 ? 'Amazing' : 'Good'}</span><b><i data-c="${pct}">0</i>%</b></div>`}<div class="s3"><span>${mins < 3 ? 'Speedy' : 'Committed'}</span><b>${mins}<i>m</i></b></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
     if (firstToday) steps.push(() => { fx.chest(); const s = streak(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${st().days[key(x)]?.xp ? 'on' : ''}"><span>${st().days[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
-    if (n.type === 'final' && !was) steps.push(() => { open(`<div class="lend"><h2>${esc(n.city.name)} is in your passport</h2><div class="lpage"><div class="slam">${A.stamp(n.city.name.toUpperCase(), PAINT[n.city.id][2], new Date().toLocaleDateString('fr-FR'))}</div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); setTimeout(fx.stamp, calm ? 0 : 420); });
+    if (n.type === 'final' && !was) steps.push(() => { open(`<div class="lend"><h2>${esc(n.city.name)} is in your passport</h2><div class="lpage"><div class="slam">${A.stamp(n.city.name.toUpperCase(), PAINT[n.city.id][1], new Date().toLocaleDateString('fr-FR'))}</div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); setTimeout(fx.stamp, calm ? 0 : 420); });
     const fresh = BADGES.filter(b => b[2]()); if (fresh.length > before) steps.push(() => { fx.chest(); const b = fresh.at(-1); open(`<div class="lend"><div class="lbadge">${ic[b[3]]}</div><h2>New badge: ${b[0]}</h2><p>${b[1]}</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
     L = { steps }; step();
   }
@@ -379,7 +374,7 @@ window.Trip = app => {
     open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Passport</b></div><div class="lb"><div class="lq lpass">
       <div class="lnums"><div>${ic.flame}<b>${streak()}</b><span>day streak</span></div><div>${ic.bolt}<b>${xpAll()}</b><span>points</span></div><div>${ic.story}<b>${learnedWords()}</b><span>words</span></div></div>
       <h3>Today</h3>${QUESTS.map(([n, a, b]) => `<div class="lquest"><span>${n}</span><small>${Math.min(a(), b())} / ${b()}</small><i><i style="width:${Math.min(100, a() / b() * 100)}%"></i></i></div>`).join('')}
-      <h3>Stamps</h3><div class="lpage">${C.cities.map((c, i) => st().d[c.id + '-final'] ? A.stamp(c.name.toUpperCase(), PAINT[c.id][2], c.level) : `<div class="lempty">${esc(c.name)}</div>`).join('')}</div>
+      <h3>Stamps</h3><div class="lpage">${C.cities.map((c, i) => st().d[c.id + '-final'] ? A.stamp(c.name.toUpperCase(), PAINT[c.id][1], c.level) : `<div class="lempty">${esc(c.name)}</div>`).join('')}</div>
       <h3>Friends</h3><div class="lrow">${Object.keys(C.friends).slice(0, 6).map(k => A.char(k, '', 1)).join('')}</div><button class="lgo soft" data-friends>Meet everyone</button>
       <h3>Badges</h3><div class="lbadges">${BADGES.map(b => `<div class="${b[2]() ? 'on' : ''}"><span>${ic[b[3]]}</span><b>${b[0]}</b><small>${b[1]}</small></div>`).join('')}</div>
       <h3>Settings</h3><div class="lset"><span>Daily goal</span><div class="lseg">${[15, 30, 50].map(g => `<button data-goal="${g}" class="${g === goal() ? 'on' : ''}">${g}</button>`).join('')}</div></div>
