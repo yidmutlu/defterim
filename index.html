@@ -299,11 +299,13 @@ nav button.on svg{transform:scale(1.08)}
 .lnfb.ok{background:var(--ok-soft)}
 .lnfb.bad{background:var(--no-soft)}.lnfb b{display:block;color:var(--no)}.lnfb.ok b{color:var(--ok)}
 /* opening: Shino close up, a wink, then the name as on yidmutlu.com: Japanese letters turning like a station board */
-#boot{position:fixed;inset:0;z-index:100;background:#0d0d0d;color:#f4f1ea;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:pointer}
-#boot>*{position:absolute}#boot svg{display:block;width:100%;height:100%;overflow:visible}#boot .cat{transform-origin:0 0;will-change:transform}
-#boot .bw{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1}#boot .jp{fill:currentColor}
+#boot{position:fixed;inset:0;z-index:100;color:#f4f1ea;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:pointer;contain:strict}
+#boot>*{position:absolute;will-change:transform,opacity}#boot svg{display:block;width:100%;height:100%;overflow:visible}#boot .bg{inset:0;background:#0d0d0d}#boot .cat,#boot .small{left:0;top:0;transform-origin:0 0}#boot .small{opacity:0}
+#boot .tilt,#boot .f{position:absolute;inset:0;will-change:transform,opacity}#boot .f2{opacity:0}#boot .f2 .eR{opacity:0}#boot .f2 .wk{opacity:1}
+#boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
+.opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=22">
+<link rel="stylesheet" href="trip/trip.css?v=23">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -323,44 +325,68 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   // the same drawings as the poster on yidmutlu.com (Noto Sans JP, SIL Open Font License): the name イイト・ムトル, and the letters it turns through
   const NAME = ["M333.4 70.1Q355.8 64.2 373.9 56.5Q392.1 48.8 405.9 40.3Q414.5 35 423.2 28.1Q432 21.2 439.7 13.9Q447.4 6.6 452.7 0L470.6 17.1Q463 24.6 454 32.2Q444.9 39.8 435.1 46.8Q425.3 53.8 415.7 59.6Q406.2 65.1 394.5 70.9Q382.8 76.7 369.9 81.8Q356.9 87 343.8 91ZM402.4 51 426 45.5V120.2Q426 123.8 426.2 128.2Q426.3 132.5 426.7 136.2Q427 139.9 427.5 141.9H401.3Q401.6 139.9 401.8 136.2Q402.1 132.5 402.2 128.2Q402.4 123.8 402.4 120.2Z","M333.4 224Q355.8 218.2 373.9 210.5Q392.1 202.7 405.9 194.3Q414.5 189 423.2 182.1Q432 175.2 439.7 167.9Q447.4 160.6 452.7 153.9L470.6 171Q463 178.5 454 186.1Q444.9 193.8 435.1 200.7Q425.3 207.7 415.7 213.5Q406.2 219 394.5 224.8Q382.8 230.6 369.9 235.8Q356.9 240.9 343.8 244.9ZM402.4 204.9 426 199.4V274.1Q426 277.8 426.2 282.1Q426.3 286.4 426.7 290.1Q427 293.9 427.5 295.9H401.3Q401.6 293.9 401.8 290.1Q402.1 286.4 402.2 282.1Q402.4 277.8 402.4 274.1Z","M356.8 423.2Q356.8 420.1 356.8 412.9Q356.8 405.6 356.8 396.1Q356.8 386.5 356.8 376.1Q356.8 365.6 356.8 355.9Q356.8 346.2 356.8 338.7Q356.8 331.3 356.8 327.8Q356.8 323.5 356.3 317.8Q355.9 312.2 355.1 307.9H381Q380.5 312.2 380 317.4Q379.5 322.6 379.5 327.8Q379.5 332.4 379.5 340.4Q379.5 348.4 379.5 358.1Q379.5 367.8 379.5 377.8Q379.5 387.9 379.5 397.2Q379.5 406.5 379.5 413.4Q379.5 420.2 379.5 423.2Q379.5 425.6 379.7 429.8Q379.8 434 380.3 438.5Q380.8 443 381 446.5H355.1Q355.8 441.5 356.3 434.9Q356.8 428.2 356.8 423.2ZM374.5 350.9Q382.8 353 393.1 356.4Q403.4 359.8 413.9 363.6Q424.3 367.5 433.5 371.2Q442.8 374.9 448.9 378.1L439.4 401Q432.5 397.3 424 393.6Q415.5 389.9 406.8 386.4Q398.1 382.9 389.7 379.9Q381.3 376.9 374.5 374.6Z","M402 484.5Q408 484.5 412.7 487.4Q417.4 490.3 420.3 495Q423.2 499.7 423.2 505.7Q423.2 511.5 420.3 516.3Q417.4 521.2 412.7 524.1Q408 527 402 527Q396.2 527 391.4 524.1Q386.6 521.2 383.7 516.3Q380.8 511.5 380.8 505.7Q380.8 499.7 383.7 495Q386.6 490.3 391.4 487.4Q396.2 484.5 402 484.5Z","M409.9 570.4Q408.2 574.1 406.4 578.7Q404.6 583.2 402.7 588.9Q401.3 593.5 398.9 600.7Q396.6 608 393.8 616.5Q391 625.1 387.9 634.1Q384.8 643.2 382 651.6Q379.2 660.1 376.7 667Q374.2 673.9 372.4 678.2L347.8 679Q350.1 673.7 352.9 666.1Q355.8 658.4 358.9 649.4Q362.1 640.3 365.1 630.9Q368.2 621.4 371 612.6Q373.7 603.8 375.9 596.3Q378.2 588.9 379.5 584.2Q381.2 577.7 382.1 573.5Q383 569.3 383.5 565ZM439.6 624.1Q444.1 630.7 449.2 639.7Q454.4 648.6 459.4 658.3Q464.5 668.1 468.8 677Q473.1 686 476 693.1L453.5 703.1Q450.7 695.4 446.7 685.8Q442.6 676.2 437.9 666.2Q433.1 656.3 428.2 647.4Q423.3 638.5 418.8 632.5ZM346.3 671.7Q352 671.4 360 670.8Q368.1 670.2 377.3 669.3Q386.6 668.4 396.4 667.4Q406.1 666.4 415.4 665.3Q424.8 664.2 433 663.2Q441.1 662.2 446.7 661.4L451.7 682.7Q445.6 683.5 437 684.5Q428.5 685.5 418.7 686.6Q408.9 687.6 398.8 688.8Q388.6 690 379 691Q369.4 692 361.2 692.7Q353.1 693.4 347.5 694.1Q344.3 694.4 340.1 695Q335.8 695.6 331.9 696.1L328 671.9Q332.2 671.9 337.3 671.9Q342.3 671.9 346.3 671.7Z","M356.8 830.4Q356.8 827.3 356.8 820.1Q356.8 812.9 356.8 803.3Q356.8 793.8 356.8 783.3Q356.8 772.8 356.8 763.1Q356.8 753.4 356.8 746Q356.8 738.5 356.8 735Q356.8 730.7 356.3 725Q355.9 719.4 355.1 715.1H381Q380.5 719.4 380 724.6Q379.5 729.9 379.5 735Q379.5 739.6 379.5 747.6Q379.5 755.6 379.5 765.3Q379.5 775 379.5 785Q379.5 795.1 379.5 804.4Q379.5 813.7 379.5 820.6Q379.5 827.5 379.5 830.4Q379.5 832.8 379.7 837Q379.8 841.2 380.3 845.7Q380.8 850.2 381 853.7H355.1Q355.8 848.7 356.3 842.1Q356.8 835.4 356.8 830.4ZM374.5 758.1Q382.8 760.2 393.1 763.6Q403.4 767 413.9 770.9Q424.3 774.7 433.5 778.4Q442.8 782.1 448.9 785.3L439.4 808.2Q432.5 804.6 424 800.8Q415.5 797.1 406.8 793.6Q398.1 790.1 389.7 787.1Q381.3 784.1 374.5 781.8Z","M401.8 989Q402.2 986.5 402.7 983.3Q403.1 980.1 403.1 976.7Q403.1 974.9 403.1 969.4Q403.1 964 403.1 956.2Q403.1 948.4 403.1 939.3Q403.1 930.3 403.1 921Q403.1 911.7 403.1 903.5Q403.1 895.2 403.1 889Q403.1 882.8 403.1 880Q403.1 874.3 402.5 870.2Q401.9 866 401.8 865.7H426.5Q426.3 866 425.8 870.3Q425.3 874.5 425.3 880.1Q425.3 883 425.3 888.5Q425.3 894.1 425.3 901.3Q425.3 908.5 425.3 916.6Q425.3 924.8 425.3 932.7Q425.3 940.6 425.3 947.6Q425.3 954.7 425.3 959.6Q425.3 964.6 425.3 966.9Q432.1 964 439.4 958.8Q446.7 953.7 453.8 946.8Q460.8 939.9 466.3 931.9L479.1 950.2Q472.3 959.1 462.6 967.8Q452.9 976.4 442.6 983.5Q432.3 990.7 422.8 995.5Q420.2 997 418.5 998.2Q416.9 999.5 415.7 1000.5ZM324.9 986.5Q335.8 978.9 342.8 968.1Q349.8 957.3 353.1 946.9Q354.9 941.4 355.9 933.3Q356.8 925.3 357.3 916.1Q357.8 906.9 357.8 897.8Q357.9 888.8 357.9 881.1Q357.9 876.1 357.5 872.6Q357.1 869 356.4 865.9H380.8Q380.7 866.2 380.4 868.6Q380.2 871 379.9 874.2Q379.7 877.5 379.7 881Q379.7 888.3 379.5 898Q379.3 907.7 378.8 917.8Q378.3 927.9 377.3 937Q376.4 946 374.7 952.3Q370.9 966.5 363.3 978.5Q355.8 990.5 345.1 1000Z"],
     GLYPHS = ["M-67 -58H67V-41H-67ZM-10 -70H9V70H-10ZM-15 15 1 22Q-5 29 -11 36Q-18 43 -26 49Q-33 55 -42 60Q-50 65 -58 69Q-60 66 -62 64Q-64 61 -67 58Q-69 55 -71 54Q-63 51 -55 46Q-46 42 -39 37Q-32 32 -25 27Q-19 21 -15 15ZM14 16Q18 22 25 27Q31 32 39 38Q46 42 54 46Q63 50 71 53Q69 55 66 58Q64 61 62 64Q60 66 58 69Q50 66 41 60Q33 55 25 49Q18 43 11 36Q4 30 -1 22ZM-36 2V12H36V2ZM-36 -19V-10H36V-19ZM-54 -33H55V25H-54Z","M-66 -56H67V-39H-66ZM-9 -70H10V-48H-9ZM-31 -13V4H32V-13ZM-49 -28H51V20H-49ZM26 34 43 26Q47 30 53 36Q58 42 62 47Q67 53 70 58L52 66Q50 62 45 56Q41 50 36 44Q31 38 26 34ZM-9 14H10V52Q10 58 8 62Q7 66 2 68Q-4 70 -10 70Q-17 70 -26 70Q-27 66 -28 62Q-30 57 -32 53Q-28 53 -24 54Q-20 54 -17 54Q-13 54 -12 54Q-10 53 -10 53Q-9 52 -9 51ZM-44 26 -26 32Q-30 38 -35 44Q-40 50 -45 55Q-50 61 -55 65Q-58 62 -63 60Q-67 56 -70 55Q-65 51 -60 46Q-55 41 -51 36Q-47 30 -44 26Z","M-67 -30H66V-11H-67ZM10 -22Q15 -5 23 10Q30 24 42 36Q54 47 70 53Q68 55 65 58Q63 61 60 64Q58 68 56 70Q39 62 27 49Q14 36 6 20Q-2 2 -8 -18ZM-11 -70H9Q9 -59 8 -46Q8 -33 6 -20Q4 -7 0 6Q-4 18 -11 30Q-18 42 -29 52Q-40 62 -56 70Q-58 66 -62 62Q-66 58 -70 55Q-54 48 -44 39Q-34 30 -27 19Q-21 9 -17 -3Q-14 -14 -13 -26Q-11 -38 -11 -49Q-11 -60 -11 -70Z","M-8 -65H63V-49H-8ZM-14 -65H2V-21Q2 -12 2 0Q1 11 -1 24Q-3 36 -8 47Q-12 58 -18 67Q-20 65 -22 63Q-25 61 -28 59Q-30 57 -32 56Q-26 48 -22 38Q-19 28 -17 18Q-15 8 -15 -2Q-14 -13 -14 -21ZM-7 -26H47V-10H-7ZM44 -26H47L50 -26L61 -24Q58 1 50 18Q42 36 30 48Q18 60 1 68Q0 65 -2 63Q-3 60 -5 57Q-7 54 -9 53Q5 47 16 37Q27 26 34 11Q41 -4 44 -23ZM12 -14Q16 1 24 14Q31 27 42 37Q54 47 68 52Q66 54 64 56Q62 59 60 62Q58 65 57 67Q41 60 29 49Q18 38 10 23Q2 8 -3 -11ZM-68 -67H-33V-51H-53V68H-68ZM-38 -67H-36L-33 -68L-21 -61Q-23 -55 -25 -47Q-28 -40 -30 -33Q-32 -26 -34 -20Q-27 -11 -25 -4Q-23 4 -23 10Q-23 18 -25 22Q-26 27 -30 30Q-32 31 -34 32Q-36 32 -38 33Q-43 34 -48 33Q-48 30 -50 26Q-50 21 -52 18Q-50 18 -49 18Q-47 18 -46 18Q-43 18 -42 17Q-40 16 -40 14Q-39 11 -39 8Q-39 3 -41 -4Q-43 -10 -49 -18Q-48 -23 -46 -29Q-45 -35 -43 -41Q-42 -48 -40 -53Q-39 -58 -38 -62Z","M5 -68H21V-10Q21 -1 21 9Q20 20 18 30Q17 41 14 50Q10 60 5 68Q4 67 1 65Q-2 63 -4 61Q-7 60 -9 59Q-3 49 0 37Q3 26 4 13Q5 1 5 -10ZM42 -9Q45 4 48 17Q52 29 58 38Q64 48 72 53Q71 55 68 58Q66 60 64 63Q62 66 61 68Q51 61 44 50Q37 38 33 24Q30 10 27 -7ZM13 -68H66V-1H13V-17H49V-51H13ZM-55 -45H-8V-31H-55ZM-55 -22H-8V-8H-55ZM-64 0H-12V14H-64ZM-39 -59H-24V8H-39ZM-32 21 -25 18Q-23 23 -21 28Q-19 34 -18 37L-25 40Q-26 36 -28 31Q-30 25 -32 21ZM-42 23 -35 22Q-33 27 -32 34Q-30 41 -30 46L-38 48Q-38 43 -40 36Q-41 29 -42 23ZM-53 24 -45 23Q-44 30 -44 37Q-43 45 -43 51L-52 52Q-51 46 -52 38Q-52 31 -53 24ZM-64 20 -54 22Q-55 29 -56 36Q-56 43 -58 49Q-60 55 -63 60L-72 55Q-68 49 -66 40Q-65 30 -64 20ZM-64 -68H-6V-53H-48V7H-64ZM-18 0H-3Q-3 0 -4 3Q-4 5 -4 7Q-5 25 -6 36Q-6 47 -8 53Q-9 59 -11 62Q-13 64 -15 66Q-17 67 -20 67Q-22 68 -26 68Q-29 68 -33 68Q-34 64 -34 60Q-36 56 -37 53Q-34 54 -32 54Q-29 54 -28 54Q-26 54 -25 54Q-24 53 -24 52Q-22 50 -22 46Q-21 40 -20 30Q-19 20 -18 3Z","M-6 -62H67V-45H-6ZM32 -15H50V50Q50 57 48 61Q47 65 42 67Q37 69 30 69Q22 70 12 70Q12 66 10 61Q9 55 7 52Q11 52 16 52Q20 52 23 52Q27 52 28 52Q30 52 31 51Q32 51 32 49ZM-13 -20H71V-3H-13ZM-46 -3 -31 -18 -28 -18V71H-46ZM-29 -38 -12 -31Q-18 -21 -26 -11Q-34 -1 -42 7Q-51 16 -59 23Q-60 21 -62 18Q-64 15 -67 12Q-69 9 -71 7Q-63 2 -56 -5Q-48 -13 -41 -21Q-34 -29 -29 -38ZM-35 -71 -18 -63Q-23 -56 -30 -49Q-37 -42 -45 -35Q-52 -29 -59 -24Q-60 -26 -62 -28Q-64 -31 -66 -34Q-68 -37 -69 -38Q-63 -42 -57 -48Q-50 -54 -44 -59Q-39 -65 -35 -71Z","M-66 -62H66V-47H-66ZM-34 -71H-16V-42H-34ZM16 -71H34V-42H16ZM22 -28V-18H39V-28ZM-8 -28V-18H7V-28ZM-39 -28V-18H-24V-28ZM-55 -40H55V-6H-55ZM-66 -1H66V26H49V13H-50V26H-66ZM-17 8 0 12Q-8 22 -20 30Q-32 39 -50 45Q-51 43 -53 41Q-54 38 -56 36Q-58 34 -60 32Q-44 28 -34 22Q-23 15 -17 8ZM24 19H27L30 18L42 24Q36 35 26 43Q17 51 5 56Q-7 62 -20 65Q-33 68 -47 71Q-48 67 -51 63Q-53 58 -55 56Q-42 54 -30 52Q-18 49 -8 45Q3 40 11 35Q19 29 24 21ZM-38 38 -26 29Q-22 30 -17 33Q-12 36 -7 38Q-3 41 0 44L-12 54Q-14 51 -19 48Q-23 45 -28 42Q-33 40 -38 38ZM-18 19H28V31H-31Z","M-28 -53H68V-39H-28ZM10 -46 30 -45Q28 -39 25 -33Q22 -28 20 -23L6 -26Q7 -31 8 -36Q9 -42 10 -46ZM35 -70 53 -66Q50 -61 47 -56Q44 -52 42 -49L26 -52Q28 -55 30 -58Q31 -61 32 -64Q34 -67 35 -70ZM-14 -64 0 -70Q3 -66 6 -62Q9 -57 10 -54L-5 -48Q-6 -52 -8 -56Q-11 -61 -14 -64ZM-33 -11V44H-51V5H-68V-11ZM-33 36Q-29 44 -20 47Q-12 50 0 51Q6 51 16 51Q25 52 35 51Q45 51 54 51Q64 50 72 50Q71 52 70 55Q68 58 67 62Q66 65 66 68Q59 68 50 69Q42 69 33 69Q23 69 15 69Q6 69 0 68Q-14 68 -24 64Q-34 60 -41 52Q-46 56 -51 60Q-56 65 -63 70L-72 51Q-66 48 -61 44Q-55 40 -50 36ZM-68 -55 -55 -66Q-50 -63 -45 -59Q-40 -55 -36 -51Q-32 -47 -30 -44L-44 -32Q-46 -35 -50 -39Q-54 -44 -59 -48Q-64 -52 -68 -55ZM-1 2V10H40V2ZM-1 22V30H40V22ZM-1 -18V-10H40V-18ZM-18 -31H58V43H-18Z","M-47 -68H43V-51H-47ZM-56 -68H-38V-15Q-38 -6 -39 5Q-40 16 -42 27Q-44 38 -48 49Q-51 59 -58 68Q-59 66 -62 64Q-64 62 -67 60Q-70 59 -72 58Q-66 50 -63 41Q-60 32 -58 22Q-56 12 -56 3Q-56 -7 -56 -15ZM35 -68H53Q53 -53 53 -39Q53 -24 53 -12Q53 2 54 12Q54 23 55 31Q55 39 56 43Q58 48 60 48Q61 48 61 42Q62 35 62 26Q64 30 67 34Q70 38 72 41Q71 50 70 56Q68 62 65 64Q62 67 58 67Q51 67 46 60Q42 53 40 40Q37 28 36 11Q36 -6 36 -26Q36 -46 35 -68ZM-10 -32H6V46H-10ZM-20 -6V10H16V-6ZM-34 -20H30V24H-34ZM22 -49 34 -36Q24 -33 13 -32Q2 -30 -10 -29Q-22 -28 -33 -28Q-33 -31 -34 -35Q-36 -39 -37 -41Q-29 -42 -21 -42Q-13 -43 -5 -44Q3 -45 10 -46Q16 -47 22 -49ZM-40 41Q-32 41 -20 40Q-10 39 3 38Q15 38 28 37V52Q16 53 4 54Q-8 55 -19 56Q-30 56 -39 57ZM12 28 25 24Q28 29 31 35Q34 41 36 47Q38 53 39 57L25 62Q24 58 22 52Q20 46 17 40Q15 34 12 28Z","M-32 -28 -15 -23Q-20 -12 -27 -2Q-34 8 -41 16Q-49 25 -57 31Q-58 29 -61 27Q-64 24 -67 22Q-70 20 -72 18Q-64 13 -56 6Q-49 -2 -43 -10Q-37 -19 -32 -28ZM2 -26H20V44Q20 49 21 50Q22 52 27 52Q29 52 31 52Q34 52 37 52Q40 52 43 52Q46 52 47 52Q50 52 52 50Q54 48 54 43Q55 39 55 29Q57 31 60 32Q63 34 66 35Q69 36 72 37Q71 49 68 56Q66 62 61 65Q57 68 49 68Q48 68 45 68Q43 68 40 68Q37 68 34 68Q31 68 29 68Q26 68 25 68Q16 68 11 66Q6 64 4 59Q2 53 2 44ZM53 -15 66 -2Q59 3 50 7Q41 12 32 16Q23 19 15 23Q14 20 12 16Q10 12 8 9Q17 6 25 2Q33 -2 40 -7Q47 -11 53 -15ZM-66 -58H68V-40H-66ZM-32 -70H-15V-26H-32ZM17 -70H35V-26H17ZM-44 3 -26 -14V-14V70H-44Z","M-10 -68H9V-44H-10ZM-10 20H9V60H-10ZM-26 -40H-7Q-8 -30 -10 -22Q-13 -14 -18 -8Q-23 -2 -32 3Q-42 8 -56 11Q-57 8 -59 6Q-60 3 -62 0Q-64 -3 -66 -4Q-53 -7 -46 -10Q-38 -13 -34 -18Q-30 -22 -28 -28Q-26 -33 -26 -40ZM7 -40H25V-15Q25 -12 26 -11Q27 -10 31 -10Q32 -10 33 -10Q35 -10 37 -10Q39 -10 41 -10Q43 -10 44 -10Q46 -10 47 -11Q48 -12 48 -14Q49 -16 49 -21Q51 -20 54 -18Q56 -17 59 -16Q62 -15 64 -15Q64 -7 62 -3Q59 2 56 3Q52 5 46 5Q44 5 42 5Q40 5 37 5Q34 5 32 5Q29 5 28 5Q20 5 15 3Q11 1 9 -3Q7 -7 7 -15ZM-64 -55H65V-24H46V-39H-46V-21H-64ZM-50 14H53V30H-50ZM-66 52H66V68H-66Z","M-11 -53H68V-37H-11ZM-6 -27H49V-12H-6ZM-32 2H71V18H-32ZM-13 34H70V50H-13ZM-11 -70 7 -67Q2 -52 -4 -38Q-12 -24 -20 -15Q-21 -17 -24 -19Q-27 -21 -30 -23Q-33 -25 -35 -26Q-27 -33 -20 -45Q-14 -57 -11 -70ZM-14 -27H3Q2 -17 0 -6Q-1 6 -2 17Q-4 28 -5 38Q-7 49 -8 57L-25 56Q-24 47 -22 37Q-20 27 -19 16Q-17 5 -16 -6Q-15 -17 -14 -27ZM15 -22H30Q30 -14 29 -5Q28 3 28 12Q27 20 26 28Q25 36 24 42H9Q10 36 10 28Q11 20 12 12Q13 3 14 -6Q14 -14 15 -22ZM44 -27H61Q61 -27 61 -26Q61 -25 61 -23Q61 -21 61 -20Q60 1 59 16Q58 31 57 40Q56 50 54 55Q53 61 51 63Q48 67 46 68Q43 69 39 70Q36 70 31 70Q26 70 20 70Q20 67 19 63Q18 59 16 56Q21 56 25 56Q29 56 31 56Q33 56 34 56Q35 55 36 54Q38 52 39 47Q40 42 41 33Q42 24 43 10Q44 -4 44 -24ZM-64 -56 -54 -69Q-50 -68 -45 -65Q-40 -62 -36 -60Q-32 -57 -29 -54L-40 -40Q-42 -43 -46 -46Q-50 -48 -55 -51Q-60 -54 -64 -56ZM-71 -16 -61 -29Q-57 -28 -52 -25Q-47 -23 -43 -20Q-39 -18 -36 -15L-47 -1Q-49 -3 -53 -6Q-57 -9 -62 -12Q-67 -14 -71 -16ZM-68 59Q-65 53 -61 45Q-57 37 -54 28Q-50 19 -46 10L-32 20Q-35 28 -38 37Q-42 45 -45 54Q-48 62 -52 69Z","M-10 -68H9V50H-10ZM-61 -35H-43V68H-61ZM43 -35H61V67H43ZM-52 39H51V57H-52Z","M-24 -67H51V-49H-24ZM-24 -31H52V-14H-24ZM-25 4H50V22H-25ZM-37 -67H-18V-17Q-18 -8 -19 4Q-20 15 -23 27Q-26 38 -32 48Q-38 59 -48 67Q-49 65 -51 62Q-54 60 -57 58Q-59 55 -62 54Q-53 47 -48 38Q-43 29 -40 20Q-38 10 -37 1Q-37 -9 -37 -17ZM42 -67H62V44Q62 52 59 56Q57 61 52 63Q46 65 38 66Q30 66 19 66Q18 64 17 60Q16 57 14 53Q13 50 11 48Q16 48 22 48Q27 48 32 48Q36 48 38 48Q40 48 41 47Q42 46 42 44Z","M-46 26H52V40H-46ZM-42 2H58V17H-42ZM-65 50H68V66H-65ZM-7 -7H11V61H-7ZM-32 -32V-24H34V-32ZM-32 -52V-44H34V-52ZM-50 -66H53V-10H-50ZM-42 -11 -25 -6Q-28 1 -33 8Q-37 15 -43 21Q-48 28 -53 32Q-55 30 -58 28Q-60 26 -63 24Q-66 22 -68 21Q-60 15 -53 6Q-46 -2 -42 -11Z","M-10 -54H8V64H-10ZM-44 -3 -33 -13Q-30 -10 -25 -8Q-20 -5 -16 -2Q-12 1 -9 3L-20 14Q-23 12 -27 9Q-31 6 -35 3Q-40 0 -44 -3ZM-44 26 -34 16Q-30 18 -26 22Q-21 25 -17 28Q-12 31 -10 34L-21 45Q-23 42 -27 39Q-32 36 -36 32Q-41 29 -44 26ZM9 -3 20 -13Q24 -11 28 -8Q33 -5 37 -2Q42 0 45 2L34 14Q32 12 27 9Q23 6 18 3Q13 0 9 -3ZM8 25 18 15Q22 18 27 21Q32 24 36 27Q41 30 44 32L33 44Q30 42 26 38Q21 35 16 32Q12 28 8 25ZM-62 -34H52V-17H-44V66H-62ZM45 -34H62V47Q62 54 61 57Q59 61 55 63Q50 65 44 65Q37 66 29 66Q28 62 26 58Q25 53 23 50Q27 50 30 50Q34 50 37 50Q40 50 41 50Q43 50 44 49Q45 49 45 47ZM-68 -66H68V-48H-68Z","M38 -11Q38 3 36 14Q34 25 29 34Q24 44 15 51Q6 58 -7 64L-23 49Q-12 46 -4 41Q3 36 8 29Q14 23 16 13Q18 3 18 -11V-50Q18 -55 18 -59Q18 -62 18 -64H39Q39 -62 38 -59Q38 -55 38 -50ZM-16 -63Q-16 -61 -17 -57Q-17 -54 -17 -50V4Q-17 7 -17 10Q-17 14 -17 16Q-17 18 -16 20H-37Q-37 18 -37 16Q-37 14 -37 10Q-36 7 -36 4V-50Q-36 -53 -37 -56Q-37 -60 -37 -63ZM-66 -36Q-64 -36 -62 -36Q-59 -35 -56 -35Q-53 -35 -49 -35H49Q55 -35 59 -35Q63 -35 66 -36V-16Q63 -16 59 -16Q55 -16 49 -16H-49Q-53 -16 -56 -16Q-59 -16 -62 -16Q-64 -16 -66 -16Z","M-8 -12Q-1 -8 8 -3Q16 2 24 8Q32 14 40 19Q47 24 52 29L38 46Q33 41 26 35Q19 29 10 23Q2 17 -6 11Q-14 5 -21 1ZM63 -38Q62 -36 60 -33Q59 -30 58 -27Q56 -20 52 -12Q48 -3 43 5Q38 14 31 23Q20 36 5 48Q-10 60 -31 68L-49 53Q-33 48 -21 41Q-10 35 -1 27Q7 20 13 12Q18 6 23 -1Q28 -8 31 -16Q34 -23 36 -29H-15L-8 -46H35Q38 -46 42 -46Q45 -47 48 -47ZM13 -61Q11 -57 8 -53Q6 -48 4 -46Q-1 -37 -9 -27Q-17 -16 -26 -7Q-36 3 -47 10L-63 -2Q-50 -10 -40 -20Q-31 -29 -25 -37Q-19 -46 -15 -52Q-13 -55 -11 -59Q-9 -64 -8 -68Z","M-44 4Q-42 -2 -40 -9Q-37 -16 -35 -23Q-33 -31 -32 -38Q-31 -46 -30 -53L-8 -48Q-9 -46 -10 -43Q-10 -40 -11 -38Q-12 -35 -12 -33Q-12 -29 -14 -24Q-15 -18 -17 -12Q-19 -6 -21 0Q-23 7 -24 12Q-27 19 -31 27Q-35 35 -39 42Q-43 49 -47 55L-68 46Q-60 37 -54 25Q-48 14 -44 4ZM30 1Q28 -5 25 -12Q22 -18 19 -25Q16 -32 13 -38Q10 -44 8 -48L28 -55Q30 -50 33 -44Q36 -38 39 -31Q42 -24 45 -18Q48 -11 50 -6Q52 0 54 6Q57 13 59 20Q62 27 64 34Q66 41 68 47L45 54Q43 45 41 36Q38 27 36 18Q33 9 30 1Z","M-20 -66Q-20 -63 -19 -60Q-18 -56 -18 -53Q-16 -47 -13 -38Q-11 -30 -8 -20Q-6 -10 -3 0Q0 10 3 19Q5 29 7 36Q9 43 10 47Q11 48 12 51Q12 54 13 56Q14 59 15 61L-7 66Q-8 63 -9 59Q-10 54 -11 51Q-12 48 -13 42Q-15 36 -17 28Q-19 20 -21 11Q-24 3 -26 -6Q-28 -15 -30 -23Q-33 -31 -34 -38Q-36 -44 -38 -48Q-39 -53 -40 -56Q-41 -59 -42 -61ZM67 -39Q64 -33 60 -26Q55 -18 50 -11Q45 -3 39 4Q34 11 29 16L10 7Q14 4 18 -1Q22 -5 26 -10Q30 -14 33 -19Q36 -23 38 -26Q36 -26 30 -25Q25 -24 17 -22Q8 -20 -1 -18Q-10 -17 -19 -15Q-29 -13 -37 -11Q-46 -9 -52 -8Q-58 -6 -62 -6L-67 -26Q-62 -26 -58 -27Q-54 -27 -50 -28Q-48 -28 -42 -29Q-37 -30 -29 -32Q-22 -33 -13 -35Q-4 -36 5 -38Q14 -40 22 -41Q30 -43 36 -44Q42 -45 44 -46Q47 -46 49 -47Q52 -48 53 -49Z","M59 -50Q59 -49 58 -47Q58 -45 58 -43Q57 -41 57 -40Q55 -32 54 -22Q52 -13 48 -3Q45 7 39 16Q30 31 15 42Q0 53 -18 59L-35 42Q-25 39 -14 34Q-4 30 5 22Q15 15 20 6Q24 0 27 -8Q30 -15 32 -23Q33 -31 34 -39Q32 -39 28 -39Q23 -39 18 -39Q12 -39 5 -39Q-2 -39 -8 -39Q-15 -39 -21 -39Q-26 -39 -31 -39Q-36 -39 -38 -39Q-38 -38 -38 -36Q-38 -33 -38 -30Q-38 -27 -38 -24Q-38 -21 -38 -19Q-38 -16 -38 -14Q-38 -13 -38 -9Q-38 -6 -37 -2H-59Q-59 -6 -59 -8Q-59 -11 -59 -14Q-59 -16 -59 -21Q-59 -25 -59 -30Q-59 -35 -59 -39Q-59 -43 -59 -46Q-59 -49 -59 -52Q-59 -56 -59 -58Q-56 -58 -51 -58Q-46 -58 -41 -58Q-40 -58 -36 -58Q-32 -58 -26 -58Q-20 -58 -14 -58Q-7 -58 0 -58Q7 -58 13 -58Q19 -58 24 -58Q28 -58 31 -58Q34 -58 38 -58Q42 -58 45 -59Z","M-52 -52Q-47 -52 -38 -53Q-29 -53 -19 -53Q-10 -54 -1 -55Q4 -56 10 -57Q16 -58 20 -59Q26 -60 30 -61Q34 -63 37 -64L49 -47Q45 -46 42 -46Q39 -45 37 -45Q33 -43 27 -42Q22 -41 16 -40Q10 -39 5 -38Q-4 -37 -14 -37Q-23 -36 -32 -36Q-41 -35 -48 -35ZM-46 51Q-33 45 -24 36Q-16 28 -12 16Q-8 5 -8 -9Q-8 -9 -8 -12Q-8 -16 -8 -23Q-8 -30 -8 -40L12 -42Q12 -38 12 -34Q12 -30 12 -25Q12 -21 12 -17Q12 -14 12 -12Q12 -9 12 -9Q12 6 8 19Q5 32 -4 44Q-12 55 -27 64ZM-64 -17Q-60 -16 -57 -16Q-53 -16 -50 -16Q-48 -16 -42 -16Q-36 -16 -28 -16Q-19 -16 -10 -16Q0 -16 9 -16Q19 -16 27 -16Q36 -16 42 -16Q48 -16 50 -16Q52 -16 54 -16Q57 -16 59 -16Q62 -16 64 -17V3Q61 2 57 2Q54 2 50 2Q48 2 42 2Q36 2 28 2Q20 2 10 2Q0 2 -10 2Q-19 2 -28 2Q-36 2 -42 2Q-48 2 -50 2Q-53 2 -57 2Q-61 2 -64 3Z","M-30 -62Q-24 -62 -16 -60Q-7 -59 2 -57Q11 -55 21 -53Q30 -51 38 -49Q46 -46 52 -45L44 -26Q39 -28 31 -30Q23 -32 14 -34Q5 -37 -4 -39Q-14 -40 -22 -42Q-30 -44 -37 -45ZM-37 -22Q-29 -21 -18 -18Q-8 -16 4 -14Q14 -11 25 -9Q35 -6 42 -4L34 15Q28 13 18 10Q8 7 -3 4Q-14 2 -25 0Q-35 -3 -44 -4ZM-44 21Q-37 22 -27 24Q-17 26 -7 28Q4 31 14 33Q24 36 33 38Q42 41 48 44L40 62Q34 60 25 57Q16 54 6 52Q-5 49 -15 47Q-26 44 -35 43Q-45 41 -52 40Z","M50 -50Q49 -48 48 -45Q46 -42 45 -40Q42 -33 37 -24Q33 -16 27 -7Q21 2 15 10Q6 19 -4 28Q-14 37 -25 45Q-36 53 -48 58L-63 42Q-51 38 -40 30Q-28 24 -19 15Q-9 7 -2 -1Q3 -6 8 -13Q12 -19 15 -26Q19 -32 20 -38Q19 -38 15 -38Q11 -38 6 -38Q1 -38 -5 -38Q-11 -38 -16 -38Q-21 -38 -25 -38Q-29 -38 -30 -38Q-34 -38 -37 -37Q-40 -37 -44 -37Q-47 -37 -48 -36V-58Q-46 -58 -43 -57Q-39 -57 -36 -57Q-33 -57 -30 -57Q-28 -57 -24 -57Q-20 -57 -15 -57Q-9 -57 -3 -57Q2 -57 8 -57Q13 -57 17 -57Q21 -57 23 -57Q28 -57 32 -57Q36 -58 38 -59ZM17 -3Q23 2 29 8Q36 14 42 21Q49 27 54 33Q60 39 63 44L46 59Q41 51 34 43Q26 35 19 26Q11 18 3 11Z"];
-  const SEEN = 'defterim.seen', last = () => { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } };
-  function opening() {
-  let box = document.getElementById('boot'); if (!box) { box = document.createElement('div'); box.id = 'boot'; box.setAttribute('aria-hidden', 'true'); document.body.prepend(box); }
-  let calm = false; try { calm = JSON.parse(localStorage.getItem('defterim.v1')).settings.tripAnim === false; } catch (e) {} // the app's own Animations switch
-  if (calm || Date.now() - last() < 4000 || !box.animate) { box.remove(); return; } // the app has just reloaded itself: not twice in a row
-  const W = innerWidth, HH = innerHeight, u = Math.min(HH / 718, W / 290, 1.5), top = HH / 2 - 356 * u, R = 112 * u, Z = Math.max(4.5, Math.min(W, HH) * 1.25 / R), S = R * Z, x = (W - R) / 2, y = top + 72 * u, OUT = 'cubic-bezier(.2,.9,.3,1)';
-  box.innerHTML = `<div class="cat" style="left:0;top:0;width:${S}px;height:${S}px">${Shino()}</div><div class="jp" style="left:${W / 2 - 30 * u}px;top:${top + 196 * u}px;width:${60 * u}px;height:${401 * u}px"><svg viewBox="327 0 150 1002">${NAME.map(d => `<path d="${d}"/><path opacity=".62"/>`).join('')}</svg></div><div class="bw" style="top:${top + 608 * u}px;font-size:${34 * u}px">yiğit mutlu</div>`;
-  const cat = box.firstChild, at = (px, py, k) => `translate(${px}px,${py}px) scale(${k / Z})`, mid = k => at((W - R * k) / 2, (HH - R * k) / 2, k), rest = at(x, y, 1), run = [], a = (e, k, o) => { const n = e.animate(k, { fill: 'both', ...o }); run.push(n); return n; };
-  let gone = false;
-  a(cat, [{ transform: mid(Z) }, { transform: mid(Z * .91), offset: .5, easing: 'cubic-bezier(.6,0,.15,1)' }, { transform: rest }], { duration: 1250 });
-  run.push(...shinoWink(cat, 260));
-  a(box.lastChild, [{ opacity: 0, transform: `translateY(${10 * u}px)` }, { opacity: 1, transform: 'none' }], { delay: 1760, duration: 300, easing: OUT });
-  // the board: every letter turns through a few others in its own place, one after the other
-  const STEP = 58, ps = [...box.querySelectorAll('.jp path')], H = NAME.map((_, i) => { const p = ps[i * 2], q = ps[i * 2 + 1], b = p.getBBox(), n = Math.floor(i * 1.1 + 4); return { p, q, n, x: b.x + b.width / 2, y: b.y + b.height / 2, k: -1, t: 865 + i * 22, g: Array.from({ length: n }, () => GLYPHS[Math.random() * GLYPHS.length | 0]) }; });
-  const board = t => { let busy = false; for (const o of H) {
-    const v = (t - o.t) / STEP, k = Math.floor(v), show = (e, on) => { e.style.display = on ? '' : 'none'; };
-    if (v < 0) { show(o.p); show(o.q); busy = true; }
-    else if (k < o.n) { busy = true; show(o.p); show(o.q, true); if (k !== o.k) o.q.setAttribute('d', o.g[o.k = k]); o.q.setAttribute('transform', `translate(${o.x} ${o.y}) scale(1 ${Math.sin(Math.PI * ((v - k) * .85 + .15)).toFixed(3)})`); }
-    else { show(o.q); show(o.p, true); const c = Math.min(1, (v - o.n) / 2.2), e = 1 - (1 - c) ** 4; if (c < 1) busy = true; o.p.setAttribute('transform', `translate(0 ${o.y * (1 - e)}) scale(1 ${e.toFixed(3)})`); }
-  } return busy; };
-  board(0); const t0 = performance.now(), turn = () => { if (!gone && board(performance.now() - t0)) requestAnimationFrame(turn); }; requestAnimationFrame(turn);
-  const end = () => { if (gone) return; gone = true; clearTimeout(tm); try { localStorage.setItem(SEEN, Date.now()); } catch (e) {} run.forEach(n => n && n.cancel()); box.remove(); };
-  const leave = (tries = 0) => { // wait until the app behind is ready, then Shino flies to the corner
-    if (gone) return; if (!window.appReady && tries < 40) { tm = setTimeout(leave, 100, tries + 1); return; }
-    const to = document.querySelector('.screen:not([hidden]) .shino'), h = to && to.getBoundingClientRect(); if (!h || !h.width) return end();
-    to.style.opacity = 0; a(cat, [{ transform: rest }, { transform: at(h.left, h.top, h.width / R) }], { duration: 460, easing: 'cubic-bezier(.5,0,.15,1)' }).onfinish = () => { to.style.opacity = ''; end(); };
-    box.animate([{ backgroundColor: '#0d0d0d' }, { backgroundColor: 'rgba(13,13,13,0)' }], { delay: 60, duration: 320, fill: 'both' }); box.querySelectorAll('.jp, .bw').forEach(w => a(w, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 }));
-    document.querySelectorAll('#s-words>*:not(.hd)').forEach((e, i) => e.animate([{ transform: `translateY(${28 + i * 7}px)` }, { transform: 'none' }], { delay: 60 + i * 30, duration: 430, easing: OUT, fill: 'backwards' }));
-    tm = setTimeout(() => { to.style.opacity = ''; end(); }, 900);
-  };
-  let tm = setTimeout(leave, 2400); box.onclick = () => { document.querySelectorAll('.shino').forEach(e => e.style.opacity = ''); end(); };
+  // Smooth on a phone: only ready-made layers move (no redrawing of Shino), the letters are drawn on one small canvas,
+  // and nothing heavy runs meanwhile: the opening waits for the app to load, and sync, updates and the voice wait for the opening.
+  const root = document.documentElement, SKIP = 'defterim.skip', OUT = 'cubic-bezier(.2,.9,.3,1)', later = [], glyph = d => new Path2D(d);
+  let show = null, names = null, shapes = null;
+  window.afterOpening = fn => { show ? later.push(fn) : fn(); };
+  window.reloadApp = () => afterOpening(() => { try { sessionStorage.setItem(SKIP, Date.now()); } catch (e) {} location.reload(); }); // a reload by the app itself is not a new visit
+  function build() { // everything in place, standing still: Shino close up
+    let calm = false; try { calm = JSON.parse(localStorage.getItem('defterim.v1')).settings.tripAnim === false; } catch (e) {} // the app's own Animations switch
+    let box = document.getElementById('boot'); if (calm || !Element.prototype.animate) { if (box) box.remove(); return null; }
+    if (!box) { box = document.createElement('div'); box.id = 'boot'; box.setAttribute('aria-hidden', 'true'); document.body.prepend(box); }
+    const W = innerWidth, HH = innerHeight, u = Math.min(HH / 718, W / 290, 1.5), top = HH / 2 - 356 * u, R = 112 * u, Z = Math.max(4.5, Math.min(W, HH) * 1.25 / R), S = R * Z, x = (W - R) / 2, y = top + 72 * u, D = Math.min(3, devicePixelRatio || 1), cw = Math.ceil(76 * u), ch = Math.ceil(412 * u);
+    box.innerHTML = `<div class="bg"></div><div class="cat" style="width:${S}px;height:${S}px"><div class="tilt"><div class="f">${Shino()}</div><div class="f f2">${Shino()}</div></div></div><canvas width="${cw * D}" height="${ch * D}" style="left:${(W - cw) / 2}px;top:${top + 191 * u}px;width:${cw}px;height:${ch}px"></canvas><div class="nm" style="top:${top + 608 * u}px;font-size:${34 * u}px">yiğit mutlu</div><div class="small" style="width:${R}px;height:${R}px;transform:translate(${x}px,${y}px)">${Shino()}</div>`;
+    const q = c => box.querySelector(c), mid = k => `translate(${(W - R * k) / 2}px,${(HH - R * k) / 2}px) scale(${k / Z})`; q('.cat').style.transform = mid(Z);
+    root.classList.add('opening');
+    return { size: W + 'x' + HH, box, q, mid, R, Z, D, u, ch, rest: `translate(${x}px,${y}px) scale(${1 / Z})`, place: `translate(${x}px,${y}px)` };
+  }
+  function play(o) {
+    const { box, q, mid, R, Z, D, u, ch } = o, small = q('.small'); let gone = false, tm = 0;
+    const a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t, duration: d, easing, fill });
+    const end = () => { if (gone) return; gone = true; clearTimeout(tm); root.classList.remove('opening'); document.querySelectorAll('.hd .shino').forEach(e => e.style.opacity = ''); box.remove(); show = null; later.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); };
+    o.end = end; box.onclick = end;
+    a(q('.cat'), [{ transform: mid(Z) }, { transform: mid(Z * .91), offset: .5, easing: 'cubic-bezier(.6,0,.15,1)' }, { transform: o.rest }], 0, 1250);
+    a(q('.tilt'), [{ transform: 'none' }, { transform: 'rotate(5deg)', offset: .3 }, { transform: 'rotate(4deg)', offset: .7 }, { transform: 'none' }], 200, 520, 'ease-in-out', 'none');
+    a(q('.f2'), [{ opacity: 1 }, { opacity: 1 }], 260, 340, 'linear', 'none'); // the wink: a second drawing shown on top for a moment
+    a(small, [{ opacity: 0 }, { opacity: 1 }], 1250, 1); a(q('.cat'), [{ opacity: 1 }, { opacity: 0 }], 1290, 1, 'linear', 'forwards');
+    a(q('.nm'), [{ opacity: 0, transform: `translateY(${10 * u}px)` }, { opacity: 1, transform: 'none' }], 1760, 300, OUT);
+    // the board: every letter turns through a few others in its own place, one after the other
+    const STEP = 58, g = q('canvas').getContext('2d'), k0 = ch * D / 1030, H = names.map((n, i) => ({ ...n, n: Math.floor(i * 1.1 + 4), t: 865 + i * 22, g: Array.from({ length: Math.floor(i * 1.1 + 4) }, () => shapes[Math.random() * shapes.length | 0]) }));
+    const board = t => { let busy = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.fillStyle = '#f4f1ea';
+      for (const l of H) { const v = (t - l.t) / STEP, k = Math.floor(v); if (v < 0) { busy = true; continue; }
+        const turning = k < l.n, c = Math.min(1, (v - l.n) / 2.2), sy = turning ? Math.sin(Math.PI * ((v - k) * .85 + .15)) : 1 - (1 - c) ** 4; if (turning || c < 1) busy = true;
+        g.globalAlpha = turning ? .62 : 1; g.setTransform(k0, 0, 0, k0 * sy, g.canvas.width / 2 + (turning ? 0 : (l.x - 402) * k0), (l.y + 14) * k0);
+        if (!turning) g.translate(-l.x, -l.y); g.fill(turning ? l.g[k] : l.p); }
+      return busy; };
+    const t0 = performance.now(), turn = () => { if (!gone && board(performance.now() - t0)) requestAnimationFrame(turn); }; requestAnimationFrame(turn);
+    const leave = () => { // Shino flies to the corner of the screen behind
+      if (gone) return; const to = document.querySelector('.screen:not([hidden]) .hd .shino'), h = to && to.offsetParent && to.getBoundingClientRect(), near = h && h.width && h.top > -40;
+      if (near) { to.style.opacity = 0; a(small, [{ transform: o.place }, { transform: `translate(${h.left}px,${h.top}px) scale(${h.width / R})` }], 0, 440, 'cubic-bezier(.5,0,.15,1)'); } else a(small, [{ opacity: 1 }, { opacity: 0 }], 0, 260, 'linear', 'forwards');
+      a(q('.bg'), [{ opacity: 1 }, { opacity: 0 }], 40, 320); for (const e of [q('canvas'), q('.nm')]) a(e, [{ opacity: 1 }, { opacity: 0 }], 0, 200, 'linear', 'forwards');
+      tm = setTimeout(end, near ? 450 : 370);
+    };
+    tm = setTimeout(() => { root.classList.remove('opening'); tm = setTimeout(leave, 300); }, 2050); // the screen behind is drawn while nothing moves
+  }
+  function opening() { // cold start: stand still until the app has loaded, then play
+    try { const t = +sessionStorage.getItem(SKIP); sessionStorage.removeItem(SKIP); if (Date.now() - t < 10000) { const b = document.getElementById('boot'); if (b) b.remove(); return; } } catch (e) {}
+    show = build(); if (show) ready(show);
+  }
+  function ready(o) {
+    const t0 = Date.now(), go = () => { if (show !== o) return; if (!window.appReady && Date.now() - t0 < 5000) return setTimeout(go, 30);
+      if (!names) { const m = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); m.setAttribute('width', 0); m.setAttribute('height', 0); m.style.position = 'absolute'; m.innerHTML = NAME.map(d => `<path d="${d}"/>`).join(''); document.body.append(m); names = [...m.children].map((e, i) => { const b = e.getBBox(); return { p: glyph(NAME[i]), x: b.x + b.width / 2, y: b.y + b.height / 2 }; }); m.remove(); shapes = GLYPHS.map(glyph); }
+      setTimeout(() => { if (show === o) play(o); }, 90); };
+    setTimeout(go, 0);
   }
   opening();
-  let away = 0; // the phone often keeps the app open behind: coming back after a while counts as opening it, unless something is going on
+  // The phone keeps the app open behind, so coming back is a visit too. Shino is put in place on the way out, so the first thing seen on return is Shino.
+  let left = 0;
+  const busy = () => document.querySelector('.sheet.on') || !document.getElementById('tl').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { away = Date.now(); return; }
-    if (away && Date.now() - away > 600000 && !document.getElementById('s-words').hidden && !document.querySelector('.sheet.on, #boot') && !document.querySelector('#q').value) opening();
-    away = 0;
+    if (document.hidden) { left = Date.now(); if (show && show.end) show.end(); if (!show && !busy()) show = build(); return; }
+    if (!show || show.end) return;
+    if (show.size !== innerWidth + 'x' + innerHeight) show = build(); // turned to its side meanwhile
+    if (Date.now() - left < 700) { show.box.remove(); root.classList.remove('opening'); show = null; later.splice(0).forEach(fn => fn()); } else ready(show);
   });
 })();
 </script>
@@ -577,14 +603,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=22"></script>
-<script src="lessons.js?v=22"></script>
-<script src="learn.js?v=22"></script>
-<script src="trip/course.js?v=22"></script>
-<script src="trip/words.js?v=22"></script>
-<script src="trip/art.js?v=22"></script>
-<script src="trip/sounds.js?v=22"></script>
-<script src="trip/trip.js?v=22"></script>
+<script src="voice/engine.js?v=23"></script>
+<script src="lessons.js?v=23"></script>
+<script src="learn.js?v=23"></script>
+<script src="trip/course.js?v=23"></script>
+<script src="trip/words.js?v=23"></script>
+<script src="trip/art.js?v=23"></script>
+<script src="trip/sounds.js?v=23"></script>
+<script src="trip/trip.js?v=23"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -1201,7 +1227,7 @@ async function renderVoiceBox() {
   $$('#vMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   $('#iphoneVoice').hidden = vReady && m === 'builtin';
   $('#vPromo').hidden = vReady || !window.FrVoice || localStorage.getItem('defterim.vpromo') === 'x';
-  if (vReady && m === 'builtin') setTimeout(() => FrVoice.init().catch(() => {}), 800); // warm up
+  if (vReady && m === 'builtin') afterOpening(() => setTimeout(() => FrVoice.init().catch(() => {}), 1200)); // warm up
 }
 let vDownloading = false;
 async function downloadVoice() {
@@ -1255,13 +1281,13 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 22;
+const VERSION = 23;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
   try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {}
   try { for (const k of await caches.keys()) if (!k.startsWith('defterim-voice')) await caches.delete(k); } catch (e) {}
-  location.reload();
+  reloadApp();
 }
 async function checkUpdate(manual) {
   if (!navigator.onLine && !manual) return;
@@ -1275,7 +1301,7 @@ async function checkUpdate(manual) {
   } catch (e) { if (manual) toast("You're offline, try again later"); }
 }
 $('#upd').onclick = () => checkUpdate(true);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); cloudSync(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) afterOpening(() => setTimeout(() => { checkUpdate(); cloudSync(); }, 400)); });
 
 // ---------- cloud backup (private GitHub repo) ----------
 // The token is kept only on this phone (its own key, never inside backups or the app's code).
@@ -1433,12 +1459,12 @@ $('#cbRestore').onclick = async () => {
 addEventListener('online', () => { renderCloud(); cloudSync(); });
 addEventListener('offline', () => renderCloud());
 setInterval(() => { if (!$('#s-more').hidden) renderCloud(); }, 30000);
-renderCloud(); setTimeout(cloudSync, 1500);
+renderCloud(); afterOpening(() => setTimeout(cloudSync, 600));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); });
-  checkUpdate();
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reloadApp(); });
+  afterOpening(() => setTimeout(checkUpdate, 300));
 }
 })();
 </script>
