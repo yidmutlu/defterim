@@ -29,7 +29,7 @@ window.Trip = app => {
     const stop = i => n('stop', 's' + i, { name: c.stops[i].name, goal: c.stops[i].goal, stop: c.stops[i], max: 3 });
     stop(0); stop(1); n('chest', 'c0', { name: 'A little present', max: 1 }); stop(2);
     n('story', 'story', { ...c.story, max: 1 }); stop(3); n('practice', 'p', { name: 'Practice', goal: 'Your mistakes and older words', max: 1 }); stop(4);
-    n('radio', 'radio', { ...c.radio, max: 1 }); stop(5); n('chest', 'c1', { name: 'A little present', max: 1 });
+    n('radio', 'radio', { ...c.radio, max: 1 }); stop(5); n('story', 'story2', { ...c.story2, max: 1 }); n('chest', 'c1', { name: 'A little present', max: 1 });
     n('final', 'final', { name: `Goodbye, ${c.name}`, goal: 'A mix of everything. Then your passport stamp!', max: 1 });
   });
   const lvl = n => Math.min(n.max, st().d[n.id] || 0);
@@ -100,6 +100,7 @@ window.Trip = app => {
   }
 
   // ---------- the line on the map ----------
+  const PALS = { paris: 'PNLGIB', lyon: 'TCRHKZ' }; // who waits beside the line
   const GAP = 104, TOP = 84, X = i => 170 + Math.round(Math.sin(i * .95 + .5) * 92);
   let openNode = null, trainAt = null;
   function home(moved) {
@@ -111,7 +112,7 @@ window.Trip = app => {
         return `<div class="tcity t-${c.id}" data-city="${c.id}">${A.view(c.sky)}<div class="tsign"><div><h2>${esc(c.name)}</h2><p>${esc(c.fr)}</p></div><button data-guide="${ci}">Guidebook</button></div>
         <div class="tline" style="height:${h}px"><svg viewBox="0 0 340 ${h}" width="340" height="${h}" aria-hidden="true"><path class="r1" d="${d}"/><path class="r2" d="${d}"/><path class="r3" d="${d}"/><path class="r4" d="${d}"/><path class="r2 r5" d="${d}"/></svg>
         ${ns.map((n, i) => { const k = NODES.indexOf(n), done = lvl(n), state = done ? done >= n.max ? 'full' : 'done' : k === cur ? 'now' : 'shut'; return `<button class="tn ${state} k-${n.type}" data-n="${k}" style="left:${X(i) - 36}px;top:${TOP + i * GAP - 36}px" aria-label="${esc(n.name)}${state === 'shut' ? ', locked' : ''}">${ic[n.type]}${n.max > 1 && done ? `<span class="pips">${[0, 1, 2].map(p => `<i class="${p < done ? 'on' : ''}"></i>`).join('')}</span>` : ''}${state === 'now' ? '<em>Start</em>' : ''}</button>`; }).join('')}
-        ${ci % 2 ? '' : ''}<div class="tpal" style="left:${X(4) > 170 ? 4 : 230}px;top:${TOP + 4 * GAP - 62}px">${A.char(ci ? 'K' : 'I')}</div><div class="tpal" style="left:${X(8) > 170 ? 4 : 230}px;top:${TOP + 8 * GAP - 62}px">${A.char(ci ? 'Z' : 'G')}</div></div></div>`;
+        ${[...PALS[c.id]].map((p, j) => { const i = 1 + j * 2; return `<div class="tpal" style="left:${X(i) > 170 ? 4 : 230}px;top:${TOP + i * GAP - 62}px">${A.char(p)}</div>`; }).join('')}</div></div>`;
       }).join('') + `<div class="tend">${A.char('M')}<p>The next cities are on their way.</p></div><div class="ttrain" hidden>${A.train}<i></i><i></i><i></i></div>`;
     place(cur < 0 ? NODES.length - 1 : cur, moved);
   }
@@ -279,7 +280,7 @@ window.Trip = app => {
     const t = st(), firstToday = !today().xp, was = t.d[n.id] || 0, before = BADGES.filter(b => b[2]()).length, stops = n.type === 'stop' ? 'l' : n.type === 'story' || n.type === 'radio' ? 's' : 'l';
     earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); t.d[n.id] = Math.min(n.max, was + 1); save();
     const steps = [];
-    steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(['M', 'I', 'G', 'Z', 'K']), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div><b data-c="${xp}">0</b><span>points</span></div>${pct == null ? '' : `<div><b><i data-c="${pct}">0</i>%</b><span>right first time</span></div>`}<div><b>${mins}</b><span>${mins === 1 ? 'minute' : 'minutes'}</span></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = [...'MIGZK'].find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
+    steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div><b data-c="${xp}">0</b><span>points</span></div>${pct == null ? '' : `<div><b><i data-c="${pct}">0</i>%</b><span>right first time</span></div>`}<div><b>${mins}</b><span>${mins === 1 ? 'minute' : 'minutes'}</span></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
     if (firstToday) steps.push(() => { fx.chest(); const s = streak(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${st().days[key(x)]?.xp ? 'on' : ''}"><span>${st().days[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
     if (n.type === 'final' && !was) steps.push(() => { open(`<div class="lend"><h2>${esc(n.city.name)} is in your passport</h2><div class="lpage"><div class="slam">${A.stamp(n.city.name.toUpperCase(), n.ci ? '#1f8a70' : '#d8434e', new Date().toLocaleDateString('fr-FR'))}</div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); setTimeout(fx.stamp, calm ? 0 : 420); });
     const fresh = BADGES.filter(b => b[2]()); if (fresh.length > before) steps.push(() => { fx.chest(); const b = fresh.at(-1); open(`<div class="lend"><div class="lbadge">${ic[b[3]]}</div><h2>New badge: ${b[0]}</h2><p>${b[1]}</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
@@ -326,6 +327,7 @@ window.Trip = app => {
       <div class="lnums"><div>${ic.flame}<b>${streak()}</b><span>day streak</span></div><div>${ic.bolt}<b>${xpAll()}</b><span>points</span></div><div>${ic.story}<b>${learnedWords()}</b><span>words</span></div></div>
       <h3>Today</h3>${QUESTS.map(([n, a, b]) => `<div class="lquest"><span>${n}</span><small>${Math.min(a(), b())} / ${b()}</small><i><i style="width:${Math.min(100, a() / b() * 100)}%"></i></i></div>`).join('')}
       <h3>Stamps</h3><div class="lpage">${C.cities.map((c, i) => st().d[c.id + '-final'] ? A.stamp(c.name.toUpperCase(), i ? '#1f8a70' : '#d8434e', 'VISITÉ') : `<div class="lempty">${esc(c.name)}</div>`).join('')}</div>
+      <h3>Friends</h3><div class="lrow">${Object.keys(C.friends).slice(0, 6).map(k => A.char(k)).join('')}</div><button class="lgo soft" data-friends>Meet everyone</button>
       <h3>Badges</h3><div class="lbadges">${BADGES.map(b => `<div class="${b[2]() ? 'on' : ''}"><span>${ic[b[3]]}</span><b>${b[0]}</b><small>${b[1]}</small></div>`).join('')}</div>
       <h3>Settings</h3><div class="lset"><span>Daily goal</span><div class="lseg">${[15, 30, 50].map(g => `<button data-goal="${g}" class="${g === goal() ? 'on' : ''}">${g}</button>`).join('')}</div></div>
       <div class="lset"><span>Meanings in</span><div class="lseg">${[['tr', 'Türkçe'], ['en', 'English']].map(([k, v]) => `<button data-lang="${k}" class="${k === lang() ? 'on' : ''}">${v}</button>`).join('')}</div></div>
@@ -334,13 +336,23 @@ window.Trip = app => {
       <button class="lgo soft" data-dl>Download all voices (about 4 MB)</button></div></div>`);
   }
 
+  function friends() {
+    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Friends on the trip</b></div><div class="lb"><div class="lq"><p class="lsub">Tap someone to hear them.</p><div class="lcast">${Object.keys(C.friends).map(k => { const f = C.friends[k].split('|'); return `<button data-friend="${k}">${A.char(k)}<b>${esc(C.cast[k] || 'Biscuit')}</b><span>${esc(lang() === 'en' ? f[0] : f[1])}</span></button>`; }).join('')}</div></div></div>`);
+  }
+  function meet(b) {
+    const k = b.dataset.friend, f = C.friends[k].split('|'), c = b.querySelector('.ch'); $$('#tl .lcast .ch').forEach(x => x.classList.remove('dance')); void c.getBoundingClientRect(); c.classList.add('dance'); setTimeout(() => c.classList.remove('dance'), 2700);
+    if (!f[2]) { note(420, 0, .09, 'square', .12, 180); note(400, .2, .1, 'square', .12, 170); return; } // Biscuit only barks
+    if (!b.querySelector('p')) b.insertAdjacentHTML('beforeend', `<p>${esc(nb(f[2]))}</p><span>${esc(lang() === 'en' ? f[3] : f[4])}</span>`);
+    speak(k, f[2], false, c);
+  }
+
   // ---------- taps inside the full-screen part ----------
   box.addEventListener('pointerdown', e => { if (e.target.closest('.lacc')) e.preventDefault(); });
   box.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; prime();
     if ('x' in d) { if (L && L.qs && L.at > 0 && !confirm('Leave this lesson? Its progress will be lost.')) return; haptic(); return close(false); }
     if ('next' in d) return next(); if ('check' in d) return check(); if ('again' in d) return ask(); if ('step' in d) { haptic(); quiet(); return step(); } if ('line' in d) { haptic(); return line(); }
-    if ('hear' in d) return hear(); if ('slow' in d) return hear(true); if ('lid' in d) return lid(b);
+    if ('friends' in d) return friends(); if (d.friend) return meet(b); if ('hear' in d) return hear(); if ('slow' in d) return hear(true); if ('lid' in d) return lid(b);
     if (d.sq) return answerStory(b); if (d.sl) { b.classList.toggle('open'); const r = L.rows[+d.sl]; return speak(r[0], r[1], false, b.parentElement.querySelector('.ch')); }
     if (d.say) { const x = ALL[d.say]; return speak(x.v, x.raw || x.fr); }
     if (d.add) { const x = ALL[d.add], s = C.cities.flatMap(c => c.stops).find(s => s.w.includes(x)); toast(app.addWord(x, s.name) ? 'Added to your notebook ✓' : 'Already in your notebook'); b.textContent = '✓'; return haptic(); }

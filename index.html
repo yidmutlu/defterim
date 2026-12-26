@@ -327,7 +327,7 @@ nav button.on svg{transform:scale(1.08)}
 .lnfb.ok{background:var(--ok-soft)}
 .lnfb b{display:block;color:var(--acc-text)}.lnfb.ok b{color:var(--ok)}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=16">
+<link rel="stylesheet" href="trip/trip.css?v=17">
 </head>
 <body>
 <div class="topbar" id="topbar">Defterim</div>
@@ -567,13 +567,13 @@ nav button.on svg{transform:scale(1.08)}
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=16"></script>
-<script src="lessons.js?v=16"></script>
-<script src="learn.js?v=16"></script>
-<script src="trip/course.js?v=16"></script>
-<script src="trip/art.js?v=16"></script>
-<script src="trip/sounds.js?v=16"></script>
-<script src="trip/trip.js?v=16"></script>
+<script src="voice/engine.js?v=17"></script>
+<script src="lessons.js?v=17"></script>
+<script src="learn.js?v=17"></script>
+<script src="trip/course.js?v=17"></script>
+<script src="trip/art.js?v=17"></script>
+<script src="trip/sounds.js?v=17"></script>
+<script src="trip/trip.js?v=17"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -1209,7 +1209,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 16;
+const VERSION = 17;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);

@@ -27,7 +27,7 @@
 .tn em{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#fff;color:#1b2446;font:800 15px var(--sans);padding:8px 13px;border-radius:10px;animation:bob 1.3s ease-in-out infinite alternate;z-index:2}
 .tn em::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
 .pips{position:absolute;bottom:-3px;display:flex;gap:3px;background:var(--edge);border-radius:8px;padding:4px 6px}.pips i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.pips i.on{background:#ffe08a}
-.tpal{position:absolute;width:106px;height:120px}
+.tpal{position:absolute;width:106px;height:120px;pointer-events:none}
 .ch{display:block;width:100%;height:100%;overflow:visible}
 .tpop{position:absolute;left:14px;right:14px;z-index:5;background:#fff;color:#1b2446;border-radius:14px;padding:15px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:popin .22s cubic-bezier(.3,1.5,.6,1);transform-origin:var(--x) 0}
 .tpop::before{content:"";position:absolute;left:calc(var(--x) - 23px);bottom:100%;border:9px solid transparent;border-bottom-color:#fff}
@@ -49,6 +49,13 @@
 .ch.happy .ey{display:none}.ch.happy .ez{display:block}.ch.happy .bd{animation:hop .5s cubic-bezier(.3,.6,.4,1) 2}
 .ch.sad .ms{display:none}.ch.sad .mf{display:block}.ch.sad .hd{animation:none;transform:rotate(-7deg) translateY(5px);transition:transform .3s}
 .ch.dance .bd{animation:dance .9s ease-in-out infinite}.ch.dance .ey{display:none}.ch.dance .ez{display:block}
+
+/* what each one does while waiting */
+.wave{transform-origin:118px 152px;animation:wave 3.4s ease-in-out infinite}.sip{animation:sip 5s ease-in-out infinite}.steam{animation:steam 2s ease-in-out infinite alternate}
+.ball{animation:juggle .9s cubic-bezier(.3,0,.7,1) infinite}.k1{transform-origin:80px 158px;animation:knit .5s ease-in-out infinite alternate}.k2{transform-origin:80px 158px;animation:knit .5s ease-in-out infinite alternate-reverse}
+.pan{transform-origin:94px 163px;animation:pan 2.4s ease-in-out infinite}.crepe{transform-box:fill-box;transform-origin:center;animation:crepe 2.4s ease-in-out infinite}
+.point{transform-origin:116px 160px;animation:point 3s ease-in-out infinite}.bk{animation:sip 4s ease-in-out infinite reverse}.strum{transform-origin:34px 168px;animation:strum .42s ease-in-out infinite alternate}.notes{animation:notes 2.2s ease-out infinite}
+.tail2{transform-origin:116px 156px;animation:wag .28s ease-in-out infinite alternate}.ear1{transform-origin:50px 62px;animation:wag 1.4s ease-in-out infinite alternate}.ear2{transform-origin:110px 62px;animation:wag 1.4s ease-in-out infinite alternate-reverse}.tongue{transform-origin:80px 110px;animation:pant .4s ease-in-out infinite alternate}
 
 /* full-screen lesson */
 #tl{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;--tb:#1f6fb8;--tbe:#134a80;--tbs:#dcecf9;--tbi:#134a80;animation:fadein .2s}
@@ -114,3 +121,10 @@
 @keyframes yes{40%{transform:scale(1.05)}}@keyframes combo{0%{opacity:0;transform:translate(-50%,30px) scale(.6)}18%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-24px)}}@keyframes flame{to{transform:scale(1.07,1.1) rotate(2deg)}}
 @keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(14deg)}75%{opacity:1;transform:scale(.94)}100%{transform:none}}@keyframes spinin{from{opacity:0;transform:rotate(-160deg) scale(.2)}}@keyframes wobble{0%,60%,100%{transform:none}68%,84%{transform:rotate(-4deg)}76%,92%{transform:rotate(4deg)}}@keyframes rays{from{opacity:0;transform:scale(.4)}40%{opacity:1}to{opacity:1;transform:scale(1.12)}}
 @keyframes cone{to{transform:scale(1.09)}}@keyframes needle{to{transform:translateX(24px)}}@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes wave{0%,55%,100%{transform:none}62%,76%,90%{transform:rotate(16deg)}69%,83%{transform:rotate(-8deg)}}@keyframes sip{0%,60%,100%{transform:none}72%,86%{transform:translate(8px,-14px) rotate(-8deg)}}@keyframes steam{from{opacity:.15;transform:translateY(4px)}to{opacity:.8;transform:translateY(-3px)}}
+@keyframes juggle{0%,100%{transform:translateY(24px) scale(1.05,.94)}50%{transform:translateY(-52px) rotate(180deg)}}@keyframes knit{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes pan{0%,55%,100%{transform:none}30%{transform:rotate(9deg)}38%{transform:rotate(-11deg)}}
+@keyframes crepe{0%,34%,84%,100%{transform:none}58%{transform:translateY(-62px) rotateX(180deg) rotate(200deg)}82%{transform:translateY(0) rotate(360deg)}}@keyframes point{0%,50%,100%{transform:none}60%,80%{transform:rotate(-13deg) translateY(-5px)}70%{transform:rotate(-4deg)}}
+@keyframes strum{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}@keyframes notes{0%{opacity:0;transform:translateY(16px)}25%{opacity:1}100%{opacity:0;transform:translate(10px,-34px) rotate(14deg)}}@keyframes pant{to{transform:scaleY(1.35)}}
+/* friends page */
+.lcast{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.lcast button{border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:var(--paper);color:var(--ink);padding:14px 8px 12px;text-align:center}.lcast .ch{height:140px;margin-bottom:8px}.lcast b{display:block;font-size:18px}.lcast span{display:block;color:var(--ink2);font-size:14.5px;line-height:1.35}.lcast p{margin:8px 0 0;font-size:16px;font-weight:600;color:var(--tb)}
+.lrow{display:flex;gap:4px;overflow-x:auto;padding-top:14px;scrollbar-width:none}.lrow .ch{flex:0 0 74px;height:84px}
