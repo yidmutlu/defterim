@@ -1,39 +1,48 @@
-// Defterim — Le Voyage: the train trip inside Learn (course.js: texts, art.js: drawings, sounds.js: voices).
+// Defterim — Le Voyage: the train trip inside Learn (course.js: texts, words.js: meanings, art.js: drawings, sounds.js: voices).
 // Saved in db.trip = { d: {stop: times finished}, days: {date: {xp, l: lessons, p: perfect ones, s: stories}}, miss/ok: {item: last time} }.
 // Every number only grows, so two devices can be joined by taking the larger one.
 window.Trip = app => {
   const { $, $$, esc, shuffle, haptic, toast, db, save, confetti } = app, C = window.TRIP, A = window.TRIP_ART, S = window.TRIP_SOUNDS, ic = A.icon;
   const root = $('#trip'), box = $('#tl');
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const st = () => { const t = db().trip = db().trip || {}; for (const k of ['d', 'days', 'miss', 'ok']) t[k] = t[k] || {}; return t; };
   const set = () => db().settings;
-  const lang = () => set().learnLang || 'tr';
+  let calm = false; // the trip has its own switch: many devices ask for less motion without their owner knowing
+  function motion() { calm = set().tripAnim === false; root.classList.toggle('calm', calm); box.classList.toggle('calm', calm); }
+  motion();
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const nb = s => s.replace(/ ([?!:;»])/g, '\u00a0$1');
   const bare = s => s.replace(/[\u00a0]/g, ' ').replace(/[.,!?…:;]/g, '').replace(/ +/g, ' ').trim();
   const same = s => bare(s).toLowerCase().replace(/œ/g, 'oe').replace(/[’‘`´]/g, "'");
   const plain = s => same(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const pick = a => a[Math.random() * a.length | 0];
-  const NAMES = /^(Moustache|Inès|Gaston|Zoé|Malik|Lyon|Paris|Turquie|France|d’Italie|l’Italie)$/;
+  const NAMES = /^(d’|l’)?(Moustache|Inès|Gaston|Zoé|Malik|Lucie|Paul|Nino|Mamie|Rose|Amara|Hugo|Théo|Biscuit|Lyon|Paris|Marseille|Nice|Bordeaux|Dakar|Turquie|Turkey|France|Italie|Italy|Espagne|Spain|Canada|Noël|Christmas|Mars|Coupe|World|Cup|I|I’m|I’ve|I’ll|I’d|French|English|Sundays?|Mondays?|Tuesdays?|Wednesdays?|Thursdays?|Fridays?|Saturdays?|March|Rose’s)$/;
 
   // ---------- course: texts to items, cities to a line of stops ----------
-  const ALL = {}, NODES = [];
+  const ALL = {}, NODES = [], WORDV = 'ILHCKP'; // six clear voices take turns with the single words
+  C.cities = C.raw.map((raw, ci) => {
+    const rows = raw.split('\n'), [id, name, level, about] = rows[0].slice(2).split('|'), c = { id, name, level, about, ci, stops: [] }; let s = null, part = null;
+    for (const l of rows.slice(1)) {
+      if (l.startsWith('## ')) { const [k, n] = l.slice(3).split('|'); part = c[k] = { name: n, text: [] }; s = null; }
+      else if (part) part.text.push(l);
+      else if (l.startsWith('@ ')) { const [n, g] = l.slice(2).split('|'); s = { name: n, goal: g, w: [], l: [], r: [], ci, key: id + c.stops.length }; c.stops.push(s); }
+      else if (l.startsWith('? ')) s.tip = l.slice(2).split('|');
+      else if (l.startsWith('= ')) l.slice(2).split(' ; ').forEach((x, i) => { const [fr, en, pic] = x.split('|'), k = s.key + 'w' + i; s.w.push(ALL[k] = { id: k, fr, en, pic, v: WORDV[i % 6], word: true, s }); });
+      else if (l.startsWith('> ')) { const [q, ok] = l.slice(4).split('|'); s.r.push({ v: l[2], raw: q, q: nb(q), ok }); }
+      else { const [f, en] = l.slice(2).split('|'), gap = /\[(.+)\]/.exec(f)[1], raw = f.replace(/[\[\]]/g, ''), k = s.key + 'l' + s.l.length; s.l.push(ALL[k] = { id: k, v: l[0], raw, fr: nb(raw), gapped: nb(f.replace(/\[.+\]/, '____')), gap, en, s }); }
+    }
+    return c;
+  });
   C.cities.forEach((c, ci) => {
-    c.stops.forEach((s, si) => {
-      const id = c.id + si;
-      s.w = s.words.split('\n').map((l, i) => { const [fr, en, tr, pic] = l.split('|'); return ALL[id + 'w' + i] = { id: id + 'w' + i, fr, en, tr, pic, v: 'I', word: true }; });
-      s.l = s.lines.split('\n').map((l, i) => { const [f, en, tr] = l.slice(2).split('|'), gap = /\[(.+)\]/.exec(f)[1], raw = f.replace(/[\[\]]/g, ''); return ALL[id + 'l' + i] = { id: id + 'l' + i, v: l[0], raw, fr: nb(raw), gapped: nb(f.replace(/\[.+\]/, '____')), gap, en, tr }; });
-      s.r = s.replies.split('\n').map(l => { const [q, ok, a, b] = l.slice(2).split('|'); return { v: l[0], raw: q, q: nb(q), ok, bad: [a, b] }; });
-    });
     const n = (type, key, x) => NODES.push({ id: `${c.id}-${key}`, type, city: c, ci, ...x });
     const stop = i => n('stop', 's' + i, { name: c.stops[i].name, goal: c.stops[i].goal, stop: c.stops[i], max: 3 });
     stop(0); stop(1); n('chest', 'c0', { name: 'A little present', max: 1 }); stop(2);
-    n('story', 'story', { ...c.story, max: 1 }); stop(3); n('practice', 'p', { name: 'Practice', goal: 'Your mistakes and older words', max: 1 }); stop(4);
-    n('radio', 'radio', { ...c.radio, max: 1 }); stop(5); n('story', 'story2', { ...c.story2, max: 1 }); n('chest', 'c1', { name: 'A little present', max: 1 });
+    n('story', 'story', { ...c.story, goal: 'Story', max: 1 }); stop(3); n('practice', 'p', { name: 'Practice', goal: 'Your mistakes and older words', max: 1 }); stop(4);
+    n('radio', 'radio', { ...c.radio, goal: 'Listen to the radio', max: 1 }); stop(5); n('story', 'story2', { ...c.story2, goal: 'Story', max: 1 }); n('chest', 'c1', { name: 'A little present', max: 1 });
     n('final', 'final', { name: `Goodbye, ${c.name}`, goal: 'A mix of everything. Then your passport stamp!', max: 1 });
   });
+  const LEVELS = { A1: 'First words and simple talks', A2: 'Everyday life, past and future', B1: 'Opinions, stories and what ifs', B2: 'Nuance, debate and idioms' };
   const lvl = n => Math.min(n.max, st().d[n.id] || 0);
-  const current = () => NODES.findIndex(n => !lvl(n));
+  const current = () => { let k = -1; NODES.forEach((n, i) => { if (lvl(n)) k = i; }); return k + 1 < NODES.length ? k + 1 : -1; }; // the stop after the furthest one finished
 
   // ---------- days, streak, goal ----------
   const key = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -46,7 +55,7 @@ window.Trip = app => {
   const sum = k => Object.values(st().days).reduce((a, d) => a + (d[k] || 0), 0);
   function best() { let m = 0, n = 0, prev = null; for (const k of Object.keys(st().days).filter(k => st().days[k].xp).sort()) { const t = Date.parse(k + 'T12:00'); n = prev && Math.round((t - prev) / 864e5) === 1 ? n + 1 : 1; prev = t; m = Math.max(m, n); } return m; }
   const learnedWords = () => NODES.filter(n => n.type === 'stop' && lvl(n)).length * 10;
-  const BADGES = [['First trip', 'Finish 1 lesson', () => sum('l') >= 1, 'stop'], ['Three days', '3 days in a row', () => best() >= 3, 'flame'], ['A whole week', '7 days in a row', () => best() >= 7, 'flame'], ['Sharp ear', 'Finish 2 stories or radios', () => sum('s') >= 2, 'radio'], ['50 words', 'Learn 50 words', () => learnedWords() >= 50, 'story'], ['100 words', 'Learn 100 words', () => learnedWords() >= 100, 'story'], ['Precise', '5 lessons with 90% or more', () => sum('p') >= 5, 'check'], ['500 points', 'Collect 500 points', () => xpAll() >= 500, 'bolt']];
+  const BADGES = [['First trip', 'Finish 1 lesson', () => sum('l') >= 1, 'stop'], ['Three days', '3 days in a row', () => best() >= 3, 'flame'], ['A whole week', '7 days in a row', () => best() >= 7, 'flame'], ['Sharp ear', 'Finish 2 stories or radios', () => sum('s') >= 2, 'radio'], ['50 words', 'Learn 50 words', () => learnedWords() >= 50, 'story'], ['250 words', 'Learn 250 words', () => learnedWords() >= 250, 'story'], ['500 words', 'Learn 500 words', () => learnedWords() >= 500, 'story'], ['Precise', '5 lessons with 90% or more', () => sum('p') >= 5, 'check'], ['500 points', 'Collect 500 points', () => xpAll() >= 500, 'bolt'], ['A2 traveller', 'Get all four A1 stamps', () => ['paris', 'lyon', 'marseille', 'nice'].every(c => st().d[c + '-final']), 'final'], ['B1 traveller', 'Get every A2 stamp', () => ['bordeaux', 'toulouse', 'strasbourg'].every(c => st().d[c + '-final']), 'final'], ['Bout du voyage', 'Reach the end in Annecy', () => !!st().d['annecy-final'], 'final']];
 
   // ---------- sounds: small effects made on the spot, voices from files ----------
   let ac = null;
@@ -70,9 +79,11 @@ window.Trip = app => {
   const el = new Audio(); el.setAttribute('playsinline', ''); el.preload = 'auto';
   let primed = false, playing = 0, talker = null;
   function prime() { if (primed) return; primed = true; el.src = app.silent(); const p = el.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') primed = false; }); } // a tap lets this player speak later without one
-  const STORE = 'defterim-voice-trip'; // kept across updates, like the other voice
-  const find = (v, t) => S[v + '|' + t] || S['I|' + t] || S['I|' + t.toLowerCase()] || S['I|' + t[0].toUpperCase() + t.slice(1)];
-  const url = s => `audio/${s[0] === 'p' ? 'paris' : 'lyon'}/${s.slice(1, 11)}.mp3`;
+  const STORE = 'defterim-voice-trip2'; // kept across updates, like the other voice
+  try { caches.delete('defterim-voice-trip'); } catch (e) {} // the first recordings, replaced by better ones
+  const low = t => t[0].toLowerCase() + t.slice(1);
+  const find = (v, t) => S[v + '|' + t] || (t.includes(' ') ? null : S['w|' + t.toLowerCase()]) || Object.keys(C.cast).map(k => S[k + '|' + t]).find(Boolean) || S['w|' + low(t)];
+  const url = s => `audio/${s.slice(0, 2)}/${s.slice(2, 12)}.mp3`;
   async function file(u) {
     try { const c = await caches.open(STORE), hit = await c.match(u); if (hit) return hit.blob(); const r = await fetch(u); if (!r.ok) throw 0; await c.put(u, r.clone()); return r.blob(); }
     catch (e) { const r = await fetch(u); if (!r.ok) throw e; return r.blob(); }
@@ -85,7 +96,7 @@ window.Trip = app => {
       const b = await file(url(s)); if (me !== playing) return;
       if (el.dataset.u) URL.revokeObjectURL(el.dataset.u);
       el.src = el.dataset.u = URL.createObjectURL(b); el.preservesPitch = true; el.playbackRate = slow ? .68 : 1;
-      talker = who || null; const env = s.slice(11);
+      talker = who || null; const env = s.slice(12);
       await el.play();
       (function lips() { if (me !== playing || el.paused || el.ended) { if (me === playing) hush(); return; } if (talker) talker.style.setProperty('--m', (+env[el.currentTime * 14 | 0] || 0) / 9); requestAnimationFrame(lips); })();
       await new Promise(r => { const t = setInterval(() => { if (me !== playing || el.ended || el.paused) { clearInterval(t); r(); } }, 60); });
@@ -94,42 +105,50 @@ window.Trip = app => {
   function hush() { if (talker) talker.style.setProperty('--m', 0); talker = null; }
   function quiet() { playing++; hush(); el.pause(); }
   async function fetchCity(ids, onStep) { // voices for offline use, a few at a time
-    const urls = [...new Set(Object.values(S).filter(s => !ids || ids.includes(s[0])).map(url))]; let i = 0, n = 0, failed = 0;
+    const urls = [...new Set(Object.values(S).filter(s => !ids || ids.includes(s.slice(0, 2))).map(url))]; let i = 0, n = 0, failed = 0;
     await Promise.all(Array.from({ length: 5 }, async () => { while (i < urls.length) { const u = urls[i++]; try { await file(u); } catch (e) { failed++; } onStep && onStep(++n / urls.length); } }));
     return !failed;
   }
 
   // ---------- the line on the map ----------
-  const PALS = { paris: 'PNLGIB', lyon: 'TCRHKZ' }; // who waits beside the line
-  const GAP = 104, TOP = 84, X = i => 170 + Math.round(Math.sin(i * .95 + .5) * 92);
-  let openNode = null, trainAt = null;
+  const PALS = { paris: 'PNLGIB', lyon: 'TCRHKZ', marseille: 'INPTLM', nice: 'HCKRZB', bordeaux: 'TGRKCI', toulouse: 'LGZNHR', strasbourg: 'KTPLNC', lille: 'HICKZL', nantes: 'RNGIPT', montpellier: 'PKRGLB', rennes: 'CHLTIR', annecy: 'GZKNRI' }; // who waits beside the line
+  const PAINT = { paris: ['#1d3568', '#e0485a', '#a02a39'], lyon: ['#2a7c9c', '#ec7a3c', '#a94c1b'], marseille: ['#1767a0', '#f0a020', '#a96c0a'], nice: ['#c8663f', '#1fa3a8', '#11696d'], bordeaux: ['#434f8e', '#d5587f', '#93304f'], toulouse: ['#96402f', '#f0a93c', '#a86d12'], strasbourg: ['#2e5a84', '#d8505a', '#93303a'], lille: ['#466152', '#e08a3a', '#9b5613'], nantes: ['#23606e', '#e2596a', '#9c3040'], montpellier: ['#8a6c2a', '#3a9bc0', '#1f6482'], rennes: ['#4d3a73', '#ec8a5c', '#a5532c'], annecy: ['#246f97', '#5cb070', '#2f7442'] };
+  const GAP = 108, TOP = 128, X = i => 170 + Math.round(Math.sin(i * .95 + .5) * 92), per = NODES.length / C.cities.length, H = TOP + per * GAP + 26;
+  let openNode = null, trainAt = null, eye = null;
+  function line_(ci) {
+    const ns = NODES.filter(n => n.ci === ci), cur = current(), pts = ns.map((n, i) => [X(i), TOP + i * GAP]);
+    const d = `M170 -10C170 ${TOP / 2} ${pts[0][0]} ${TOP / 3} ${pts[0]}` + pts.slice(1).map((p, i) => `C${pts[i][0]} ${pts[i][1] + GAP / 2} ${p[0]} ${p[1] - GAP / 2} ${p}`).join('') + `C${pts.at(-1)[0]} ${pts.at(-1)[1] + 60} 170 ${H - 40} 170 ${H + 10}`;
+    return `<svg viewBox="0 0 340 ${H}" width="340" height="${H}" aria-hidden="true"><path class="r1" d="${d}"/><path class="r2" d="${d}"/><path class="r3" d="${d}"/><path class="r4" d="${d}"/><path class="r2 r5" d="${d}"/></svg>`
+      + ns.map((n, i) => { const k = NODES.indexOf(n), done = lvl(n), state = done ? done >= n.max ? 'full' : 'done' : k === cur ? 'now' : k < cur ? 'done' : 'shut'; return `<button class="tn ${state} k-${n.type}" data-n="${k}" style="left:${X(i) - 36}px;top:${TOP + i * GAP - 36}px" aria-label="${esc(n.name)}${state === 'shut' ? ', locked' : ''}">${n.type === 'stop' && done >= 3 ? ic.check : ic[n.type]}${n.max > 1 && done ? `<span class="pips">${[0, 1, 2].map(p => `<i class="${p < done ? 'on' : ''}"></i>`).join('')}</span>` : ''}${state === 'now' ? '<em>Start</em>' : ''}</button>`; }).join('')
+      + [...PALS[C.cities[ci].id]].map((p, j) => { const i = 1 + j * 2; return `<div class="tpal" style="left:${X(i) > 170 ? 2 : 226}px;top:${TOP + i * GAP - 92}px">${A.char(p)}</div>`; }).join('');
+  }
+  function fill(c, on) { const ci = +c.dataset.ci, l = c.querySelector('.tline'); if (on === !!l.firstChild) return; c.querySelector('.tview').innerHTML = on ? A.view(C.cities[ci].id) : ''; l.innerHTML = on ? line_(ci) : ''; }
   function home(moved) {
-    const cur = current(), t = today();
+    const cur = current(), t = today(); let last = ''; openNode = null;
     root.innerHTML = `<div class="tbar"><button data-pass aria-label="Passport and streak"><span class="${t.xp ? '' : 'off'}">${ic.flame}</span><b>${streak()}</b></button><button data-pass aria-label="Points today"><span>${ic.bolt}</span><b>${t.xp || 0} / ${goal()}</b><i class="tgoal"><i style="width:${Math.min(100, (t.xp || 0) / goal() * 100)}%"></i></i></button><button data-pass class="tpass">Passport</button></div>`
       + C.cities.map((c, ci) => {
-        const ns = NODES.filter(n => n.ci === ci), h = TOP + ns.length * GAP + 26;
-        const pts = ns.map((n, i) => [X(i), TOP + i * GAP]), d = `M170 -10C170 ${TOP / 2} ${pts[0][0]} ${TOP / 3} ${pts[0]}` + pts.slice(1).map((p, i) => `C${pts[i][0]} ${pts[i][1] + GAP / 2} ${p[0]} ${p[1] - GAP / 2} ${p}`).join('') + `C${pts.at(-1)[0]} ${pts.at(-1)[1] + 60} 170 ${h - 40} 170 ${h + 10}`;
-        return `<div class="tcity t-${c.id}" data-city="${c.id}">${A.view(c.sky)}<div class="tsign"><div><h2>${esc(c.name)}</h2><p>${esc(c.fr)}</p></div><button data-guide="${ci}">Guidebook</button></div>
-        <div class="tline" style="height:${h}px"><svg viewBox="0 0 340 ${h}" width="340" height="${h}" aria-hidden="true"><path class="r1" d="${d}"/><path class="r2" d="${d}"/><path class="r3" d="${d}"/><path class="r4" d="${d}"/><path class="r2 r5" d="${d}"/></svg>
-        ${ns.map((n, i) => { const k = NODES.indexOf(n), done = lvl(n), state = done ? done >= n.max ? 'full' : 'done' : k === cur ? 'now' : 'shut'; return `<button class="tn ${state} k-${n.type}" data-n="${k}" style="left:${X(i) - 36}px;top:${TOP + i * GAP - 36}px" aria-label="${esc(n.name)}${state === 'shut' ? ', locked' : ''}">${ic[n.type]}${n.max > 1 && done ? `<span class="pips">${[0, 1, 2].map(p => `<i class="${p < done ? 'on' : ''}"></i>`).join('')}</span>` : ''}${state === 'now' ? '<em>Start</em>' : ''}</button>`; }).join('')}
-        ${[...PALS[c.id]].map((p, j) => { const i = 1 + j * 2; return `<div class="tpal" style="left:${X(i) > 170 ? 4 : 230}px;top:${TOP + i * GAP - 62}px">${A.char(p)}</div>`; }).join('')}</div></div>`;
-      }).join('') + `<div class="tend">${A.char('M')}<p>The next cities are on their way.</p></div><div class="ttrain" hidden>${A.train}<i></i><i></i><i></i></div>`;
+        const [bg, node, edge] = PAINT[c.id], sec = c.level === last ? '' : `<div class="tsec"><b>${c.level}</b><span>${LEVELS[c.level]}</span></div>`; last = c.level;
+        return `${sec}<div class="tcity" data-ci="${ci}" style="--bg1:${bg};--node:${node};--edge:${edge}"><div class="tview"></div><div class="tsign"><div><small>${c.level}, stop ${ci + 1}</small><h2>${esc(c.name)}</h2><p>${esc(c.about)}</p></div><button data-guide="${ci}" aria-label="Guidebook">${ic.story}</button></div><div class="tline" style="height:${H}px"></div></div>`;
+      }).join('') + `<div class="tend">${A.char('M', 'dance')}<p>Terminus! Annecy is the last stop, for now.</p></div><div class="ttrain" hidden>${A.train}<i></i><i></i><i></i></div>`;
+    if (eye) eye.disconnect();
+    eye = new IntersectionObserver(es => es.forEach(e => fill(e.target, e.isIntersecting)), { root: $('#main'), rootMargin: '500px 0px' });
+    const at_ = NODES[cur < 0 ? NODES.length - 1 : cur].ci;
+    $$('#trip .tcity').forEach((c, i) => { if (Math.abs(i - at_) < 2) fill(c, true); eye.observe(c); });
     place(cur < 0 ? NODES.length - 1 : cur, moved);
   }
-  const spot = k => { const n = $(`#trip [data-n="${k}"]`); if (!n) return null; const l = n.closest('.tcity'), i = NODES[k], x = parseFloat(n.style.left) + 36, y = parseFloat(n.style.top) + 36; return { x: l.querySelector('.tline').offsetLeft + x + (x > 170 ? -70 : 70), y: l.offsetTop + l.querySelector('.tline').offsetTop + y, city: i.ci }; };
+  const spot = k => { const c = $(`#trip [data-ci="${NODES[k].ci}"]`), l = c && c.querySelector('.tline'); if (!l) return null; const i = k % per, x = X(i); return { x: l.offsetLeft + x + (x > 170 ? -72 : 72), y: c.offsetTop + l.offsetTop + TOP + i * GAP }; };
   async function place(k, moved) {
     const tr = $('#trip .ttrain'), to = spot(k); if (!tr || !to) return;
-    const from = moved && trainAt !== null && trainAt !== k ? spot(trainAt) : null; trainAt = k; tr.hidden = false;
+    const from = moved && trainAt !== null && trainAt !== k && Math.abs(trainAt - k) < 6 ? spot(trainAt) : null; trainAt = k; tr.hidden = false;
     tr.style.left = to.x - 30 + 'px'; tr.style.top = to.y - 38 + 'px';
-    const n = $(`#trip [data-n="${k}"]`);
-    if (moved || moved === undefined) requestAnimationFrame(() => n.scrollIntoView({ block: 'center', behavior: moved && !calm ? 'smooth' : 'auto' }));
+    if (moved || moved === undefined) requestAnimationFrame(() => { const m = $('#main'); m.scrollTo({ top: to.y - m.clientHeight * .45, behavior: moved && !calm ? 'smooth' : 'auto' }); });
     if (from && !calm) { fx.whistle(); setTimeout(fx.chug, 350); tr.classList.add('go'); const dx = from.x - to.x, dy = from.y - to.y; tr.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx * .4}px,${dy * .65}px)`, offset: .4 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.45,0,.2,1)' }).onfinish = () => tr.classList.remove('go'); }
   }
   function bubble(k) {
     const n = NODES[k], old = $('#trip .tpop'); if (old) old.remove();
     if (openNode === k) { openNode = null; return; } openNode = k;
     const b = $(`#trip [data-n="${k}"]`), done = lvl(n), shut = !done && k !== current(), x = parseFloat(b.style.left) + 36;
-    const p = document.createElement('div'); p.className = 'tpop'; p.style.top = parseFloat(b.style.top) + 86 + 'px'; p.style.setProperty('--x', x + 'px');
+    const p = document.createElement('div'); p.className = 'tpop'; p.style.top = parseFloat(b.style.top) + 90 + 'px'; p.style.setProperty('--x', x + 'px');
     const go = n.type === 'chest' ? done ? '' : 'Open' : n.type === 'stop' ? done >= 3 ? 'Practise again' : done ? `Round ${done + 1} of 3` : 'Start' : done ? 'Play again' : 'Start';
     p.innerHTML = `<b>${esc(n.name)}</b><p>${esc(n.goal || (done ? 'Already opened.' : 'Something nice is inside.'))}</p>${go ? `<button data-go="${k}">${shut ? 'Skip ahead to here' : go}</button>` : ''}`;
     b.parentElement.append(p); fx.tap(); p.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
@@ -141,37 +160,48 @@ window.Trip = app => {
   });
 
   // ---------- making a lesson ----------
-  const mean = x => x[lang()];
+  const mean = x => x.en;
   const some = (arr, n, not = [], f = x => x) => { const out = []; for (const x of shuffle(arr)) { const v = f(x); if (!not.includes(v) && !out.some(o => f(o) === v)) out.push(x); if (out.length === n) break; } return out; };
-  const tok = s => { const w = s.raw.split(' ').map(bare).filter(Boolean); if (!NAMES.test(w[0])) w[0] = w[0][0].toLowerCase() + w[0].slice(1); return w; };
+  const cutup = t => { const w = t.split(' ').map(bare).filter(x => x && x !== '«' && x !== '»'); if (!NAMES.test(w[0])) w[0] = low(w[0]); return w; };
+  const tok = s => cutup(s.raw), tokEn = s => cutup(s.en);
+  const REPLIES = C.cities.map(c => c.stops.flatMap(s => s.r));
+  const kind = t => /^(oui|non|bien sûr|mais oui|volontiers|d’accord|certes)/i.test(t) ? 1 : 0; // wrong replies come from other talks; yes/no answers never compete with each other
+  // tap a French word to see what it means
+  const LEX = new Map(window.TRIP_WORDS.split(';').map(x => x.split('='))); for (const k in ALL) if (ALL[k].word) { const f = ALL[k].fr.toLowerCase().replace(/^(une?|des|du|de la|la|le|les) |^(de l’|l’)/, ''); if (!f.includes(' ') && !LEX.has(f)) LEX.set(f, ALL[k].en); }
+  function gloss(w) { const t = bare(w).toLowerCase().replace(/[«»()]/g, ''); if (LEX.has(t)) return LEX.get(t); const m = /^(\w+’|[a-zà-ÿ]+’)(.+)$/.exec(t); return m && LEX.has(m[2]) ? (LEX.get(m[1]) ? LEX.get(m[1]).split(',')[0] + ' + ' : '') + LEX.get(m[2]) : ''; }
+  const tips = fr => fr.split(' ').map(w => { const g = gloss(w); return g ? `<button class="hw" data-hw="${esc(g)}">${esc(w)}</button>` : esc(w); }).join(' ');
   const Q = {
-    pic: (x, s) => ({ t: 'pic', x, ask: 'Which one is it?', opts: shuffle([x, ...some(s.w.filter(w => w.pic), 3, [x.pic], w => w.pic)]) }),
+    pic: (x, s) => ({ t: 'pic', x, ask: `Which one of these is “${mean(x)}”?`, opts: shuffle([x, ...some(s.w.filter(w => w.pic), 3, [x.pic], w => w.pic)]) }),
     mean: (x, s) => ({ t: 'pick', x, ask: 'What does it mean?', show: x.fr, auto: true, ans: mean(x), opts: shuffle([mean(x), ...some(x.word ? s.w : s.l, 2, [mean(x)], mean).map(mean)]) }),
     hear: (x, s) => ({ t: 'pick', x, ask: 'What do you hear?', auto: true, big: true, ans: x.fr, opts: shuffle([x.fr, ...some(x.word ? s.w : s.l, 2, [x.fr], w => w.fr).map(w => w.fr)]) }),
     gap: (x, s) => ({ t: 'pick', x, ask: 'Fill in the blank', show: x.gapped, hint: mean(x), ans: x.gap, opts: shuffle([x.gap, ...some(s.l, 2, [x.gap], w => w.gap).map(w => w.gap)]) }),
-    reply: r => ({ t: 'pick', x: { id: '', v: r.v, raw: r.raw, fr: r.q }, ask: 'What do you answer?', show: r.q, auto: true, ans: nb(r.ok), opts: shuffle([r.ok, ...r.bad].map(nb)), sayAns: r.ok }),
-    build: (x, s) => ({ t: 'tiles', x, ask: 'Say it in French', show: mean(x), tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 3, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
+    reply: (r, s) => ({ t: 'pick', x: { id: '', v: r.v, raw: r.raw, fr: r.q }, ask: 'What do you answer?', show: r.q, auto: true, ans: nb(r.ok), opts: shuffle([r.ok, ...some(REPLIES[s.ci].filter(o => !s.r.includes(o) && !(kind(o.ok) && kind(r.ok))), 2, [r.ok], o => o.ok).map(o => o.ok)].map(nb)), sayAns: r.ok }),
+    read: (x, s) => ({ t: 'tiles', x, ask: 'Write this in English', show: x.fr, auto: true, en: true, tiles: shuffle([...tokEn(x), ...some(s.l.flatMap(tokEn), 3, tokEn(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
+    build: (x, s) => ({ t: 'tiles', x, ask: 'Write this in French', show: mean(x), tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 3, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
     listen: (x, s) => ({ t: 'tiles', x, ask: 'Tap what you hear', auto: true, big: true, tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 2, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
     type: x => ({ t: 'type', x, ask: 'Write it in French', show: mean(x) }),
     dict: x => ({ t: 'type', x, ask: 'Write what you hear', auto: true, big: true }),
-    pairs: xs => ({ t: 'pairs', xs, ask: 'Match the pairs' }),
-    talk: x => ({ t: 'talk', x, ask: 'Say it out loud', show: x.fr, hint: mean(x), auto: true })
+    pairs: xs => ({ t: 'pairs', xs, ask: 'Tap the matching pairs' }),
+    pairsA: xs => ({ t: 'pairs', xs, heard: true, ask: 'Tap what you hear and its meaning' }),
+    talk: x => ({ t: 'talk', x, ask: 'Speak this sentence', show: x.fr, hint: mean(x), auto: true })
   };
   const canTalk = () => set().tripMic !== false && navigator.mediaDevices && window.MediaRecorder;
   const word = (x, s) => x.pic && s.w.filter(w => w.pic).length > 3 ? Q.pic(x, s) : Q.mean(x, s);
   const intoFour = xs => { const out = [], seen = new Set(); for (const x of xs) { if (seen.has(mean(x))) continue; seen.add(mean(x)); out.push(x); if (out.length === 5) break; } return out; };
+  const older = (n, k) => { const pool = NODES.slice(0, NODES.indexOf(n)).filter(x => x.type === 'stop' && lvl(x)).slice(-8).flatMap(x => x.stop.l); return some(pool, k, [], x => x.id); };
   function lesson(n) {
     if (n.type === 'stop') {
-      const s = n.stop, l = s.l, w = s.w, r = lvl(n);
-      if (r === 0) return [...w.slice(0, 4).map(x => word(x, s)), Q.pairs(w.slice(0, 5)), Q.gap(l[0], s), Q.build(l[2], s), Q.mean(l[1], s), ...w.slice(5, 8).map(x => word(x, s)), Q.pairs(w.slice(5)), Q.listen(l[3], s), Q.gap(l[4], s), Q.build(l[5], s), Q.reply(s.r[0])];
-      if (r === 1) return [...some(w, 2).map(x => Q.hear(x, s)), Q.pairs(some(w, 5)), Q.mean(l[6], s), Q.build(l[6], s), Q.gap(l[7], s), Q.listen(l[8], s), Q.reply(s.r[1]), ...some(w, 2).map(x => Q.type(x)), Q.build(l[9], s), ...(canTalk() ? [Q.talk(l[8])] : []), Q.listen(l[5], s), Q.dict(some(w, 1)[0])];
-      const m = shuffle(l); return [Q.listen(m[0], s), Q.type(m[1]), Q.gap(m[2], s), Q.dict(m[3]), Q.pairs(some(w, 5)), Q.build(m[4], s), Q.type(m[5]), Q.hear(m[6], s), ...(canTalk() ? [Q.talk(m[6])] : []), Q.dict(m[7]), Q.reply(pick(s.r)), Q.build(m[8], s), Q.type(some(w, 1)[0])];
+      const s = n.stop, l = s.l, w = s.w, r = lvl(n), old = s.ci > 0 || n.stop !== n.city.stops[0] ? older(n, 2) : [];
+      const fresh = q => ({ ...q, tag: 'new' }), hard = q => ({ ...q, tag: 'hard' });
+      if (r === 0) return [...w.slice(0, 4).map(x => fresh(word(x, s))), Q.pairs(w.slice(0, 5)), Q.read(l[0], s), Q.gap(l[2], s), Q.build(l[0], s), ...w.slice(5, 8).map(x => fresh(word(x, s))), Q.pairsA(w.slice(5)), Q.listen(l[3], s), Q.read(l[1], s), Q.build(l[4], s), Q.reply(s.r[0], s)];
+      if (r === 1) return [Q.pairsA(some(w, 5)), Q.read(l[5], s), Q.hear(some(w, 1)[0], s), Q.build(l[6], s), Q.gap(l[7], s), ...old.slice(0, 1).map(x => Q.read(x, x.s)), Q.listen(l[8], s), Q.reply(s.r[1], s), hard(Q.type(some(w, 1)[0])), ...(canTalk() ? [Q.talk(l[8])] : []), Q.read(l[9], s), Q.build(l[2], s), hard(Q.dict(some(w, 1)[0])), Q.build(l[3], s)];
+      const m = shuffle(l); return [Q.listen(m[0], s), Q.build(m[1], s), hard(Q.type(m[2])), Q.gap(m[3], s), Q.pairsA(some(w, 5)), hard(Q.dict(m[4])), ...old.map(x => Q.build(x, x.s)), Q.read(m[5], s), ...(canTalk() ? [Q.talk(m[6])] : []), Q.hear(m[7], s), Q.reply(pick(s.r), s), hard(Q.type(m[8])), Q.listen(m[9], s)];
     }
-    const mix = (x, s, hard) => x.word ? pick([word, Q.hear, Q.type])(x, s) : pick(hard ? [Q.build, Q.listen, Q.gap, Q.dict] : [Q.build, Q.listen, Q.gap, Q.mean])(x, s);
-    const of = x => n.city.stops[+x.id.slice(n.city.id.length, n.city.id.length + 1)] || n.city.stops[0];
-    if (n.type === 'final') { const l = shuffle(n.city.stops.flatMap(s => some(s.l, 2))), w = n.city.stops.map(s => some(s.w, 1)[0]); return [Q.pairs(intoFour(shuffle(w))), ...l.slice(0, 9).map(x => mix(x, of(x), true)), Q.reply(pick(pick(n.city.stops).r)), ...w.slice(0, 3).map(x => mix(x, of(x))), Q.build(l[10], of(l[10])), Q.listen(l[11], of(l[11]))]; }
+    const mix = (x, s, hard) => x.word ? pick([word, Q.hear, Q.type])(x, s) : pick(hard ? [Q.build, Q.listen, Q.gap, Q.dict, Q.read] : [Q.build, Q.listen, Q.gap, Q.read])(x, s);
+    const of = x => x.s;
+    if (n.type === 'final') { const l = shuffle(n.city.stops.flatMap(s => some(s.l, 2))), w = n.city.stops.map(s => some(s.w, 1)[0]); return [Q.pairs(intoFour(shuffle(w))), ...l.slice(0, 9).map(x => mix(x, of(x), true)), ...[pick(n.city.stops)].map(s => Q.reply(pick(s.r), s)), ...w.slice(0, 3).map(x => mix(x, of(x))), Q.build(l[10], of(l[10])), Q.listen(l[11], of(l[11]))]; }
     // practice: what went wrong lately, then words from finished stops
-    const t = st(), homeOf = id => { const c = C.cities.find(c => id.startsWith(c.id)); return c && c.stops[+id[c.id.length]]; };
+    const t = st(), homeOf = id => ALL[id].s;
     const bad = Object.keys(t.miss).filter(id => ALL[id] && t.miss[id] > (t.ok[id] || 0)).sort((a, b) => t.miss[b] - t.miss[a]).slice(0, 8);
     const seen = NODES.filter(x => x.type === 'stop' && lvl(x)).flatMap(x => [...x.stop.w, ...x.stop.l]), pool = seen.length ? seen : [...n.city.stops[0].w, ...n.city.stops[0].l];
     const rest = some(pool, 11 - bad.length, bad, x => x.id), xs = [...bad.map(id => ALL[id]), ...rest], w = pool.filter(x => x.word);
@@ -180,59 +210,62 @@ window.Trip = app => {
 
   // ---------- playing a lesson ----------
   let L = null; // { n, qs, at, right, first, combo, t0 }
-  function open(html, cls = '') { box.className = 'on ' + cls; box.hidden = false; box.innerHTML = html; }
+  function open(html, cls = '') { box.className = 'on ' + cls + (calm ? ' calm' : ''); box.hidden = false; box.innerHTML = html; }
   function close(moved) { quiet(); stopMic(); L = null; box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
   function start(n) {
-    prime(); fetchCity([n.city.id[0]]); haptic();
+    prime(); fetchCity([String(n.ci + 1).padStart(2, '0')]); haptic();
     if (n.type === 'chest') return openChest(n);
     if (n.type === 'story' || n.type === 'radio') return story(n);
     const qs = lesson(n); L = { n, qs, at: 0, right: 0, first: qs.length, combo: 0, t0: Date.now() };
-    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><div class="lp"><i></i></div></div><div class="lb" id="lb"></div><div class="lf" id="lf"></div>`); ask();
+    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><div class="lp"><i></i><em></em></div></div><div class="lb" id="lb"></div><div class="lf" id="lf"></div>`); ask();
   }
   const scene = (q, body) => `<div class="lsc"><div class="lchar">${A.char(q.x.v || 'I')}</div><div class="lbub">${body}</div></div>`;
-  const ears = q => `<span class="lear"><button data-hear class="${q.big ? 'big' : ''}" aria-label="Listen">${ic.ear}</button>${q.big ? `<button data-slow aria-label="Listen slowly">${ic.slow}</button>` : ''}</span>`;
+  const ears = q => `<span class="lear ${q.big ? 'only' : ''}"><button data-hear class="${q.big ? 'big' : ''}" aria-label="Listen">${ic.ear}</button>${q.big ? `<button data-slow aria-label="Listen slowly">${ic.slow}</button>` : ''}</span>`;
   function ask() {
     const q = L.qs[L.at]; quiet(); L.done = false; L.sel = null; L.picked = [];
     $('#tl .lp i').style.width = L.at / L.qs.length * 100 + '%';
     if (q.again && !L.told) { L.told = true; return interlude(); }
-    let h = `<h2>${q.again ? '<small>One more time</small>' : ''}${esc(q.ask)}</h2>`;
-    if (q.t === 'pic') h += `<div class="lword">${esc(mean(q.x))}</div><div class="lpics">${q.opts.map((o, i) => `<button data-o="${i}"><span>${o.pic}</span>${esc(o.fr)}</button>`).join('')}</div>`;
-    if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${q.show ? `<p>${esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
-    if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
-    if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="En français…"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
-    if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="m">${esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="f">${esc(x.fr)}</button>`).join('')}</div></div>`; }
-    if (q.t === 'talk') h += scene(q, `${ears(q)}<p>${esc(q.show)}</p><small>${esc(q.hint)}</small>`) + `<div class="lmic"><button data-mic aria-label="Record">${ic.mic}</button><p>Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
+    const tag = q.again ? ['miss', 'Previous mistake'] : q.tag === 'new' ? ['new', 'New word'] : q.tag === 'hard' ? ['hard', 'Hard exercise'] : null;
+    let h = `${tag ? `<div class="ltag ${tag[0]}">${ic[tag[0] === 'miss' ? 'again' : tag[0] === 'new' ? 'stop' : 'bolt']}${tag[1]}</div>` : ''}<h2>${esc(q.ask)}</h2>`;
+    if (q.t === 'pic') h += `<div class="lpics">${q.opts.map((o, i) => `<button data-o="${i}"><span>${o.pic}</span>${esc(o.fr)}</button>`).join('')}</div>`;
+    if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${q.show ? `<p>${q.sayAns || q.show === q.x.fr ? tips(q.show) : esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+    if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
+    if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
+    if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'f' : 'm'}" ${q.heard ? `aria-label="Sound"` : ''}>${q.heard ? `${ic.ear}<i class="wave2"><b></b><b></b><b></b><b></b><b></b><b></b></i>` : esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'm' : 'f'}">${esc(q.heard ? mean(x) : x.fr)}</button>`).join('')}</div></div>`; }
+    if (q.t === 'talk') h += scene(q, `${ears(q)}<p>${tips(q.show)}</p><small>${esc(q.hint)}</small>`) + `<div class="lmic"><button data-mic aria-label="Record">${ic.mic}</button><p>Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
     $('#lb').innerHTML = `<div class="lq">${h}</div>`; $('#lb').scrollTop = 0;
     $('#lf').className = 'lf'; $('#lf').innerHTML = q.t === 'pairs' ? '' : q.t === 'talk' ? '<button class="lgo soft" data-nomic>I can’t speak now</button><button class="lgo" data-ok disabled>Done</button>' : '<button class="lgo" data-check disabled>Check</button>';
     if (q.auto) hear();
     if (q.t === 'type') { const i = $('#lin'); i.focus({ preventScroll: true }); i.oninput = () => { $('#lf [data-check]').disabled = !i.value.trim(); }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (L.done) next(); else if (i.value.trim()) check(); } }; }
   }
+  function hint(b) { const old = $('#tl .lhint'), was = old && old.parentElement === b; if (old) old.remove(); if (was) return; const p = document.createElement('i'); p.className = 'lhint'; p.textContent = b.dataset.hw; b.append(p); const x = p.getBoundingClientRect(); if (x.left < 8) p.style.marginLeft = 8 - x.left + 'px'; else if (x.right > innerWidth - 8) p.style.marginLeft = innerWidth - 8 - x.right + 'px'; if (!L || !L.done) speak('w', bare(b.firstChild.textContent).toLowerCase()); }
   const who = () => $('#tl .lchar .ch');
   const hear = slow => { const q = L.qs[L.at]; speak(q.x.v, q.x.raw || q.x.fr, slow, who()); };
   function interlude() {
-    $('#lb').innerHTML = `<div class="lq lmid">${A.char('M', 'happy')}<h2>Let’s fix the ones you missed</h2></div>`; $('#lf').className = 'lf'; $('#lf').innerHTML = '<button class="lgo" data-again>Continue</button>'; speak('M', pick(C.cheers.bad), false, $('#lb .ch'));
+    $('#lb').innerHTML = `<div class="lq lmid">${A.char('M', 'happy')}<h2>Let’s correct the exercises you missed!</h2></div>`; $('#lf').className = 'lf'; $('#lf').innerHTML = '<button class="lgo" data-again>Continue</button>'; speak('M', pick(C.cheers.bad), false, $('#lb .ch'));
   }
   function check() {
     const q = L.qs[L.at]; if (L.done) return;
     let ok, note = '';
     if (q.t === 'pic') { ok = q.opts[L.sel] === q.x; }
     else if (q.t === 'pick') ok = q.opts[L.sel] === q.ans;
-    else if (q.t === 'tiles') ok = plain(L.picked.map(i => q.tiles[i]).join(' ')) === plain(q.x.raw);
+    else if (q.t === 'tiles') ok = plain(L.picked.map(i => q.tiles[i]).join(' ')) === plain((q.en ? tokEn(q.x) : tok(q.x)).join(' '));
     else { const v = $('#lin').value, a = q.x.raw || q.x.fr; ok = plain(v) === plain(a); if (ok && same(v) !== same(a)) note = 'Watch the accents'; $('#lin').blur(); $('#lin').readOnly = true; }
     result(ok, note);
   }
   function result(ok, note) {
     const q = L.qs[L.at], t = st(), ids = q.xs ? q.xs.map(x => x.id) : [q.x.id]; L.done = true;
-    if (ok) { if (!q.again) L.right++; L.combo++; ids.forEach(i => { if (i && t.miss[i]) t.ok[i] = Date.now(); }); fx.good(); }
+    if (ok) { if (!q.again) L.right++; L.combo++; L.best = Math.max(L.best || 0, L.combo); ids.forEach(i => { if (i && t.miss[i]) t.ok[i] = Date.now(); }); fx.good(); }
     else { L.combo = 0; if (q.x.id) t.miss[q.x.id] = Date.now(); L.qs.push({ ...q, again: true, ...(q.opts ? { opts: shuffle(q.opts) } : {}), ...(q.tiles ? { tiles: shuffle(q.tiles) } : {}) }); fx.bad(); }
     haptic(); $('#lb').classList.add('locked');
+    const bar = $('#tl .lp'); bar.classList.toggle('hot', L.combo >= 5); bar.querySelector('em').textContent = L.combo > 1 ? `${L.combo} in a row` : ''; if (ok) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); }
     if (q.opts) $$('#lb [data-o]').forEach(b => { const o = q.opts[b.dataset.o]; if (o === (q.t === 'pic' ? q.x : q.ans)) b.classList.add('ok'); else if (+b.dataset.o === L.sel) b.classList.add('bad'); });
     const c = who(); if (c) c.classList.add(ok ? 'happy' : 'sad');
     const u = $('#lb u'); if (u) u.textContent = q.ans;
     const full = q.xs ? '' : q.sayAns ? `${q.show} – ${q.ans}` : q.x.fr, m = q.xs || q.sayAns ? '' : mean(q.x);
     $('#tl .lp i').style.width = (L.at + (ok ? 1 : 0)) / L.qs.length * 100 + '%';
     $('#lf').className = 'lf up ' + (ok ? 'ok' : 'bad');
-    $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(C.cheers.good) : pick(C.cheers.bad)}</b>${full ? `<p>${esc(full)}</p>` : ''}${m ? `<small>${esc(m)}</small>` : ''}</div></div><button class="lgo" data-next>Continue</button>`;
+    $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(['Correct!', 'Great!', 'Nicely done!', 'Excellent!', 'Amazing!']) : 'Correct answer:'}</b>${full ? `<p>${esc(q.en ? q.x.en : full)}</p>` : ''}${m ? `<small>${ok ? 'Meaning: ' : ''}${esc(q.en ? q.x.fr : m)}</small>` : ''}</div></div><button class="lgo" data-next>Continue</button>`;
     if (ok && L.combo && L.combo % 5 === 0) banner(`${L.combo} in a row`);
     if (!q.xs) setTimeout(() => { if (L && L.done && L.qs && L.qs[L.at] === q) q.sayAns ? speak('I', q.sayAns) : hear(); }, 450);
   }
@@ -242,7 +275,7 @@ window.Trip = app => {
   // tiles fly between the bank and the line
   function tile(i) {
     const q = L.qs[L.at], b = $(`#lb .ltiles [data-t="${i}"]`), put = !L.picked.includes(i), src = put ? b : $(`#lb .lline [data-l="${i}"]`), a = src.getBoundingClientRect();
-    if (put) { L.picked.push(i); fx.tap(); speak('I', q.tiles[i]); } else { L.picked = L.picked.filter(x => x !== i); fx.drop(); }
+    if (put) { L.picked.push(i); fx.tap(); if (!q.en) speak('w', q.tiles[i]); } else { L.picked = L.picked.filter(x => x !== i); fx.drop(); }
     $('#lb .lline').innerHTML = L.picked.map(j => `<button data-l="${j}">${esc(q.tiles[j])}</button>`).join('');
     b.classList.toggle('used', put);
     const to = put ? $(`#lb .lline [data-l="${i}"]`) : b, z = to.getBoundingClientRect();
@@ -251,7 +284,7 @@ window.Trip = app => {
   }
   function pair(b) {
     if (b.classList.contains('gone')) return; const q = L.qs[L.at], on = $('#lb .lpairs .sel');
-    if (b.dataset.side === 'f') speak('I', ALL[b.dataset.p].fr);
+    if (b.dataset.side === 'f') speak(ALL[b.dataset.p].v, ALL[b.dataset.p].fr);
     if (!on || on.dataset.side === b.dataset.side) { if (on) on.classList.remove('sel'); if (on !== b) b.classList.add('sel'); fx.tap(); return; }
     on.classList.remove('sel');
     if (on.dataset.p === b.dataset.p) { for (const x of [on, b]) x.classList.add('gone'); fx.pair(); if (!--L.left) setTimeout(() => L && L.qs[L.at] === q && result(true), 350); }
@@ -280,14 +313,14 @@ window.Trip = app => {
     const t = st(), firstToday = !today().xp, was = t.d[n.id] || 0, before = BADGES.filter(b => b[2]()).length, stops = n.type === 'stop' ? 'l' : n.type === 'story' || n.type === 'radio' ? 's' : 'l';
     earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); t.d[n.id] = Math.min(n.max, was + 1); save();
     const steps = [];
-    steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div><b data-c="${xp}">0</b><span>points</span></div>${pct == null ? '' : `<div><b><i data-c="${pct}">0</i>%</b><span>right first time</span></div>`}<div><b>${mins}</b><span>${mins === 1 ? 'minute' : 'minutes'}</span></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
+    steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div class="s1"><span>Points</span><b data-c="${xp}">0</b></div>${pct == null ? '' : `<div class="s2"><span>${pct >= 90 ? 'Amazing' : 'Good'}</span><b><i data-c="${pct}">0</i>%</b></div>`}<div class="s3"><span>${mins < 3 ? 'Speedy' : 'Committed'}</span><b>${mins}<i>m</i></b></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
     if (firstToday) steps.push(() => { fx.chest(); const s = streak(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${st().days[key(x)]?.xp ? 'on' : ''}"><span>${st().days[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
-    if (n.type === 'final' && !was) steps.push(() => { open(`<div class="lend"><h2>${esc(n.city.name)} is in your passport</h2><div class="lpage"><div class="slam">${A.stamp(n.city.name.toUpperCase(), n.ci ? '#1f8a70' : '#d8434e', new Date().toLocaleDateString('fr-FR'))}</div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); setTimeout(fx.stamp, calm ? 0 : 420); });
+    if (n.type === 'final' && !was) steps.push(() => { open(`<div class="lend"><h2>${esc(n.city.name)} is in your passport</h2><div class="lpage"><div class="slam">${A.stamp(n.city.name.toUpperCase(), PAINT[n.city.id][2], new Date().toLocaleDateString('fr-FR'))}</div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); setTimeout(fx.stamp, calm ? 0 : 420); });
     const fresh = BADGES.filter(b => b[2]()); if (fresh.length > before) steps.push(() => { fx.chest(); const b = fresh.at(-1); open(`<div class="lend"><div class="lbadge">${ic[b[3]]}</div><h2>New badge: ${b[0]}</h2><p>${b[1]}</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
     L = { steps }; step();
   }
   function step() { const f = L.steps.shift(); f ? f() : close(true); }
-  function finish() { const pct = L.first > 0 ? Math.round(L.right / L.first * 100) : 100; reward(L.n, { pct, title: pct >= 90 ? 'Bravo !' : pct >= 60 ? 'Bien joué !' : 'Courage, ça vient !', xp: 10 + (pct >= 90 ? 5 : 0) + (L.n.type === 'final' ? 10 : 0), mins: Math.max(1, Math.round((Date.now() - L.t0) / 6e4)) }); }
+  function finish() { const pct = L.first > 0 ? Math.round(L.right / L.first * 100) : 100; reward(L.n, { pct, title: pct === 100 ? 'Perfect lesson!' : pct >= 80 ? 'Lesson complete!' : 'You made it!', xp: 10 + (pct >= 90 ? 5 : 0) + (L.n.type === 'final' ? 10 : 0), mins: Math.max(1, Math.round((Date.now() - L.t0) / 6e4)) }); }
   function openChest(n) {
     open(`<div class="lend"><h2>A present on the platform</h2><button class="lchest" data-lid aria-label="Open the chest">${A.chest}</button><p>Tap to open</p></div><div class="lf"></div>`, 'end'); L = { chest: n };
   }
@@ -295,55 +328,55 @@ window.Trip = app => {
 
   // ---------- stories and radio ----------
   function story(n) {
-    const radio = n.type === 'radio', rows = n.text.split('\n').map(l => l.split('|'));
+    const radio = n.type === 'radio', rows = n.text.map(l => l.split('|'));
     L = { story: n, rows, at: -1, right: 0, first: rows.filter(r => r[0] === '?').length, t0: Date.now(), radio };
-    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><div class="lp"><i></i></div></div><div class="lb" id="lb"><div class="lq"><h2>${esc(n.name)}</h2>${radio ? `<div class="lradio">${A.radio}${A.char('M')}</div><p class="lsub">Listen first. The text comes after each question.</p>` : `<p class="lsub">Tap a line to hear it again and see what it means.</p>`}<div class="lstory"></div></div></div><div class="lf" id="lf"></div>`, radio ? 'onair' : ''); line();
+    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><div class="lp"><i></i></div></div><div class="lb" id="lb"><div class="lq"><h2>${esc(n.name)}</h2>${radio ? `<div class="lradio">${A.radio}${A.char('M')}</div><p class="lsub">Listen first. The text comes after each question.</p>` : `<p class="lsub">Tap a line to hear it again and see the meaning.</p>`}<div class="lstory"></div></div></div><div class="lf" id="lf"></div>`, radio ? 'onair' : ''); line();
   }
   async function line() {
     const me = L; L.at++; $('#tl .lp i').style.width = L.at / L.rows.length * 100 + '%'; const r = L.rows[L.at], list = $('#tl .lstory');
-    if (!r) return reward(L.story, { pct: Math.round(L.right / L.first * 100), title: L.radio ? 'Bien écouté !' : 'Fin !', xp: 15, mins: Math.max(1, Math.round((Date.now() - L.t0) / 6e4)) });
+    if (!r) return reward(L.story, { pct: Math.round(L.right / L.first * 100), title: L.radio ? 'Sharp ears!' : 'Story complete!', xp: 15, mins: Math.max(1, Math.round((Date.now() - L.t0) / 6e4)) });
     const f = $('#lf'); f.className = 'lf'; f.innerHTML = '<button class="lgo" data-line disabled>Continue</button>';
     const d = document.createElement('div');
     if (r[0] === '?') {
       if (L.radio) $$('#tl .lsl.veil').forEach(x => x.classList.remove('veil'));
       L.ans = nb(r[2]); d.className = 'lsq'; d.innerHTML = `<b>${esc(nb(r[1]))}</b>${shuffle([r[2], r[3], r[4]]).map(o => `<button data-sq="${esc(nb(o))}">${esc(nb(o))}</button>`).join('')}`; list.append(d); speak('I', r[1]);
     } else {
-      d.className = 'lsl' + (L.radio ? ' veil' : ''); d.innerHTML = `<span class="lface">${A.char(r[0])}</span><button data-sl="${L.at}"><small>${esc(C.cast[r[0]])}</small><b>${esc(nb(r[1]))}</b><i>${esc(lang() === 'en' ? r[2] : r[3])}</i></button>`; list.append(d);
+      d.className = 'lsl' + (L.radio ? ' veil' : ''); d.innerHTML = `<span class="lface">${A.char(r[0], '', 1)}</span><button data-sl="${L.at}"><small>${esc(C.cast[r[0]])}</small><b>${esc(nb(r[1]))}</b><i>${esc(r[2])}</i></button>`; list.append(d);
     }
     d.scrollIntoView({ block: 'end', behavior: calm ? 'auto' : 'smooth' });
     if (r[0] !== '?') { const face = L.radio && r[0] === 'M' ? $('#tl .lradio .ch') : d.querySelector('.ch'); if (L.radio) $('#tl .radio').classList.add('live'); await Promise.race([speak(r[0], r[1], false, face), wait(9000)]); if (L !== me || !box.contains(f)) return; $('#tl .radio')?.classList.remove('live'); const b = $('#lf [data-line]'); if (b) b.disabled = false; }
   }
-  function answerStory(b) { if (!L.ans) return; const ok = b.dataset.sq === L.ans; if (ok) { if (!b.parentElement.querySelector('.bad')) L.right++; b.classList.add('ok'); L.ans = null; fx.good(); $('#lf [data-line]').disabled = false; } else { b.classList.add('bad'); b.disabled = true; fx.bad(); } haptic(); }
+  function answerStory(b) { if (!L.ans) return; const ok = b.dataset.sq === L.ans, face = $$('#tl .lstory .ch').at(-1); if (face) { face.classList.remove('happy', 'sad'); void face.getBoundingClientRect(); face.classList.add(ok ? 'happy' : 'sad'); } if (ok) { if (!b.parentElement.querySelector('.bad')) L.right++; b.classList.add('ok'); L.ans = null; fx.good(); $('#lf [data-line]').disabled = false; } else { b.classList.add('bad'); b.disabled = true; fx.bad(); } haptic(); }
 
   // ---------- guidebook and passport ----------
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   function guide(ci) {
     const c = C.cities[ci];
-    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Guidebook: ${esc(c.name)}</b></div><div class="lb"><div class="lq lguide">${c.stops.map((s, i) => `<details ${i ? '' : 'open'}><summary>${i + 1}. ${esc(s.name)}<small>${esc(s.goal)}</small></summary><div class="ltip" lang="tr">${s.tip.split('\n').map(p => `<p>${rich(p)}</p>`).join('')}</div>${[...s.w, ...s.l].map(x => `<div class="lgl"><button data-say="${x.id}" aria-label="Listen">${ic.ear}</button><div><b>${esc(x.fr)}</b><span>${esc(mean(x))}</span></div>${x.word ? `<button data-add="${x.id}" aria-label="Add to my notebook">+</button>` : ''}</div>`).join('')}</details>`).join('')}</div></div>`);
+    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Guidebook: ${esc(c.name)}</b></div><div class="lb"><div class="lq lguide">${c.stops.map((s, i) => `<details ${i ? '' : 'open'}><summary>${i + 1}. ${esc(s.name)}<small>${esc(s.goal)}</small></summary>${s.l.slice(0, 4).map((x, j) => `<button class="lgb ${j % 2 ? 'me' : ''}" data-say="${x.id}">${ic.ear}<span><b>${esc(x.fr)}</b><small>${esc(x.en)}</small></span></button>`).join('')}<div class="ltip"><em>Tip</em>${s.tip.map(p => `<p>${rich(p)}</p>`).join('')}</div>${s.w.map(x => `<div class="lgl"><button data-say="${x.id}" aria-label="Listen">${ic.ear}</button><div><b>${esc(x.fr)}</b><span>${esc(mean(x))}</span></div>${x.word ? `<button data-add="${x.id}" aria-label="Add to my notebook">+</button>` : ''}</div>`).join('')}</details>`).join('')}</div></div>`);
   }
   function passport() {
     const t = today();
     open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Passport</b></div><div class="lb"><div class="lq lpass">
       <div class="lnums"><div>${ic.flame}<b>${streak()}</b><span>day streak</span></div><div>${ic.bolt}<b>${xpAll()}</b><span>points</span></div><div>${ic.story}<b>${learnedWords()}</b><span>words</span></div></div>
       <h3>Today</h3>${QUESTS.map(([n, a, b]) => `<div class="lquest"><span>${n}</span><small>${Math.min(a(), b())} / ${b()}</small><i><i style="width:${Math.min(100, a() / b() * 100)}%"></i></i></div>`).join('')}
-      <h3>Stamps</h3><div class="lpage">${C.cities.map((c, i) => st().d[c.id + '-final'] ? A.stamp(c.name.toUpperCase(), i ? '#1f8a70' : '#d8434e', 'VISITÉ') : `<div class="lempty">${esc(c.name)}</div>`).join('')}</div>
-      <h3>Friends</h3><div class="lrow">${Object.keys(C.friends).slice(0, 6).map(k => A.char(k)).join('')}</div><button class="lgo soft" data-friends>Meet everyone</button>
+      <h3>Stamps</h3><div class="lpage">${C.cities.map((c, i) => st().d[c.id + '-final'] ? A.stamp(c.name.toUpperCase(), PAINT[c.id][2], c.level) : `<div class="lempty">${esc(c.name)}</div>`).join('')}</div>
+      <h3>Friends</h3><div class="lrow">${Object.keys(C.friends).slice(0, 6).map(k => A.char(k, '', 1)).join('')}</div><button class="lgo soft" data-friends>Meet everyone</button>
       <h3>Badges</h3><div class="lbadges">${BADGES.map(b => `<div class="${b[2]() ? 'on' : ''}"><span>${ic[b[3]]}</span><b>${b[0]}</b><small>${b[1]}</small></div>`).join('')}</div>
       <h3>Settings</h3><div class="lset"><span>Daily goal</span><div class="lseg">${[15, 30, 50].map(g => `<button data-goal="${g}" class="${g === goal() ? 'on' : ''}">${g}</button>`).join('')}</div></div>
-      <div class="lset"><span>Meanings in</span><div class="lseg">${[['tr', 'Türkçe'], ['en', 'English']].map(([k, v]) => `<button data-lang="${k}" class="${k === lang() ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="lset"><span>Animations</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-anim="${k}" class="${!!k === !calm ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Sound effects</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-fx="${k}" class="${!!k === fxOn() ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Speaking exercises</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-mics="${k}" class="${!!k === (set().tripMic !== false) ? 'on' : ''}">${v}</button>`).join('')}</div></div>
-      <button class="lgo soft" data-dl>Download all voices (about 4 MB)</button></div></div>`);
+      <button class="lgo soft" data-dl>Download every city (about 45 MB)</button></div></div>`);
   }
 
   function friends() {
-    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Friends on the trip</b></div><div class="lb"><div class="lq"><p class="lsub">Tap someone to hear them.</p><div class="lcast">${Object.keys(C.friends).map(k => { const f = C.friends[k].split('|'); return `<button data-friend="${k}">${A.char(k)}<b>${esc(C.cast[k] || 'Biscuit')}</b><span>${esc(lang() === 'en' ? f[0] : f[1])}</span></button>`; }).join('')}</div></div></div>`);
+    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Friends on the trip</b></div><div class="lb"><div class="lq"><p class="lsub">Tap someone to hear them.</p><div class="lcast">${Object.keys(C.friends).map(k => { const f = C.friends[k].split('|'); return `<button data-friend="${k}">${A.char(k)}<b>${esc(C.cast[k] || 'Biscuit')}</b><span>${esc(f[0])}</span></button>`; }).join('')}</div></div></div>`);
   }
   function meet(b) {
     const k = b.dataset.friend, f = C.friends[k].split('|'), c = b.querySelector('.ch'); $$('#tl .lcast .ch').forEach(x => x.classList.remove('dance')); void c.getBoundingClientRect(); c.classList.add('dance'); setTimeout(() => c.classList.remove('dance'), 2700);
-    if (!f[2]) { note(420, 0, .09, 'square', .12, 180); note(400, .2, .1, 'square', .12, 170); return; } // Biscuit only barks
-    if (!b.querySelector('p')) b.insertAdjacentHTML('beforeend', `<p>${esc(nb(f[2]))}</p><span>${esc(lang() === 'en' ? f[3] : f[4])}</span>`);
-    speak(k, f[2], false, c);
+    if (!f[1]) { note(420, 0, .09, 'square', .12, 180); note(400, .2, .1, 'square', .12, 170); return; } // Biscuit only barks
+    if (!b.querySelector('p')) b.insertAdjacentHTML('beforeend', `<p>${esc(nb(f[1]))}</p><span>${esc(f[2])}</span>`);
+    speak(k, f[1], false, c);
   }
 
   // ---------- taps inside the full-screen part ----------
@@ -352,15 +385,15 @@ window.Trip = app => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; prime();
     if ('x' in d) { if (L && L.qs && L.at > 0 && !confirm('Leave this lesson? Its progress will be lost.')) return; haptic(); return close(false); }
     if ('next' in d) return next(); if ('check' in d) return check(); if ('again' in d) return ask(); if ('step' in d) { haptic(); quiet(); return step(); } if ('line' in d) { haptic(); return line(); }
-    if ('friends' in d) return friends(); if (d.friend) return meet(b); if ('hear' in d) return hear(); if ('slow' in d) return hear(true); if ('lid' in d) return lid(b);
+    if ('hw' in d) return hint(b); if ('friends' in d) return friends(); if (d.friend) return meet(b); if ('hear' in d) return hear(); if ('slow' in d) return hear(true); if ('lid' in d) return lid(b);
     if (d.sq) return answerStory(b); if (d.sl) { b.classList.toggle('open'); const r = L.rows[+d.sl]; return speak(r[0], r[1], false, b.parentElement.querySelector('.ch')); }
     if (d.say) { const x = ALL[d.say]; return speak(x.v, x.raw || x.fr); }
     if (d.add) { const x = ALL[d.add], s = C.cities.flatMap(c => c.stops).find(s => s.w.includes(x)); toast(app.addWord(x, s.name) ? 'Added to your notebook ✓' : 'Already in your notebook'); b.textContent = '✓'; return haptic(); }
-    if (d.goal) { set().tripGoal = +d.goal; save(); return passport(); } if (d.lang) { set().learnLang = d.lang; save(); return passport(); } if ('fx' in d) { set().tripFx = !!d.fx; save(); return passport(); } if ('mics' in d) { set().tripMic = !!d.mics; save(); return passport(); }
+    if (d.goal) { set().tripGoal = +d.goal; save(); return passport(); } if ('anim' in d) { set().tripAnim = !!d.anim; save(); motion(); return passport(); } if ('fx' in d) { set().tripFx = !!d.fx; save(); return passport(); } if ('mics' in d) { set().tripMic = !!d.mics; save(); return passport(); }
     if ('dl' in d) { b.disabled = true; const ok = await fetchCity(null, p => { b.textContent = `Downloading… ${Math.round(p * 100)}%`; }); b.textContent = ok ? 'All voices are on this device ✓' : 'Some are missing, tap to try again'; b.disabled = ok; return; }
     if ('mic' in d) return mic(b); if ('mine' in d) return playMine(); if ('nomic' in d) { stopMic(); return skipTalk(); } if ('ok' in d) { stopMic(); L.right++; L.done = true; fx.good(); return next(); }
     if (!L || L.done) return;
-    if (d.o) { const q = L.qs[L.at]; L.sel = +d.o; $$('#lb [data-o]').forEach(x => x.classList.toggle('sel', x === b)); $('#lf [data-check]').disabled = false; fx.tap(); if (q.t === 'pic') speak('I', q.opts[L.sel].fr); }
+    if (d.o) { const q = L.qs[L.at]; L.sel = +d.o; $$('#lb [data-o]').forEach(x => x.classList.toggle('sel', x === b)); $('#lf [data-check]').disabled = false; fx.tap(); if (q.t === 'pic') speak(q.x.v, q.opts[L.sel].fr); }
     else if (d.t) { if (!b.classList.contains('used')) tile(+d.t); } else if (d.l) tile(+d.l); else if (d.p) pair(b);
     else if (d.a) { const i = $('#lin'); i.setRangeText(d.a, i.selectionStart, i.selectionEnd, 'end'); i.focus(); i.oninput(); }
   });
