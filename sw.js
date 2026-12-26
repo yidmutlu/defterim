@@ -1,8 +1,8 @@
 // Defterim — made by yid.
 // The app opens from the copy stored on the phone, so it works with no internet.
 // When online, the page itself (index.html) is fetched fresh first, so updates show up right away.
-const CACHE = 'defterim-v15';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'defterim-v16';
+const FILES = ['./', 'index.html', 'lessons.js?v=16', 'learn.js?v=16', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const VOICE = 'defterim-voice'; // the downloaded French voice lives in its own store and is kept across updates
 
 self.addEventListener('install', e => {
@@ -52,7 +52,7 @@ self.addEventListener('fetch', e => {
 
   // Icons etc.: stored copy first, refresh in the background.
   e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, { ignoreSearch: true });
+    const hit = await c.match(req, { ignoreSearch: !url.pathname.endsWith('.js') }); // scripts: only the exact version
     const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     return (await net) || new Response('Offline', { status: 503 });

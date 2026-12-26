@@ -290,6 +290,39 @@ nav button.on svg{transform:scale(1.08)}
 .tr-i .t b{display:block;font-family:var(--serif);font-weight:500;font-size:17px}
 .tr-i .t small{color:var(--muted);font-size:13px}
 .tr-i button{border:0;background:var(--bg2);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
+/* learn */
+#lnGo{margin:0 0 10px}
+.lnd{display:flex;gap:5px}
+.lnd i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.lnd i.on{background:var(--ok);box-shadow:none}
+.lnh{font-family:var(--serif);font-size:30px;font-weight:500;margin:4px 0 6px}
+.lnw{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lnw>div{flex:1;min-width:0}
+.lnw b,.lnl b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.3}
+.lnw span,.lnl span{color:var(--ink2);font-size:15px}
+.lnadd{border:0;background:var(--bg2);width:44px;height:44px;border-radius:50%;font-size:20px;flex:0 0 auto}
+.lnl{display:block;width:100%;text-align:left;border:0;background:var(--bg2);border-radius:18px;padding:12px 16px;margin-bottom:8px}
+.lnl small{color:var(--acc-text);font-size:13.5px;font-weight:600}
+.lnl span{display:none;margin-top:4px}
+.lnl.seen span{display:block}
+.lnv{border-bottom:1px solid var(--line);padding-bottom:18px}
+.lnv h3{margin:18px 0 0}
+.lnv p{margin:2px 0 10px;color:var(--ink2);font-size:15px}
+.lnv>div{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:6px;margin-bottom:6px}
+.lnv button{border:0;background:var(--bg2);border-radius:12px;min-height:44px;padding:6px 12px;text-align:left;font-size:16px}
+.lnv>button{width:100%}
+.lnn p{margin:0 0 14px;font-size:17px}
+.lnn p:nth-child(2){font-family:var(--serif);font-size:19px;background:var(--bg2);border-radius:18px;padding:14px 16px}
+.lnhint{color:var(--ink2);font-size:15px;margin-top:10px}
+.lnear{border:0;background:var(--acc);color:#fff;width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center}
+.lnear svg{width:34px;height:34px}
+.lnline{min-height:58px;border-bottom:2px solid var(--line);margin-bottom:14px}
+.lnline,.lntiles{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-bottom:8px}
+.lnline button,.lntiles button{border:0;background:var(--card2);border-radius:12px;min-height:46px;padding:0 14px;font-size:17px}
+.lntiles .used{opacity:.25}
+.lnfb{border-radius:18px;padding:14px 16px;margin:14px 0 10px;background:var(--acc-soft)}
+.lnfb.ok{background:var(--ok-soft)}
+.lnfb b{display:block;color:var(--acc-text)}.lnfb.ok b{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -391,6 +424,26 @@ nav button.on svg{transform:scale(1.08)}
     <button class="btn block soft" data-exit>Back to lists</button>
   </section>
 
+  <!-- ===== LEARN: ready-made lessons (learn.js) ===== -->
+  <section class="screen" id="s-learn" data-title="Learn" hidden>
+    <div class="lights"><i></i><i></i><i></i></div>
+    <div class="eyebrow"><span class="spark"><i></i><i></i><i></i><i></i></span>Ready-made French · <b>by yid</b></div>
+    <h1 class="hero">Learn<span class="dot">.</span></h1>
+    <div class="chips" id="lnKinds"></div>
+    <div class="seg3" id="lnLang" style="margin:10px 0 14px"><button data-l="tr">🇹🇷 Türkçe</button><button data-l="en">🇬🇧 English</button></div>
+    <button class="btn block" id="lnGo"></button>
+    <button class="btn block soft" id="lnReview" style="margin-bottom:10px">Review what you learned</button>
+    <div class="pick" id="lnList"></div>
+  </section>
+  <section class="screen" id="s-lesson" data-title="Lesson" hidden>
+    <div class="bar">
+      <button class="icon round" id="lsX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="mid" id="lsCount"></div><span style="width:44px"></span>
+    </div>
+    <div class="prog"><i id="lsBar"></i></div>
+    <div id="lsBody"></div>
+  </section>
+
   <!-- ===== MORE ===== -->
   <section class="screen" id="s-more" data-title="More" hidden>
     <div class="lights"><i></i><i></i><i></i></div>
@@ -473,6 +526,7 @@ nav button.on svg{transform:scale(1.08)}
   <span class="ind" id="ind"></span>
   <button data-tab="words" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Words</button>
   <button data-tab="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="14" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v11"/></svg>Practice</button>
+  <button data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3 2.500 9 2.500 12 0v-5.500"/></svg>Learn</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>More</button>
 </nav>
 
@@ -505,6 +559,8 @@ nav button.on svg{transform:scale(1.08)}
 <div class="toast" id="toast"></div>
 
 <script src="voice/engine.js?v=13"></script>
+<script src="lessons.js?v=16"></script>
+<script src="learn.js?v=16"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -716,6 +772,7 @@ function goTab(t) {
   $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
   placeNav();
   if (t === 'practice') renderPick();
+  if (t === 'learn') learn.home();
   show(t);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { haptic(); goTab(b.dataset.tab); } });
@@ -1114,13 +1171,23 @@ $('#wipe').onclick = () => {
   save(); renderList(); renderTrash(); toast('All words moved to trash', 'Undo', () => { const back = db.trash.filter(w => w.deletedAt === now); db.trash = db.trash.filter(w => w.deletedAt !== now); back.forEach(w => { delete w.deletedAt; db.words.push(w); }); save(); renderList(); renderTrash(); });
 };
 
+// ---------- learn tab ----------
+const learn = window.Learn({
+  $, $$, esc, shuffle, haptic, toast, say, show, save, confetti, SPEAK, quiet: stopSession, db: () => db,
+  addWord(x, list) { // false when it is already there
+    const nb = s => s.replace(/\u00a0/g, ' '), nw = { fr: nb(x.fr), en: nb(x.en), tr: nb(x.tr) };
+    if (db.words.some(w => sameWord(w, nw))) return false;
+    db.words.push({ id: uid(), ...nw, ex: '', note: '', list, level: 0, star: false, created: Date.now() }); save(); renderList(); return true;
+  }
+});
+
 // ---------- start ----------
 renderStats(); renderList(); show('words');
 requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 15;
+const VERSION = 16;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
@@ -1202,10 +1269,13 @@ function mergeCloud(d) {
     if (l && l.w && l.w !== w) { w = l.w; Object.keys(w).forEach(k => delete w[k]); Object.assign(w, e.w); } // same object, so an open card or form keeps working
     out[e.p === 'w' ? 'words' : 'trash'].push(w);
   }
+  // lesson progress: the further one wins
+  const a = db.learn || {}, b = d.learn || {}; out.learn = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const n = out.learn[id] = Math.max(a[id] || 0, b[id] || 0); if (n !== a[id]) here = true; if (n !== b[id]) there = true; }
   if (here) {
     out.trash.sort((a, b) => b.deletedAt - a.deletedAt);
     Object.assign(db, out); snap(); localStorage.setItem(KEY, JSON.stringify(db));
-    openRow = null; renderStats(); renderList(); renderTrash(); if (!$('#s-practice').hidden) renderPick();
+    openRow = null; renderStats(); renderList(); renderTrash(); if (!$('#s-practice').hidden) renderPick(); if (!$('#s-learn').hidden) learn.home();
   }
   return there;
 }
