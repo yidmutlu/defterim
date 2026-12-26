@@ -305,12 +305,12 @@ nav button.on svg{transform:scale(1.08)}
 #boot .bl{position:relative;display:block;height:1em;line-height:1em}#boot .bl b{display:block;font-weight:inherit;transform-origin:50% 56%;transform:scaleY(0)}
 #boot .bs{position:absolute;inset:0;display:grid;place-items:center;font:700 .6em/1.66 var(--jp);letter-spacing:0;transform:scaleY(0);transform-origin:50% 56%}#boot .bs i{font-style:normal;margin:0 -1em}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=20">
+<link rel="stylesheet" href="trip/trip.css?v=21">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
 <script>
-// Shino, and the opening. It starts before anything else loads: in full once a day, a short wink the other times.
+// Shino, and the opening. It starts before anything else loads, every time the app is opened.
 window.Shino = (() => {
   let n = 0; const H = 'M9 7.500C9 5.300 11.300 4.300 12.900 5.700L19.300 11.300Q24 10.200 28.700 11.300L35.100 5.700C36.700 4.300 39 5.300 39 7.500V19.500Q42 23.500 42 28C42 37.500 34 42.500 24 42.500S6 37.500 6 28Q6 23.500 9 19.500Z';
   return () => { const id = 'shino' + n++; return `<svg viewBox="0 0 48 48" role="img" aria-label="Shino"><g class="earR"><path fill="#e8954a" d="M28 13L35.100 5.700C36.700 4.300 39 5.300 39 7.500V21L30 20Z"/><path fill="#f2a9a0" d="M36 10.200 30.800 14.700Q34 16 36 18.400Z"/></g><path fill="#e8954a" d="M9 7.500C9 5.300 11.300 4.300 12.900 5.700L19.300 11.300Q24 10.200 28.700 11.300Q36 13 39 19.500Q42 23.500 42 28C42 37.500 34 42.500 24 42.500S6 37.500 6 28Q6 23.500 9 19.500Z"/><path fill="#f2a9a0" d="M12 10.200 17.200 14.700Q14 16 12 18.400Z"/><clipPath id="${id}"><path d="${H}"/></clipPath><g clip-path="url(#${id})"><path fill="#f6e4cb" d="M24 9 30 27Q36 31 44 31V45H4V31Q12 31 18 27Z"/></g><circle class="eL" cx="16.500" cy="26.500" r="2.300" fill="#2a211b"/><circle class="eR" cx="31.500" cy="26.500" r="2.300" fill="#2a211b"/><path class="wk" d="M28.300 27.600q3.200-3.400 6.400 0" fill="none" stroke="#2a211b" stroke-width="1.700" stroke-linecap="round"/><path fill="#f2a9a0" d="M22 30.500h4q.9 0 .3.800l-1.600 1.900q-.7.800-1.400 0l-1.600-1.900q-.6-.8.300-.8z"/><path fill="none" stroke="#2a211b" stroke-width="1.300" stroke-linecap="round" d="M24 33.400v.8q0 2-2 2-1.700 0-2.200-1.600M24 34.200q0 2 2 2 1.700 0 2.200-1.600"/></svg>`; };
@@ -322,23 +322,22 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     a('svg', [{ transform: 'none' }, { transform: 'rotate(5deg)', offset: .3 }, { transform: 'rotate(4deg)', offset: .7 }, { transform: 'none' }], { delay: Math.max(0, t - 60), duration: 520, fill: 'none', easing: 'ease-in-out' })];
 };
 (() => {
-  const box = document.getElementById('boot'), get = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } }, put = (s, k, v) => { try { s.setItem(k, v); } catch (e) {} };
+  const SEEN = 'defterim.seen', last = () => { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } };
+  function opening() {
+  let box = document.getElementById('boot'); if (!box) { box = document.createElement('div'); box.id = 'boot'; box.setAttribute('aria-hidden', 'true'); document.body.prepend(box); }
   let calm = false; try { calm = JSON.parse(localStorage.getItem('defterim.v1')).settings.tripAnim === false; } catch (e) {} // the app's own Animations switch
-  if (calm || get(sessionStorage, 'defterim.open') || !box.animate) { box.remove(); return; }
-  const day = new Date().toDateString(), full = get(localStorage, 'defterim.day') !== day;
-  const W = innerWidth, HH = innerHeight, R = Math.max(150, Math.min(180, W * .5, HH * .26) , Math.min(W, HH) * .3), Z = full ? 4.5 : 1, S = R * Z, F = Math.min(W * .29, HH * .15, 150), x = (W - R) / 2, y = full ? HH / 2 - R - F * .1 : (HH - R) / 2;
+  if (calm || Date.now() - last() < 4000 || !box.animate) { box.remove(); return; } // the app has just reloaded itself: not twice in a row
+  const W = innerWidth, HH = innerHeight, R = Math.max(150, Math.min(180, W * .5, HH * .26) , Math.min(W, HH) * .3), Z = 4.5, S = R * Z, F = Math.min(W * .29, HH * .15, 150), x = (W - R) / 2, y = HH / 2 - R - F * .1;
   const KN = 'アウエカキコサシスセタチテナニハヒフホマミメモヤユヨラリレロワン', rk = () => KN[Math.random() * KN.length | 0], OUT = 'cubic-bezier(.2,.9,.3,1)';
-  box.innerHTML = `<div class="cat" style="left:0;top:0;width:${S}px;height:${S}px">${Shino()}</div>` + (full ? ['yiğit', 'mutlu'].map((w, i) => `<div class="bw" style="top:${HH / 2 + F * (.2 + i * .84)}px;font-size:${F}px">${[...w].map(c => `<span class="bl"><b>${c}</b>${[0, 1, 2].map(() => `<span class="bs"><i>${rk()}</i></span>`).join('')}</span>`).join('')}</div>`).join('') : '');
+  box.innerHTML = `<div class="cat" style="left:0;top:0;width:${S}px;height:${S}px">${Shino()}</div>` + ['yiğit', 'mutlu'].map((w, i) => `<div class="bw" style="top:${HH / 2 + F * (.2 + i * .84)}px;font-size:${F}px">${[...w].map(c => `<span class="bl"><b>${c}</b>${[0, 1, 2].map(() => `<span class="bs"><i>${rk()}</i></span>`).join('')}</span>`).join('')}</div>`).join('');
   const cat = box.firstChild, at = (px, py, k) => `translate(${px}px,${py}px) scale(${k / Z})`, mid = k => at((W - R * k) / 2, (HH - R * k) / 2, k), rest = at(x, y, 1), run = [], a = (e, k, o) => { const n = e.animate(k, { fill: 'both', ...o }); run.push(n); return n; };
-  let T, gone = false;
-  if (full) {
+  let gone = false;
     a(cat, [{ transform: mid(4.5) }, { transform: mid(4.1), offset: .5, easing: 'cubic-bezier(.6,0,.15,1)' }, { transform: rest }], { duration: 1500 });
-    run.push(...shinoWink(cat, 300)); T = 2300;
+    run.push(...shinoWink(cat, 300));
     box.querySelectorAll('.bw').forEach((w, j) => w.querySelectorAll('.bl').forEach((l, i) => { const t = 1050 + j * 110 + i * 65;
       l.querySelectorAll('.bs').forEach((q, k) => a(q, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)', offset: .5 }, { transform: 'scaleY(0)' }], { delay: t + k * 105, duration: 105 }));
       a(l.firstChild, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.05)', offset: .7 }, { transform: 'none' }], { delay: t + 315, duration: 220, easing: OUT }); }));
-  } else { a(cat, [{ transform: at(x + R * .15, y + R * .15, .7), opacity: 0 }, { transform: rest, opacity: 1 }], { duration: 240, easing: OUT }); run.push(...shinoWink(cat, 230)); T = 720; }
-  const end = () => { if (gone) return; gone = true; clearTimeout(tm); put(sessionStorage, 'defterim.open', '1'); put(localStorage, 'defterim.day', day); run.forEach(n => n && n.cancel()); box.remove(); };
+  const end = () => { if (gone) return; gone = true; clearTimeout(tm); try { localStorage.setItem(SEEN, Date.now()); } catch (e) {} run.forEach(n => n && n.cancel()); box.remove(); };
   const leave = (tries = 0) => { // wait until the app behind is ready, then Shino flies to the corner
     if (gone) return; if (!window.appReady && tries < 40) { tm = setTimeout(leave, 100, tries + 1); return; }
     const to = document.querySelector('.screen:not([hidden]) .shino'), h = to && to.getBoundingClientRect(); if (!h || !h.width) return end();
@@ -347,7 +346,15 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     document.querySelectorAll('#s-words>*:not(.hd)').forEach((e, i) => e.animate([{ transform: `translateY(${28 + i * 7}px)` }, { transform: 'none' }], { delay: 60 + i * 30, duration: 430, easing: OUT, fill: 'backwards' }));
     tm = setTimeout(() => { to.style.opacity = ''; end(); }, 900);
   };
-  let tm = setTimeout(leave, T); box.onclick = () => { const to = document.querySelector('.screen .shino'); document.querySelectorAll('.shino').forEach(e => e.style.opacity = ''); end(); };
+  let tm = setTimeout(leave, 2300); box.onclick = () => { document.querySelectorAll('.shino').forEach(e => e.style.opacity = ''); end(); };
+  }
+  opening();
+  let away = 0; // the phone often keeps the app open behind: coming back after a while counts as opening it, unless something is going on
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { away = Date.now(); return; }
+    if (away && Date.now() - away > 600000 && !document.getElementById('s-words').hidden && !document.querySelector('.sheet.on, #boot') && !document.querySelector('#q').value) opening();
+    away = 0;
+  });
 })();
 </script>
 <div class="topbar" id="topbar">Defterim</div>
@@ -563,14 +570,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=20"></script>
-<script src="lessons.js?v=20"></script>
-<script src="learn.js?v=20"></script>
-<script src="trip/course.js?v=20"></script>
-<script src="trip/words.js?v=20"></script>
-<script src="trip/art.js?v=20"></script>
-<script src="trip/sounds.js?v=20"></script>
-<script src="trip/trip.js?v=20"></script>
+<script src="voice/engine.js?v=21"></script>
+<script src="lessons.js?v=21"></script>
+<script src="learn.js?v=21"></script>
+<script src="trip/course.js?v=21"></script>
+<script src="trip/words.js?v=21"></script>
+<script src="trip/art.js?v=21"></script>
+<script src="trip/sounds.js?v=21"></script>
+<script src="trip/trip.js?v=21"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -1241,7 +1248,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 20;
+const VERSION = 21;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
