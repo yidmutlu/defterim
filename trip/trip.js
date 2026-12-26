@@ -366,7 +366,7 @@ window.Trip = app => {
       <div class="lset"><span>Animations</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-anim="${k}" class="${!!k === !calm ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Sound effects</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-fx="${k}" class="${!!k === fxOn() ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Speaking exercises</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-mics="${k}" class="${!!k === (set().tripMic !== false) ? 'on' : ''}">${v}</button>`).join('')}</div></div>
-      <button class="lgo soft" data-dl>Download every city (about 45 MB)</button></div></div>`);
+      <button class="lgo soft" data-dl>Download every city (about 30 MB)</button></div></div>`);
   }
 
   function friends() {

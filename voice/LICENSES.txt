@@ -6,8 +6,6 @@ Defterim built-in French voice — made by yid.
 - piper-wasm phonemizer (MIT, @diffusionstudio/piper-wasm), includes espeak-ng data
 - onnxruntime-web 1.18.0 (MIT, Microsoft)
 
-
-- Trip voices (audio/, made on a computer, shared under CC BY-SA 4.0): Inès, Lucie and Mamie Rose use "siwis" (above).
-  Everyone else uses "fr_FR-upmc-medium" (rhasspy/piper-voices), CC BY-SA 4.0:
-  https://github.com/marytts/upmc-jessica-data and https://github.com/marytts/upmc-pierre-data.
-  Changes: pitch and speed adjusted, silence trimmed, compressed to mp3.
+- Trip characters (audio/01 to audio/12): voices designed for this app and spoken with Qwen3-TTS (Apache 2.0, Alibaba Cloud)
+  https://github.com/QwenLM/Qwen3-TTS. They are computer-made and do not copy a real person.
+- Trip single words (audio/00): "siwis" (above), CC BY 4.0. Changes: silence trimmed, volume evened, compressed to mp3.
