@@ -68,7 +68,8 @@ window.FrVoice = (() => {
   }
 
   // text -> phoneme ids (espeak-ng via WebAssembly). The module is loaded once and reused: fast.
-  let onLine = null;
+  // It leaks a little memory on every text and dies after about 150, so a fresh one is made every 80.
+  let onLine = null, used = 0;
   function getPhon() {
     if (!phon) {
       phon = createPiperPhonemize({ print: l => onLine && onLine(l), printErr: () => {}, locateFile: f => BASE + f });
@@ -77,10 +78,12 @@ window.FrVoice = (() => {
     return phon;
   }
   async function phonemize(text) {
+    if (++used > 80) { phon = null; used = 0; }
     const m = await getPhon();
     let ids = null;
     onLine = line => { try { ids = JSON.parse(line).phoneme_ids; } catch (e) {} };
     try { m.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']); }
+    catch (e) { phon = null; throw e; }
     finally { onLine = null; }
     if (!ids) { phon = null; throw new Error('phonemize'); }
     return ids;

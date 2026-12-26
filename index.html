@@ -291,6 +291,9 @@ nav button.on svg{transform:scale(1.08)}
 .tr-i .t small{color:var(--muted);font-size:13px}
 .tr-i button{border:0;background:var(--bg2);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
 /* learn */
+#lnView{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 88px);z-index:5;width:230px;box-shadow:0 4px 18px rgba(0,0,0,.3),inset 0 0 0 1px var(--line)}
+#s-learn{animation:none}
+#lnAll{padding-bottom:60px}
 #lnGo{margin:0 0 10px}
 .lnd{display:flex;gap:5px}
 .lnd i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted)}
@@ -324,6 +327,7 @@ nav button.on svg{transform:scale(1.08)}
 .lnfb.ok{background:var(--ok-soft)}
 .lnfb b{display:block;color:var(--acc-text)}.lnfb.ok b{color:var(--ok)}
 </style>
+<link rel="stylesheet" href="trip/trip.css?v=16">
 </head>
 <body>
 <div class="topbar" id="topbar">Defterim</div>
@@ -426,14 +430,18 @@ nav button.on svg{transform:scale(1.08)}
 
   <!-- ===== LEARN: ready-made lessons (learn.js) ===== -->
   <section class="screen" id="s-learn" data-title="Learn" hidden>
+    <div id="trip"></div>
+    <div id="lnAll" hidden>
     <div class="lights"><i></i><i></i><i></i></div>
     <div class="eyebrow"><span class="spark"><i></i><i></i><i></i><i></i></span>Ready-made French · <b>by yid</b></div>
-    <h1 class="hero">Learn<span class="dot">.</span></h1>
+    <h1 class="hero">All topics<span class="dot">.</span></h1>
     <div class="chips" id="lnKinds"></div>
     <div class="seg3" id="lnLang" style="margin:10px 0 14px"><button data-l="tr">🇹🇷 Türkçe</button><button data-l="en">🇬🇧 English</button></div>
     <button class="btn block" id="lnGo"></button>
     <button class="btn block soft" id="lnReview" style="margin-bottom:10px">Review what you learned</button>
     <div class="pick" id="lnList"></div>
+    </div>
+    <div class="seg3" id="lnView"><button data-v="trip">The trip</button><button data-v="all">All topics</button></div>
   </section>
   <section class="screen" id="s-lesson" data-title="Lesson" hidden>
     <div class="bar">
@@ -556,11 +564,16 @@ nav button.on svg{transform:scale(1.08)}
     <button class="btn sm" id="eSave" type="button">Save</button>
   </div>
 </div>
+<div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=13"></script>
+<script src="voice/engine.js?v=16"></script>
 <script src="lessons.js?v=16"></script>
 <script src="learn.js?v=16"></script>
+<script src="trip/course.js?v=16"></script>
+<script src="trip/art.js?v=16"></script>
+<script src="trip/sounds.js?v=16"></script>
+<script src="trip/trip.js?v=16"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -753,7 +766,7 @@ function sayIphone(text) {
 const main = $('#main');
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: main, threshold: 0.05 });
 function reveal(root) { let i = 0; root.querySelectorAll('.rv:not(.in)').forEach(el => { el.style.transitionDelay = Math.min(i++, 8) * 45 + 'ms'; io.observe(el); }); }
-main.addEventListener('scroll', () => $('#topbar').classList.toggle('on', main.scrollTop > 70), { passive: true });
+main.addEventListener('scroll', () => $('#topbar').classList.toggle('on', main.scrollTop > 70 && ($('#s-learn').hidden || $('#trip').hidden)), { passive: true });
 
 // ---------- screens & tabs ----------
 function show(id) {
@@ -772,8 +785,9 @@ function goTab(t) {
   $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
   placeNav();
   if (t === 'practice') renderPick();
-  if (t === 'learn') learn.home();
+  trip.quiet();
   show(t);
+  if (t === 'learn') learn.home(true);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { haptic(); goTab(b.dataset.tab); } });
 addEventListener('resize', placeNav);
@@ -1172,14 +1186,22 @@ $('#wipe').onclick = () => {
 };
 
 // ---------- learn tab ----------
-const learn = window.Learn({
+const learnApi = {
   $, $$, esc, shuffle, haptic, toast, say, show, save, confetti, SPEAK, quiet: stopSession, db: () => db,
   addWord(x, list) { // false when it is already there
     const nb = s => s.replace(/\u00a0/g, ' '), nw = { fr: nb(x.fr), en: nb(x.en), tr: nb(x.tr) };
     if (db.words.some(w => sameWord(w, nw))) return false;
     db.words.push({ id: uid(), ...nw, ex: '', note: '', list, level: 0, star: false, created: Date.now() }); save(); renderList(); return true;
-  }
-});
+  },
+  silent: silentWavUrl
+};
+const lessons = window.Learn(learnApi), trip = window.Trip(learnApi);
+const learn = { home(first) {
+  const all = db.settings.learnView === 'all';
+  $('#trip').hidden = all; $('#lnAll').hidden = !all; $$('#lnView button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'all') === all));
+  if (all) lessons.home(); else trip.home(first ? undefined : false);
+} };
+$('#lnView').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; trip.quiet(); db.settings.learnView = b.dataset.v; save(); haptic(); main.scrollTop = 0; learn.home(true); });
 
 // ---------- start ----------
 renderStats(); renderList(); show('words');
@@ -1269,13 +1291,14 @@ function mergeCloud(d) {
     if (l && l.w && l.w !== w) { w = l.w; Object.keys(w).forEach(k => delete w[k]); Object.assign(w, e.w); } // same object, so an open card or form keeps working
     out[e.p === 'w' ? 'words' : 'trash'].push(w);
   }
-  // lesson progress: the further one wins
-  const a = db.learn || {}, b = d.learn || {}; out.learn = {};
-  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const n = out.learn[id] = Math.max(a[id] || 0, b[id] || 0); if (n !== a[id]) here = true; if (n !== b[id]) there = true; }
+  // lesson and trip progress only grows: the larger number wins, at every depth
+  const larger = (a, b) => typeof a === 'object' || typeof b === 'object' ? Object.fromEntries([...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].sort().map(k => [k, larger((a || {})[k], (b || {})[k])])) : Math.max(a || 0, b || 0);
+  const deep = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+  for (const k of ['learn', 'trip']) { if (!db[k] && !d[k]) continue; out[k] = larger(db[k] || {}, d[k] || {}); if (deep(out[k]) !== deep(db[k] || {})) here = true; if (deep(out[k]) !== deep(d[k] || {})) there = true; }
   if (here) {
     out.trash.sort((a, b) => b.deletedAt - a.deletedAt);
     Object.assign(db, out); snap(); localStorage.setItem(KEY, JSON.stringify(db));
-    openRow = null; renderStats(); renderList(); renderTrash(); if (!$('#s-practice').hidden) renderPick(); if (!$('#s-learn').hidden) learn.home();
+    openRow = null; renderStats(); renderList(); renderTrash(); if (!$('#s-practice').hidden) renderPick(); if (!$('#s-learn').hidden && $('#tl').hidden) learn.home();
   }
   return there;
 }

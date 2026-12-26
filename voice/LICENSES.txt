@@ -5,3 +5,9 @@ Defterim built-in French voice — made by yid.
   University of Edinburgh — https://datashare.is.ed.ac.uk/handle/10283/2353
 - piper-wasm phonemizer (MIT, @diffusionstudio/piper-wasm), includes espeak-ng data
 - onnxruntime-web 1.18.0 (MIT, Microsoft)
+
+
+- Trip voices (audio/, made on a computer, shared under CC BY-SA 4.0): Inès uses "siwis" (above).
+  Zoé, Malik, Gaston and Moustache use "fr_FR-upmc-medium" (rhasspy/piper-voices), CC BY-SA 4.0:
+  https://github.com/marytts/upmc-jessica-data and https://github.com/marytts/upmc-pierre-data.
+  Changes: pitch and speed adjusted, silence trimmed, compressed to mp3.
