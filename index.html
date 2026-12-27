@@ -312,12 +312,12 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=26">
+<link rel="stylesheet" href="trip/trip.css?v=27">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
 <script>
-// Shino, and the opening. It starts before anything else loads, every time the app is opened.
+// Shino, and the opening. It starts before anything else loads, only when the app is opened from scratch.
 window.Shino = (() => {
   let n = 0; const H = 'M9 7.500C9 5.300 11.300 4.300 12.900 5.700L19.300 11.300Q24 10.200 28.700 11.300L35.100 5.700C36.700 4.300 39 5.300 39 7.500V19.500Q42 23.500 42 28C42 37.500 34 42.500 24 42.500S6 37.500 6 28Q6 23.500 9 19.500Z';
   return () => { const id = 'shino' + n++; return `<svg viewBox="0 0 48 48" role="img" aria-label="Shino"><g class="earR"><path fill="#e8954a" d="M28 13L35.100 5.700C36.700 4.300 39 5.300 39 7.500V21L30 20Z"/><path fill="#f2a9a0" d="M36 10.200 30.800 14.700Q34 16 36 18.400Z"/></g><path fill="#e8954a" d="M9 7.500C9 5.300 11.300 4.300 12.900 5.700L19.300 11.300Q24 10.200 28.700 11.300Q36 13 39 19.500Q42 23.500 42 28C42 37.500 34 42.500 24 42.500S6 37.500 6 28Q6 23.500 9 19.500Z"/><path fill="#f2a9a0" d="M12 10.200 17.200 14.700Q14 16 12 18.400Z"/><clipPath id="${id}"><path d="${H}"/></clipPath><g clip-path="url(#${id})"><path fill="#f6e4cb" d="M24 9 30 27Q36 31 44 31V45H4V31Q12 31 18 27Z"/></g><circle class="eL" cx="16.500" cy="26.500" r="2.300" fill="#2a211b"/><circle class="eR" cx="31.500" cy="26.500" r="2.300" fill="#2a211b"/><path class="wk" d="M28.300 27.600q3.200-3.400 6.400 0" fill="none" stroke="#2a211b" stroke-width="1.700" stroke-linecap="round"/><path fill="#f2a9a0" d="M22 30.500h4q.9 0 .3.800l-1.600 1.900q-.7.800-1.400 0l-1.600-1.900q-.6-.8.300-.8z"/><path fill="none" stroke="#2a211b" stroke-width="1.300" stroke-linecap="round" d="M24 33.400v.8q0 2-2 2-1.700 0-2.200-1.600M24 34.200q0 2 2 2 1.700 0 2.200-1.600"/></svg>`; };
@@ -340,17 +340,16 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   window.reloadApp = () => afterOpening(() => { try { sessionStorage.setItem(SKIP, Date.now()); } catch (e) {} location.reload(); }); // a reload by the app itself is not a new visit
   function build() { // everything in place, standing still: Shino close up
     let calm = false; try { calm = JSON.parse(localStorage.getItem('defterim.v1')).settings.tripAnim === false; } catch (e) {} // the app's own Animations switch
-    let box = document.getElementById('boot'); if (calm || !Element.prototype.animate) { if (box) box.remove(); return null; }
-    if (!box) { box = document.createElement('div'); box.id = 'boot'; box.setAttribute('aria-hidden', 'true'); document.body.prepend(box); }
+    const box = document.getElementById('boot'); if (calm || !Element.prototype.animate) { if (box) box.remove(); return null; }
     const W = innerWidth, HH = innerHeight, u = Math.min(HH / 718, W / 290, 1.5), top = HH / 2 - 356 * u, R = 112 * u, Z = Math.max(4.5, Math.min(W, HH) * 1.25 / R), S = R * Z, x = (W - R) / 2, y = top + 72 * u, D = Math.min(3, devicePixelRatio || 1), cw = Math.ceil(76 * u), ch = Math.ceil(412 * u);
     box.innerHTML = `<div class="bg"></div><div class="cat" style="width:${S}px;height:${S}px"><div class="tilt"><div class="f">${Shino()}</div><div class="f f2">${Shino()}</div></div></div><canvas width="${cw * D}" height="${ch * D}" style="left:${(W - cw) / 2}px;top:${top + 191 * u}px;width:${cw}px;height:${ch}px"></canvas><div class="nm" style="top:${top + 608 * u}px;font-size:${34 * u}px">yiğit mutlu</div><div class="small" style="width:${R}px;height:${R}px;transform:translate(${x}px,${y}px)">${Shino()}</div>`;
     const q = c => box.querySelector(c), mid = k => `translate(${(W - R * k) / 2}px,${(HH - R * k) / 2}px) scale(${k / Z})`; q('.cat').style.transform = mid(Z);
     root.classList.add('opening');
-    return { size: W + 'x' + HH, box, q, mid, R, Z, D, u, ch, rest: `translate(${x}px,${y}px) scale(${1 / Z})`, place: `translate(${x}px,${y}px)` };
+    return { box, q, mid, R, Z, D, u, ch, rest: `translate(${x}px,${y}px) scale(${1 / Z})`, place: `translate(${x}px,${y}px)` };
   }
   function play(o) {
     const { box, q, mid, R, Z, D, u, ch } = o, small = q('.small'); let gone = false, tm = 0;
-    const F = .6, a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t * F, duration: d * F, easing, fill }); // F: the pace of the whole opening
+    const F = .54, a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t * F, duration: d * F, easing, fill }); // F: the pace of the whole opening
     const end = () => { if (gone) return; gone = true; clearTimeout(tm); root.classList.remove('opening'); document.querySelectorAll('.hd .shino').forEach(e => e.style.opacity = ''); box.remove(); show = null; later.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); };
     o.end = end; box.onclick = end;
     a(q('.cat'), [{ transform: mid(Z) }, { transform: mid(Z * .91), offset: .5, easing: 'cubic-bezier(.6,0,.15,1)' }, { transform: o.rest }], 0, 1250);
@@ -386,15 +385,8 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     setTimeout(go, 0);
   }
   opening();
-  // The phone keeps the app open behind, so coming back is a visit too. Shino is put in place on the way out, so the first thing seen on return is Shino.
-  let left = 0;
-  const busy = () => document.querySelector('.sheet.on') || !document.getElementById('tl').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { left = Date.now(); if (show && show.end) show.end(); if (!show && !busy()) show = build(); return; }
-    if (!show || show.end) return;
-    if (show.size !== innerWidth + 'x' + innerHeight) show = build(); // turned to its side meanwhile
-    if (Date.now() - left < 700) { show.box.remove(); root.classList.remove('opening'); show = null; later.splice(0).forEach(fn => fn()); } else ready(show);
-  });
+  // Coming back to an app still open behind shows no opening; leaving in the middle of one ends it.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && show && show.end) show.end(); });
 })();
 </script>
 <div class="topbar" id="topbar">Defterim</div>
@@ -628,14 +620,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=26"></script>
-<script src="lessons.js?v=26"></script>
-<script src="learn.js?v=26"></script>
-<script src="trip/course.js?v=26"></script>
-<script src="trip/words.js?v=26"></script>
-<script src="trip/art.js?v=26"></script>
-<script src="trip/sounds.js?v=26"></script>
-<script src="trip/trip.js?v=26"></script>
+<script src="voice/engine.js?v=27"></script>
+<script src="lessons.js?v=27"></script>
+<script src="learn.js?v=27"></script>
+<script src="trip/course.js?v=27"></script>
+<script src="trip/words.js?v=27"></script>
+<script src="trip/art.js?v=27"></script>
+<script src="trip/sounds.js?v=27"></script>
+<script src="trip/trip.js?v=27"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -1360,7 +1352,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 26;
+const VERSION = 27;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
