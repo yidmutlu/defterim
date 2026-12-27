@@ -312,7 +312,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=25">
+<link rel="stylesheet" href="trip/trip.css?v=26">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -350,7 +350,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   }
   function play(o) {
     const { box, q, mid, R, Z, D, u, ch } = o, small = q('.small'); let gone = false, tm = 0;
-    const F = .8, a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t * F, duration: d * F, easing, fill }); // F: the pace of the whole opening
+    const F = .6, a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t * F, duration: d * F, easing, fill }); // F: the pace of the whole opening
     const end = () => { if (gone) return; gone = true; clearTimeout(tm); root.classList.remove('opening'); document.querySelectorAll('.hd .shino').forEach(e => e.style.opacity = ''); box.remove(); show = null; later.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); };
     o.end = end; box.onclick = end;
     a(q('.cat'), [{ transform: mid(Z) }, { transform: mid(Z * .91), offset: .5, easing: 'cubic-bezier(.6,0,.15,1)' }, { transform: o.rest }], 0, 1250);
@@ -628,14 +628,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=25"></script>
-<script src="lessons.js?v=25"></script>
-<script src="learn.js?v=25"></script>
-<script src="trip/course.js?v=25"></script>
-<script src="trip/words.js?v=25"></script>
-<script src="trip/art.js?v=25"></script>
-<script src="trip/sounds.js?v=25"></script>
-<script src="trip/trip.js?v=25"></script>
+<script src="voice/engine.js?v=26"></script>
+<script src="lessons.js?v=26"></script>
+<script src="learn.js?v=26"></script>
+<script src="trip/course.js?v=26"></script>
+<script src="trip/words.js?v=26"></script>
+<script src="trip/art.js?v=26"></script>
+<script src="trip/sounds.js?v=26"></script>
+<script src="trip/trip.js?v=26"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -1360,7 +1360,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 25;
+const VERSION = 26;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);

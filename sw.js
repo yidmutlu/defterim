@@ -1,8 +1,8 @@
 // Defterim — made by yid.
 // The app opens from the copy stored on the phone, so it works with no internet.
 // When online, the page itself (index.html) is fetched fresh first, so updates show up right away.
-const CACHE = 'defterim-v25';
-const FILES = ['./', 'index.html', 'lessons.js?v=25', 'learn.js?v=25', 'trip/trip.css?v=25', 'trip/course.js?v=25', 'trip/words.js?v=25', 'trip/art.js?v=25', 'trip/font/nunito-latin.woff2', 'fonts/intertight-latin.woff2', 'fonts/intertight-latin-ext.woff2', 'trip/sounds.js?v=25', 'trip/trip.js?v=25', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'defterim-v26';
+const FILES = ['./', 'index.html', 'lessons.js?v=26', 'learn.js?v=26', 'trip/trip.css?v=26', 'trip/course.js?v=26', 'trip/words.js?v=26', 'trip/art.js?v=26', 'trip/font/nunito-latin.woff2', 'fonts/intertight-latin.woff2', 'fonts/intertight-latin-ext.woff2', 'trip/sounds.js?v=26', 'trip/trip.js?v=26', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const VOICE = 'defterim-voice'; // the downloaded French voice lives in its own store and is kept across updates
 
 self.addEventListener('install', e => {
