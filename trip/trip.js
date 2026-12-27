@@ -195,9 +195,14 @@ window.Trip = app => {
     dict: x => ({ t: 'type', x, ask: 'Write what you hear', auto: true, big: true }),
     pairs: xs => ({ t: 'pairs', xs, ask: 'Tap the matching pairs' }),
     pairsA: xs => ({ t: 'pairs', xs, heard: true, ask: 'Tap what you hear and its meaning' }),
-    talk: x => ({ t: 'talk', x, ask: 'Speak this sentence', show: x.fr, hint: mean(x), auto: true })
+    talk: x => ({ t: 'talk', x, ask: 'Speak this sentence', show: x.fr, hint: mean(x), auto: true, tries: 0 })
   };
-  const canTalk = () => set().tripMic !== false && navigator.mediaDevices && window.MediaRecorder;
+  // Speaking: the phone's own speech recognition listens and marks the words it hears. Where it is missing or stays deaf
+  // (some iPhone versions, above all from the home screen), the learner records and compares instead.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  let ear = null, deaf = 0, hushTill = 0;
+  const canRec = () => !!(navigator.mediaDevices && window.MediaRecorder), canCheck = () => !!SR && deaf < 2 && navigator.onLine;
+  const canTalk = () => set().tripMic !== false && Date.now() > hushTill && (canCheck() || canRec()), aloud = (...xs) => canTalk() ? xs.map(Q.talk) : [];
   const word = (x, s) => x.pic && s.w.filter(w => w.pic).length > 3 ? Q.pic(x, s) : Q.mean(x, s);
   const intoFour = xs => { const out = [], seen = new Set(); for (const x of xs) { if (seen.has(mean(x))) continue; seen.add(mean(x)); out.push(x); if (out.length === 5) break; } return out; };
   const older = (n, k) => { const pool = NODES.slice(0, NODES.indexOf(n)).filter(x => x.type === 'stop' && lvl(x)).slice(-8).flatMap(x => x.stop.l); return some(pool, k, [], x => x.id); };
@@ -205,25 +210,25 @@ window.Trip = app => {
     if (n.type === 'stop') {
       const s = n.stop, l = s.l, w = s.w, r = lvl(n), old = s.ci > 0 || n.stop !== n.city.stops[0] ? older(n, 2) : [];
       const fresh = q => ({ ...q, tag: 'new' }), hard = q => ({ ...q, tag: 'hard' });
-      if (r === 0) return [...w.slice(0, 4).map(x => fresh(word(x, s))), Q.pairs(w.slice(0, 5)), Q.read(l[0], s), Q.gap(l[2], s), Q.build(l[0], s), ...w.slice(5, 8).map(x => fresh(word(x, s))), Q.pairsA(w.slice(5)), Q.listen(l[3], s), Q.read(l[1], s), Q.build(l[4], s), Q.reply(s.r[0], s)];
-      if (r === 1) return [Q.pairsA(some(w, 5)), Q.read(l[5], s), Q.hear(some(w, 1)[0], s), Q.build(l[6], s), Q.gap(l[7], s), ...old.slice(0, 1).map(x => Q.read(x, x.s)), Q.listen(l[8], s), Q.reply(s.r[1], s), hard(Q.type(some(w, 1)[0])), ...(canTalk() ? [Q.talk(l[8])] : []), Q.read(l[9], s), Q.build(l[2], s), hard(Q.dict(some(w, 1)[0])), Q.build(l[3], s)];
-      const m = shuffle(l); return [Q.listen(m[0], s), Q.build(m[1], s), hard(Q.type(m[2])), Q.gap(m[3], s), Q.pairsA(some(w, 5)), hard(Q.dict(m[4])), ...old.map(x => Q.build(x, x.s)), Q.read(m[5], s), ...(canTalk() ? [Q.talk(m[6])] : []), Q.hear(m[7], s), Q.reply(pick(s.r), s), hard(Q.type(m[8])), Q.listen(m[9], s)];
+      if (r === 0) return [...w.slice(0, 4).map(x => fresh(word(x, s))), Q.pairs(w.slice(0, 5)), Q.read(l[0], s), Q.gap(l[2], s), Q.build(l[0], s), ...aloud(l[0]), ...w.slice(5, 8).map(x => fresh(word(x, s))), Q.pairsA(w.slice(5)), Q.listen(l[3], s), Q.read(l[1], s), Q.build(l[4], s), ...aloud(l[4]), Q.reply(s.r[0], s)];
+      if (r === 1) return [Q.pairsA(some(w, 5)), Q.read(l[5], s), Q.hear(some(w, 1)[0], s), Q.build(l[6], s), ...aloud(l[6]), Q.gap(l[7], s), ...old.slice(0, 1).map(x => Q.read(x, x.s)), Q.listen(l[8], s), Q.reply(s.r[1], s), hard(Q.type(some(w, 1)[0])), ...aloud(l[8]), Q.read(l[9], s), Q.build(l[2], s), hard(Q.dict(some(w, 1)[0])), Q.build(l[3], s)];
+      const m = shuffle(l); return [Q.listen(m[0], s), Q.build(m[1], s), hard(Q.type(m[2])), Q.gap(m[3], s), Q.pairsA(some(w, 5)), hard(Q.dict(m[4])), ...old.map(x => Q.build(x, x.s)), Q.read(m[5], s), ...aloud(m[6]), Q.hear(m[7], s), Q.reply(pick(s.r), s), hard(Q.type(m[8])), ...aloud(m[1]), Q.listen(m[9], s)];
     }
     const mix = (x, s, hard) => x.word ? pick([word, Q.hear, Q.type])(x, s) : pick(hard ? [Q.build, Q.listen, Q.gap, Q.dict, Q.read] : [Q.build, Q.listen, Q.gap, Q.read])(x, s);
     const of = x => x.s;
-    if (n.type === 'final') { const l = shuffle(n.city.stops.flatMap(s => some(s.l, 2))), w = n.city.stops.map(s => some(s.w, 1)[0]); return [Q.pairs(intoFour(shuffle(w))), ...l.slice(0, 9).map(x => mix(x, of(x), true)), ...[pick(n.city.stops)].map(s => Q.reply(pick(s.r), s)), ...w.slice(0, 3).map(x => mix(x, of(x))), Q.build(l[10], of(l[10])), Q.listen(l[11], of(l[11]))]; }
+    if (n.type === 'final') { const l = shuffle(n.city.stops.flatMap(s => some(s.l, 2))), w = n.city.stops.map(s => some(s.w, 1)[0]); return [Q.pairs(intoFour(shuffle(w))), ...l.slice(0, 5).map(x => mix(x, of(x), true)), ...aloud(l[9]), ...l.slice(5, 9).map(x => mix(x, of(x), true)), ...aloud(l[0]), ...[pick(n.city.stops)].map(s => Q.reply(pick(s.r), s)), ...w.slice(0, 3).map(x => mix(x, of(x))), Q.build(l[10], of(l[10])), Q.listen(l[11], of(l[11]))]; }
     // practice: what went wrong lately, then words from finished stops
     const t = st(), homeOf = id => ALL[id].s;
     const bad = Object.keys(t.miss).filter(id => ALL[id] && t.miss[id] > (t.ok[id] || 0)).sort((a, b) => t.miss[b] - t.miss[a]).slice(0, 8);
     const seen = NODES.filter(x => x.type === 'stop' && lvl(x)).flatMap(x => [...x.stop.w, ...x.stop.l]), pool = seen.length ? seen : [...n.city.stops[0].w, ...n.city.stops[0].l];
     const rest = some(pool, 11 - bad.length, bad, x => x.id), xs = [...bad.map(id => ALL[id]), ...rest], w = pool.filter(x => x.word);
-    return [...shuffle(xs).map(x => mix(x, homeOf(x.id))), Q.pairs(intoFour(shuffle(w)))];
+    const said = some(xs.filter(x => !x.word), 2, [], x => x.id); return [...shuffle(xs).map(x => mix(x, homeOf(x.id))), ...aloud(...said), Q.pairs(intoFour(shuffle(w)))];
   }
 
   // ---------- playing a lesson ----------
   let L = null; // { n, qs, at, right, first, combo, t0 }
   function open(html, cls = '') { document.documentElement.classList.add('inlesson'); box.className = 'on ' + cls + (calm ? ' calm' : ''); box.hidden = false; box.innerHTML = html; }
-  function close(moved) { quiet(); stopMic(); L = null; document.documentElement.classList.remove('inlesson'); box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
+  function close(moved) { quiet(); stopMic(); stopEar(); L = null; document.documentElement.classList.remove('inlesson'); box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
   function start(n) {
     prime(); fetchCity([String(n.ci + 1).padStart(2, '0')]); haptic();
     if (n.type === 'chest') return openChest(n);
@@ -234,7 +239,7 @@ window.Trip = app => {
   const scene = (q, body) => `<div class="lsc"><div class="lchar">${A.char(q.x.v || 'I')}</div><div class="lbub">${body}</div></div>`;
   const ears = q => `<span class="lear ${q.big ? 'only' : ''}"><button data-hear class="${q.big ? 'big' : ''}" aria-label="Listen">${ic.ear}</button>${q.big ? `<button data-slow aria-label="Listen slowly">${ic.slow}</button>` : ''}</span>`;
   function ask() {
-    const q = L.qs[L.at]; quiet(); L.done = L.heard = false; L.sel = null; L.picked = [];
+    const q = L.qs[L.at]; quiet(); stopEar(); L.done = L.heard = false; L.sel = null; L.picked = [];
     $('#tl .lp i').style.width = L.at / L.qs.length * 100 + '%';
     if (q.again && !L.told) { L.told = true; return interlude(); }
     const tag = q.again ? ['miss', 'Previous mistake'] : q.tag === 'new' ? ['new', 'New word'] : q.tag === 'hard' ? ['hard', 'Hard exercise'] : null;
@@ -244,9 +249,9 @@ window.Trip = app => {
     if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
     if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
     if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'f' : 'm'}" ${q.heard ? `aria-label="Sound"` : ''}>${q.heard ? `${ic.ear}<i class="wave2"><b></b><b></b><b></b><b></b><b></b><b></b></i>` : esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'm' : 'f'}">${esc(q.heard ? mean(x) : x.fr)}</button>`).join('')}</div></div>`; }
-    if (q.t === 'talk') h += scene(q, `${ears(q)}<p>${tips(q.show)}</p><small>${esc(q.hint)}</small>`) + `<div class="lmic"><button data-mic aria-label="Record">${ic.mic}</button><p>Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
+    if (q.t === 'talk') h += scene(q, `${ears(q)}<p class="said">${q.show.split(' ').map(w => `<span>${tips(w)}</span>`).join(' ')}</p><small>${esc(q.hint)}</small>`) + ((q.cmp = q.cmp || !canCheck()) ? '' : `<div class="lmic"><button data-ear>${ic.mic}<b>Tap to speak</b></button><p role="status"></p></div>`) + `<div class="lmic" ${q.cmp ? '' : 'hidden'}><button data-mic aria-label="Record">${ic.mic}</button><p>${SR ? 'Your phone can’t check speech right now. ' : ''}Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
     $('#lb').innerHTML = `<div class="lq">${h}</div>`; $('#lb').scrollTop = 0;
-    $('#lf').className = 'lf'; $('#lf').innerHTML = q.t === 'pairs' ? '' : q.t === 'talk' ? '<button class="lgo soft" data-nomic>I can’t speak now</button><button class="lgo" data-ok disabled>Done</button>' : '<button class="lgo" data-check disabled>Check</button>';
+    $('#lf').className = 'lf'; $('#lf').innerHTML = q.t === 'pairs' ? '' : q.t === 'talk' ? '<button class="lgo soft" data-nomic>I can’t speak now</button>' + (q.cmp ? '<button class="lgo" data-ok disabled>Done</button>' : '') : '<button class="lgo" data-check disabled>Check</button>';
     wake(who(), 2800); if (q.auto) hear();
     if (q.t === 'type') { const i = $('#lin'); i.focus({ preventScroll: true }); i.oninput = () => { $('#lf [data-check]').disabled = !i.value.trim(); }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (L.done) next(); else if (i.value.trim()) check(); } }; }
   }
@@ -320,7 +325,54 @@ window.Trip = app => {
     else { for (const x of [on, b]) { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 450); } st().miss[b.dataset.p] = Date.now(); fx.drop(); }
   }
 
-  // say it yourself: record, then compare with the character. Nothing leaves the phone.
+  // ---------- say it out loud, checked word by word ----------
+  const ONES = 'zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' '), TENS = { 20: 'vingt', 30: 'trente', 40: 'quarante', 50: 'cinquante', 60: 'soixante', 80: 'quatre-vingt' };
+  function num(n) { // the recogniser writes figures, the course writes words
+    if (n < 20) return ONES[n]; if (n > 1e6 - 1) return String(n);
+    if (n < 100) { const t = n >= 60 && n < 80 ? 60 : n >= 80 ? 80 : n - n % 10, r = n - t; return TENS[t] + (r ? (r === 1 || r === 11 && t === 60 ? (t === 80 ? '-' : ' et ') : '-') + ONES[r] : n === 80 ? 's' : ''); }
+    const u = n < 1000 ? 100 : 1000, k = n / u | 0, r = n % u; return (k > 1 ? num(k) + ' ' : '') + (u === 100 ? 'cent' + (k > 1 && !r ? 's' : '') : 'mille') + (r ? ' ' + num(r) : '');
+  }
+  const words = t => plain(t.replace(/(\d) ?€/g, '$1 euros').replace(/(\d) ?h\b/gi, '$1 heures').replace(/(\d) (?=\d{3}\b)/g, '$1').replace(/\d+/g, d => num(+d))).split(/[ '’«»"()-]+/).filter(Boolean);
+  const key_ = w => w.replace(/(aient|ait|ais|ent|er|ez|es|e|s|t|d|x|z)$/, '').replace(/[std]$/, '').replace(/eau|au/g, 'o').replace(/ph/g, 'f').replace(/ai|ei/g, 'e').replace(/qu/g, 'k').replace(/^h/, '').replace(/(.)\1/g, '$1') || w; // words that sound the same count as the same
+  function near(a, b) { // one slip is fine in a longer word
+    if (a === b || key_(a) === key_(b)) return true; if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, n = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++n > 1) return false; if (a.length >= b.length) i++; if (b.length >= a.length) j++; } } return n + (a.length - i) + (b.length - j) < 2;
+  }
+  function heardIn(want, got) { // which wanted words were said, in order
+    const n = want.length, m = got.length, T = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1)); for (let i = n; i--;) for (let j = m; j--;) T[i][j] = Math.max(T[i + 1][j], T[i][j + 1], near(want[i], got[j]) ? T[i + 1][j + 1] + 1 : 0);
+    const hit = new Set(); let i = 0, j = 0; while (i < n && j < m) if (near(want[i], got[j]) && T[i][j] === T[i + 1][j + 1] + 1) { hit.add(i++); j++; } else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return hit;
+  }
+  const enough = (hit, n) => hit >= (n < 3 ? n : Math.round(n * .7)); // kind, like a patient friend
+  const sound = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'play-and-record'; } catch (e) {} };
+  function stopEar() { if (!ear) return; const e = ear; ear = null; clearTimeout(e.dog); if (!APPLE) try { e.r.abort(); } catch (x) {} sound(true); } // on iPhone a session cut short can leave the next ones deaf, so it ends by itself
+  async function listen(b) {
+    if (ear) { if (!APPLE) try { ear.r.stop(); } catch (e) {} clearTimeout(ear.dog); const e = ear; ear.dog = setTimeout(() => e.end(), 2500); b.querySelector('b').textContent = 'One moment…'; return; } // tapped again: finished speaking
+    const q = L.qs[L.at], me = ear = { r: new SR(), text: '', hit: new Set(), err: '' }, r = me.r, note_ = $('#lb .lmic p'), spans = $$('#lb .said>span'), want = [], home = [];
+    q.show.split(' ').forEach((w, i) => words(w).forEach(x => { want.push(x); home.push(i); }));
+    quiet(); sound(false); b.classList.add('rec'); b.querySelector('b').textContent = 'Listening…'; note_.textContent = '';
+    r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 4; r.continuous = false;
+    const paint = () => spans.forEach((x, i) => { const mine = home.map((h, k) => h === i ? k : -1).filter(k => k >= 0); x.classList.toggle('yes', mine.length > 0 && mine.every(k => me.hit.has(k))); });
+    r.onresult = e => {
+      if (ear !== me) return; const parts = [...e.results], all = [parts.map(p => p[0].transcript).join(' ')]; const l = parts.at(-1); for (let i = 1; i < l.length; i++) all.push([...parts.slice(0, -1).map(p => p[0].transcript), l[i].transcript].join(' '));
+      for (const t of all) { const h = heardIn(want, words(t)); if (h.size > me.hit.size || !me.text) { me.hit = h; me.text = t.trim(); } } paint();
+      if (!me.ok && enough(me.hit.size, want.length)) { me.ok = true; clearTimeout(me.dog); me.dog = setTimeout(() => me.end(), me.hit.size === want.length ? 350 : 1500); }
+    };
+    r.onerror = e => { me.err = e.error; };
+    me.end = lost => {
+      if (ear !== me) return; stopEar(); if (!b.isConnected || L.done) return; b.classList.remove('rec'); b.querySelector('b').textContent = 'Tap to speak';
+      if (me.ok) { L.heard = true; return result(true); }
+      if (/not-allowed/.test(me.err) && me.err !== 'service-not-allowed') { toast('The microphone is off for this app. Skipping the speaking part.'); hushTill = Date.now() + 9e5; return skipTalk(); }
+      if (/service-not-allowed|language|audio-capture|network|start/.test(me.err)) deaf = 2; else if (!me.text && (lost || me.err === 'aborted' || (q.mute = (q.mute || 0) + 1) > 1)) deaf++; else if (!me.text) { note_.textContent = 'I didn’t hear anything. Tap and try again.'; return; }
+      if (!me.text) { if (!canRec()) { hushTill = Date.now() + 9e5; return skipTalk(); } q.cmp = true; return ask(); }
+      react(who(), false); if (++q.tries < 3) { fx.drop(); note_.textContent = `I heard: “${me.text}”. Try once more!`; return; }
+      L.done = L.heard = true; L.first--; $('#lb').classList.add('locked'); $('#lf').className = 'lf up'; $('#lf').innerHTML = `<div class="lres"><div><b>Good effort! Let’s move on.</b><p>${esc(q.show)}</p></div><span class="lagain"><button data-replay aria-label="Listen again">${ic.ear}</button><button data-replay="slow" aria-label="Listen slowly">${ic.slow}</button></span></div><button class="lgo" data-next>Continue</button>`; // three tries and no penalty
+    };
+    r.onend = () => me.end(); me.dog = setTimeout(() => me.end(true), 10000);
+    if (APPLE && deaf && window.speechSynthesis) await new Promise(ok => { const u = new SpeechSynthesisUtterance('oui'); u.lang = 'fr-FR'; u.volume = .01; u.onend = u.onerror = ok; speechSynthesis.speak(u); setTimeout(ok, 1200); }); // known to wake a deaf recogniser on some iPhones
+    if (ear !== me) return; try { r.start(); } catch (e) { me.err = 'start'; me.end(); }
+  }
+
+  // or record, then compare with the character
   let rec = null, mine = null;
   function stopMic() { try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} rec = null; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
   async function mic(b) {
@@ -334,7 +386,7 @@ window.Trip = app => {
     } catch (e) { stopMic(); toast('No microphone. Skipping the speaking part.'); skipTalk(); }
   }
   function playMine() { if (!mine) return; quiet(); if (el.dataset.u) URL.revokeObjectURL(el.dataset.u); el.src = el.dataset.u = URL.createObjectURL(mine); el.playbackRate = 1; el.play().catch(() => {}); }
-  function skipTalk() { if (!L) return; L.first--; L.qs.splice(L.at, 1); L.qs = L.qs.filter((q, i) => i < L.at || q.t !== 'talk'); L.at >= L.qs.length ? finish() : ask(); }
+  function skipTalk() { if (!L) return; stopEar(); L.first -= L.qs.filter((q, i) => i >= L.at && q.t === 'talk').length; L.qs = L.qs.filter((q, i) => i < L.at || q.t !== 'talk'); L.at >= L.qs.length ? finish() : ask(); }
 
   // ---------- the end of a lesson ----------
   function count(node, to) { if (calm) { node.textContent = to; return; } let i = 0; const s = Math.max(1, Math.round(to / 20)), t = setInterval(() => { i = Math.min(to, i + s); node.textContent = i; fx.count(); if (i >= to || !node.isConnected) clearInterval(t); }, 45); }
@@ -394,7 +446,7 @@ window.Trip = app => {
       <h3>Settings</h3><div class="lset"><span>Daily goal</span><div class="lseg">${[15, 30, 50].map(g => `<button data-goal="${g}" class="${g === goal() ? 'on' : ''}">${g}</button>`).join('')}</div></div>
       <div class="lset"><span>Animations</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-anim="${k}" class="${!!k === !calm ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="lset"><span>Sound effects</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-fx="${k}" class="${!!k === fxOn() ? 'on' : ''}">${v}</button>`).join('')}</div></div>
-      <div class="lset"><span>Speaking exercises</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-mics="${k}" class="${!!k === (set().tripMic !== false) ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="lset"><span>Speaking exercises</span><div class="lseg">${[['1', 'On'], ['', 'Off']].map(([k, v]) => `<button data-mics="${k}" class="${!!k === (set().tripMic !== false) ? 'on' : ''}">${v}</button>`).join('')}</div></div><p class="lsub">Your phone’s own speech service (Apple or Google) checks what you say. Defterim keeps no recording.</p>
       <button class="lgo soft" data-dl>Download every city (about 32 MB)</button></div></div>`);
   }
 
@@ -418,9 +470,9 @@ window.Trip = app => {
     if (d.sq) return answerStory(b); if (d.sl) { b.classList.toggle('open'); const r = L.rows[+d.sl]; return speak(r[0], r[1], false, b.parentElement.querySelector('.ch')); }
     if (d.say) { const x = ALL[d.say]; return speak(x.v, x.raw || x.fr); }
     if (d.add) { const x = ALL[d.add], s = C.cities.flatMap(c => c.stops).find(s => s.w.includes(x)); toast(app.addWord(x, s.name) ? 'Added to your notebook ✓' : 'Already in your notebook'); b.textContent = '✓'; return haptic(); }
-    if (d.goal) { set().tripGoal = +d.goal; save(); return passport(); } if ('anim' in d) { set().tripAnim = !!d.anim; save(); motion(); return passport(); } if ('fx' in d) { set().tripFx = !!d.fx; save(); return passport(); } if ('mics' in d) { set().tripMic = !!d.mics; save(); return passport(); }
+    if (d.goal) { set().tripGoal = +d.goal; save(); return passport(); } if ('anim' in d) { set().tripAnim = !!d.anim; save(); motion(); return passport(); } if ('fx' in d) { set().tripFx = !!d.fx; save(); return passport(); } if ('mics' in d) { set().tripMic = !!d.mics; hushTill = deaf = 0; save(); return passport(); }
     if ('dl' in d) { b.disabled = true; const ok = await fetchCity(null, p => { b.textContent = `Downloading… ${Math.round(p * 100)}%`; }); b.textContent = ok ? 'All voices are on this device ✓' : 'Some are missing, tap to try again'; b.disabled = ok; return; }
-    if ('mic' in d) return mic(b); if ('mine' in d) return playMine(); if ('nomic' in d) { stopMic(); return skipTalk(); } if ('ok' in d) { stopMic(); L.right++; L.done = true; fx.good(); return next(); }
+    if ('ear' in d) return L.done ? 0 : listen(b); if ('mic' in d) return mic(b); if ('mine' in d) return playMine(); if ('nomic' in d) { stopMic(); hushTill = Date.now() + 9e5; toast('No speaking for 15 minutes'); return skipTalk(); } if ('ok' in d) { stopMic(); L.right++; L.done = true; fx.good(); return next(); }
     if ('replay' in d) { const q = L.qs[L.at], slow = d.replay === 'slow'; L.heard = true; return q.sayAns ? speak('I', q.sayAns, slow) : hear(slow); }
     if (d.os) return speak('I', d.os);
     if (L && L.done && d.o && L.qs) { const q = L.qs[L.at]; L.heard = true; if (q.t === 'pic') speak(q.x.v, q.opts[d.o].fr); else if (q.fr) speak('I', q.opts[d.o]); return; } // after the answer every choice can still be heard

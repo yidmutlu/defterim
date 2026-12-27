@@ -540,7 +540,7 @@ C|Alors, venez. On fait l’entretien dans le bus !|Then come on. We’ll do the
 M|Bonjour Nice ! Aujourd’hui, le métro est fermé.|Hello Nice! Today, the metro is closed.
 ?|Qu’est-ce qui est fermé ?|le métro|la plage|le musée
 M|Il faut prendre le bus ou marcher.|You have to take the bus or walk.
-M|Les magasins ouvrent à dix heures, et tout est à cinquante pour cent !|The shops open at ten, and everything is at fifty per cent!
+M|Les magasins ouvrent à dix heures !|The shops open at ten!
 ?|À quelle heure ouvrent les magasins ?|à dix heures|à midi|à cinq heures
 M|Attention, quelqu’un a perdu une valise rouge à la gare.|Attention, someone has lost a red suitcase at the station.
 M|Dans la valise, il y a trois chapeaux et un poisson. Ah… c’est ma valise !|In the suitcase, there are three hats and a fish. Ah… it’s my suitcase!
@@ -618,7 +618,7 @@ N:Ma valise est plus [lourde].|My suitcase is heavier.
 H:C’est la ville la plus [ancienne].|It’s the oldest city.
 C:C’est le [meilleur] restaurant.|It’s the best restaurant.
 I:Le quartier est trop [bruyant].|The neighbourhood is too noisy.
-L:C’est [pire] que hier.|It’s worse than yesterday.
+L:C’est [pire] qu’hier.|It’s worse than yesterday.
 > P:Quel hôtel tu préfères ?|Le deuxième, il est plus calme.
 > G:Comment est mon pain ?|C’est le meilleur !
 @ Quelle journée !|Tell a whole day
@@ -676,7 +676,7 @@ M|La police cherche un petit chat avec un chapeau. Je n’ai rien vu !|The polic
 ?|Que cherche la police ?|un chat avec un chapeau|un gâteau|un bateau`,
 `# toulouse|Toulouse|A2|Memories, health and errands
 @ Quand j’étais petit|Talk about childhood
-? The imparfait describes how things used to be. Take the nous form and add **-ais, -ais, -ait, -ions, -iez, -aient**: nous jouons, je jouais.|Only être is irregular: j’étais.
+? The imparfait describes how things used to be. Take the nous form, drop -ons and add **-ais, -ais, -ait, -ions, -iez, -aient**: nous jouons, je jouais.|Only être is irregular: j’étais.
 = l’enfance|childhood|🧒 ; un jouet|a toy|🧸 ; un village|a village|🏡 ; un arbre|a tree|🌳 ; la campagne|the countryside|🌾 ; un poisson|a fish|🐟 ; autrefois|in the past ; tous les jours|every day ; grandir|to grow up ; heureux|happy|😊
 R:Quand j’[étais] petite, je vivais à la campagne.|When I was little, I lived in the countryside.
 G:Mon père [faisait] du pain tous les jours.|My father used to make bread every day.
@@ -843,7 +843,7 @@ L:Tu [devrais] te coucher plus tôt.|You should go to bed earlier.
 P:J’[aimerais] réserver une table.|I would like to book a table.
 R:Vous [auriez] un stylo ?|Would you have a pen?
 K:On [pourrait] aller au cinéma.|We could go to the cinema.
-C:Je préférerais [plutôt] vendredi.|I would rather have Friday.
+C:Je viendrais [plutôt] vendredi.|I would rather come on Friday.
 H:[Malheureusement], je ne peux pas.|Unfortunately, I can’t.
 T:Ça te [dirait] de venir ?|Would you like to come?
 G:Avec [plaisir] !|With pleasure!
@@ -915,7 +915,7 @@ K|Deux cents, et j’achète des bouchons d’oreilles.|Two hundred, and I’ll 
 P|Zoé, j’ai besoin d’aide. Samedi, c’est l’anniversaire de ta mère.|Zoé, I need help. Saturday is your mother’s birthday.
 Z|Qu’est-ce que tu vas lui offrir ?|What are you going to give her?
 P|L’année dernière, je lui ai offert un aspirateur.|Last year, I gave her a vacuum cleaner.
-Z|Papa… Elle était en colère pendant trois jours.|Dad… She was angry for three days.
+Z|Papa… Elle a été en colère pendant trois jours.|Dad… She was angry for three days.
 ?|Qu’a offert Paul l’année dernière ?|un aspirateur|un voyage|des fleurs
 P|Que ferait une bonne fille à ma place ?|What would a good daughter do in my place?
 Z|Moi, je lui écrirais une lettre. Et je préparerais un dîner.|I would write her a letter. And I would make dinner.

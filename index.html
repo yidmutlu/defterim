@@ -97,7 +97,10 @@ textarea{resize:none}
 .chip{white-space:nowrap;border:0;background:var(--bg2);border-radius:999px;padding:0 16px;min-height:40px;font-size:15px;font-weight:500;transition:transform .2s var(--ease)}
 .chip:active{transform:scale(.94)}
 .chip.on{background:var(--ink);color:var(--bg)}
-.chip small{opacity:.55;margin-left:4px}
+.chip small{opacity:.55;margin-left:4px}.chip.new{background:none;color:var(--acc-text);box-shadow:inset 0 0 0 1.5px var(--acc-soft)}
+.lbar{display:flex;gap:8px;margin-top:10px}.lbar .btn{flex:1 1 auto;padding:0 12px;white-space:nowrap}
+.lsugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lsugg .chip{min-height:36px;padding:0 13px;font-size:14px}
+#lWords{max-height:38vh;overflow-y:auto;border-radius:18px;margin-top:8px}#lWords .lst{border-radius:0;padding:10px 14px;min-height:54px}#lWords .nm small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}#lWords .lst.on{box-shadow:none}
 
 /* word list */
 .list{margin-top:12px;border-radius:26px;overflow:hidden}
@@ -105,10 +108,13 @@ textarea{resize:none}
 .sw+.sw .item::before{content:"";position:absolute;left:18px;right:0;top:0;height:1px;background:var(--line)}
 .item .txt{flex:1;min-width:0}
 .item .fr{font-size:18px;font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow-wrap:break-word}.item .fr i{font-style:normal;color:#f0c35a;font-size:14px;margin-left:6px}
-.item .mean{color:var(--muted);font-size:15.5px;line-height:1.3;margin-top:2px;overflow-wrap:break-word}.item .mean+.mean{opacity:.8}
-.dots{display:flex;gap:3px;flex:none}.dots i{width:7px;height:7px;border-radius:50%;background:var(--card2)}.dots .f{background:var(--acc)}
+.item .mean{color:var(--muted);font-size:15.5px;line-height:1.3;margin-top:2px;overflow-wrap:break-word}.item .mean+.mean{font-size:13px;opacity:.75;margin-top:1px}
+.kn i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--card2);font:700 13px/1 var(--sans)}.kn.y i{background:var(--ok);color:#10260f;box-shadow:none}.kn.n i{background:var(--no-soft);color:var(--no);box-shadow:none}
+.kseg .on.y{background:var(--ok-soft);color:var(--ok)}.kseg .on.n{background:var(--no-soft);color:var(--no)}
+.glab{display:flex;justify-content:center;gap:20px;margin-top:6px;font-size:12.5px;color:var(--muted)}.glab span{width:72px;margin:0 -4px;text-align:center;white-space:nowrap}
 .face .means{display:flex;flex-direction:column;gap:10px;align-items:center}
 .face .means .m{font-size:clamp(24px,7vw,32px);line-height:1.15}
+.face .means .m+.m{font-size:16px;letter-spacing:0;line-height:1.3;color:var(--muted)}.face .means .m+.m small{display:inline;margin:0 5px 0 0;font-size:12px}
 .face .means .m small{display:block;font-size:13px;letter-spacing:0;color:var(--muted);margin-bottom:2px}
 .seg3{display:flex;background:var(--bg2);border-radius:16px;padding:4px;gap:4px}
 .seg3 button{flex:1;border:0;background:none;border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:600;color:var(--ink2);transition:background .2s,color .2s}
@@ -116,7 +122,7 @@ textarea{resize:none}
 .seg3 button.on{background:var(--card2);color:var(--ink)}
 .mboth,.qboth{display:flex;flex-direction:column;gap:3px}
 .qboth{align-items:center;gap:6px}
-.qboth .ml{font-size:.82em}
+.qboth .ml{font-size:.82em}.mboth .ml+.ml,.qboth .ml+.ml{font-size:13.5px;font-weight:400;letter-spacing:0;line-height:1.3;color:var(--muted)}
 .mboth .ml{line-height:1.3}
 .q .ask{display:block;font-weight:500;font-size:14px;letter-spacing:0;color:var(--muted);margin-bottom:8px}
 .empty{text-align:center;color:var(--muted);padding:44px 10px}
@@ -157,7 +163,7 @@ textarea{resize:none}
 .bar .mid{flex:1;text-align:center;font-weight:600;font-size:15px;color:var(--ink2)}
 .prog{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;margin-bottom:16px}
 .prog i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .5s var(--ease)}
-.stage{position:relative;height:clamp(200px,calc(100vh - 446px - var(--st) - var(--sb)),380px);height:clamp(200px,calc(100dvh - 446px - var(--st) - var(--sb)),380px);margin-bottom:40px;touch-action:pan-y}
+.stage{position:relative;height:clamp(200px,calc(100vh - 470px - var(--st) - var(--sb)),380px);height:clamp(200px,calc(100dvh - 470px - var(--st) - var(--sb)),380px);margin-bottom:40px;touch-action:pan-y}
 .stage::before,.stage::after{content:"";position:absolute;inset:0;border-radius:28px;background:#1f1f1f;box-shadow:inset 0 0 0 1px var(--line);transform:translateY(11px) scale(.95);transition:opacity .2s}.stage::before{background:#1a1a1a;transform:translateY(21px) scale(.9)}.stage.l1::before,.stage.l1::after,.stage.l2::before{opacity:0}
 .flash{position:absolute;inset:0;z-index:1;perspective:1200px;will-change:transform;cursor:pointer}
 .flash.enter{animation:cardIn .45s var(--ease) both}
@@ -225,7 +231,7 @@ input[type=range]{padding:0;height:28px;box-shadow:none;background:none;accent-c
 nav{position:fixed;left:14px;right:14px;bottom:calc(var(--sb) + 12px);z-index:6;display:flex;max-width:560px;margin:0 auto;padding:4px;border-radius:32px;
   background:rgba(44,44,44,.82);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
   box-shadow:inset 0 0 0 1px var(--line)}
-body[data-tab=words] nav{right:88px}@media(max-height:645px){#s-practice .hero{font-size:32px}#s-practice .cnt{min-height:32px}#s-practice .cnt .icon{height:34px}.stage{height:max(150px,calc(100vh - 404px))!important;margin-bottom:32px}.grade button{width:54px;height:54px}}@media(min-width:800px){.screen{max-width:760px;margin:0 auto}#s-learn{max-width:none}#lnAll{max-width:760px;margin:0 auto}.fab{right:calc(50% - 380px)}body[data-tab=words] nav{right:14px}}body[data-tab=learn],body[data-tab=learn] #main{background:#131f24}body[data-tab=learn] nav,body[data-tab=learn] #lnView{background:#22323a;-webkit-backdrop-filter:none;backdrop-filter:none}
+body[data-tab=words] nav{right:88px}@media(max-height:645px){#s-practice .hero{font-size:32px}#s-practice .cnt{min-height:32px}#s-practice .cnt .icon{height:34px}.stage{height:max(150px,calc(100vh - 426px))!important;margin-bottom:32px}.grade button{width:54px;height:54px}}@media(min-width:800px){.screen{max-width:760px;margin:0 auto}#s-learn{max-width:none}#lnAll{max-width:760px;margin:0 auto}.fab{right:calc(50% - 380px)}body[data-tab=words] nav{right:14px}}body[data-tab=learn],body[data-tab=learn] #main{background:#131f24}body[data-tab=learn] nav,body[data-tab=learn] #lnView{background:#22323a;-webkit-backdrop-filter:none;backdrop-filter:none}
 nav .ind{position:absolute;top:4px;bottom:4px;left:0;border-radius:28px;background:var(--card2);transition:transform .45s var(--ease),width .45s var(--ease)}
 nav button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--muted);height:54px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .3s}
 nav button svg{width:22px;height:22px;transition:transform .35s var(--spring)}
@@ -239,7 +245,7 @@ nav button.on svg{transform:scale(1.08)}
 .sheet.on{transform:none}
 .sheet .grab{width:40px;height:5px;background:var(--card2);border-radius:3px;margin:0 auto 14px}
 .sheet h2{font-size:32px;font-weight:500;letter-spacing:-.04em;line-height:1.1;margin:0;overflow-wrap:break-word}
-.sheet p.k{margin:0 0 14px;font-size:19px;overflow-wrap:break-word}.sheet p.k small{display:block;color:var(--muted);font-size:14px}
+.sheet p.k{margin:0 0 14px;font-size:19px;overflow-wrap:break-word}.sheet p.k.tr{font-size:15px;color:var(--ink2)}.sheet p.k small{display:block;color:var(--muted);font-size:14px}
 .wtop{display:flex;align-items:flex-start;gap:8px;margin-bottom:18px}.wtop h2{flex:1;padding-top:3px}.wtop .icon{background:var(--bg2);border-radius:50%}.wtop .on{color:#f0c35a}.wtop .on svg{fill:currentColor}
 .row{display:flex;gap:8px;align-items:center}
 .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -306,7 +312,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=24">
+<link rel="stylesheet" href="trip/trip.css?v=25">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -344,7 +350,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   }
   function play(o) {
     const { box, q, mid, R, Z, D, u, ch } = o, small = q('.small'); let gone = false, tm = 0;
-    const a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t, duration: d, easing, fill });
+    const F = .8, a = (e, k, t, d, easing = 'linear', fill = 'both') => e.animate(k, { delay: t * F, duration: d * F, easing, fill }); // F: the pace of the whole opening
     const end = () => { if (gone) return; gone = true; clearTimeout(tm); root.classList.remove('opening'); document.querySelectorAll('.hd .shino').forEach(e => e.style.opacity = ''); box.remove(); show = null; later.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); };
     o.end = end; box.onclick = end;
     a(q('.cat'), [{ transform: mid(Z) }, { transform: mid(Z * .91), offset: .5, easing: 'cubic-bezier(.6,0,.15,1)' }, { transform: o.rest }], 0, 1250);
@@ -353,7 +359,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     a(small, [{ opacity: 0 }, { opacity: 1 }], 1250, 1); a(q('.cat'), [{ opacity: 1 }, { opacity: 0 }], 1290, 1, 'linear', 'forwards');
     a(q('.nm'), [{ opacity: 0, transform: `translateY(${10 * u}px)` }, { opacity: 1, transform: 'none' }], 1760, 300, OUT);
     // the board: every letter turns through a few others in its own place, one after the other
-    const STEP = 58, g = q('canvas').getContext('2d'), k0 = ch * D / 1030, H = names.map((n, i) => ({ ...n, n: Math.floor(i * 1.1 + 4), t: 865 + i * 22, g: Array.from({ length: Math.floor(i * 1.1 + 4) }, () => shapes[Math.random() * shapes.length | 0]) }));
+    const STEP = 58 * F, g = q('canvas').getContext('2d'), k0 = ch * D / 1030, H = names.map((n, i) => ({ ...n, n: Math.floor(i * 1.1 + 4), t: (865 + i * 22) * F, g: Array.from({ length: Math.floor(i * 1.1 + 4) }, () => shapes[Math.random() * shapes.length | 0]) }));
     const board = t => { let busy = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.fillStyle = '#f4f1ea';
       for (const l of H) { const v = (t - l.t) / STEP, k = Math.floor(v); if (v < 0) { busy = true; continue; }
         const turning = k < l.n, c = Math.min(1, (v - l.n) / 2.2), sy = turning ? Math.sin(Math.PI * ((v - k) * .85 + .15)) : 1 - (1 - c) ** 4; if (turning || c < 1) busy = true;
@@ -365,9 +371,9 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
       if (gone) return; const to = document.querySelector('.screen:not([hidden]) .hd .shino'), h = to && to.offsetParent && to.getBoundingClientRect(), near = h && h.width && h.top > -40;
       if (near) { to.style.opacity = 0; a(small, [{ transform: o.place }, { transform: `translate(${h.left}px,${h.top}px) scale(${h.width / R})` }], 0, 440, 'cubic-bezier(.5,0,.15,1)'); } else a(small, [{ opacity: 1 }, { opacity: 0 }], 0, 260, 'linear', 'forwards');
       a(q('.bg'), [{ opacity: 1 }, { opacity: 0 }], 40, 320); for (const e of [q('canvas'), q('.nm')]) a(e, [{ opacity: 1 }, { opacity: 0 }], 0, 200, 'linear', 'forwards');
-      tm = setTimeout(end, near ? 450 : 370);
+      tm = setTimeout(end, (near ? 450 : 370) * F);
     };
-    tm = setTimeout(() => { root.classList.remove('opening'); tm = setTimeout(leave, 300); }, 2050); // the screen behind is drawn while nothing moves
+    tm = setTimeout(() => { root.classList.remove('opening'); tm = setTimeout(leave, 200); }, 2050 * F); // the screen behind is drawn while nothing moves
   }
   function opening() { // cold start: stand still until the app has loaded, then play
     try { const t = +sessionStorage.getItem(SKIP); sessionStorage.removeItem(SKIP); if (Date.now() - t < 10000) { const b = document.getElementById('boot'); if (b) b.remove(); return; } } catch (e) {}
@@ -411,6 +417,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
       <input id="q" type="search" placeholder="Search French, English or Türkçe" autocomplete="off">
     </div>
     <div class="chips" id="chips"></div>
+    <div class="lbar" id="listBar" hidden><button class="btn sm" id="lbGo">Practise this list</button><button class="btn soft sm" id="lbNot"></button><button class="btn soft sm" id="lbEdit">Edit</button></div>
     <div class="list" id="list"></div>
     <div class="sig"><b>Defterim</b> · made by yid · est. 2026<br><span class="ver"></span></div>
   </section>
@@ -426,7 +433,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
       <div class="prog"><i id="cBar"></i></div>
     <div class="stage" id="stage">
       <div class="flash" id="flash">
-        <div class="stamp yes">Got it</div><div class="stamp no">Again</div>
+        <div class="stamp yes">Learned</div><div class="stamp no">Not learned</div>
         <div class="in">
           <div class="face front"><span class="lab" id="labF"></span><button class="icon say" data-say aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><div class="big" id="fFront"></div><div class="hint">Tap to flip</div></div>
           <div class="face back"><span class="lab" id="labB"></span><button class="icon say" data-say aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><div class="big" id="fBack"></div><div class="sub" id="fEx"></div></div>
@@ -434,11 +441,12 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
       </div>
     </div>
       <div class="grade" id="grade">
-        <button class="g0" data-g="0" aria-label="Didn't know"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button class="g0" data-g="0" aria-label="Not learned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <button data-g="flip" aria-label="Flip the card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button>
-        <button class="g1" data-g="1" aria-label="Got it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>
+        <button class="g1" data-g="1" aria-label="Learned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>
       </div>
     </div>
+    <div class="glab" id="gLab" aria-hidden="true"><span>Not learned</span><span></span><span>Learned</span></div>
     <div id="p-quiz" hidden>
       <div class="cnt"><span id="qCount"></span><button class="icon" id="qRestart" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
     <div class="prog"><i id="qBar"></i></div>
@@ -577,13 +585,27 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   <label class="field">Note (optional)</label>
   <input id="eNote" placeholder="masculine, informal, tip…">
   <label class="field">List</label>
-  <input id="eList" list="listNames" placeholder="General">
-  <datalist id="listNames"></datalist>
+  <input id="eList" autocomplete="off" placeholder="General, or a new name">
+  <div class="lsugg" id="listNames"></div>
   <div class="row" style="margin-top:20px">
     <button class="btn danger" id="eDel" type="button" style="padding:0 6px">Delete</button>
     <div style="flex:1"></div>
     <button class="btn soft sm" id="eCancel" type="button">Cancel</button>
     <button class="btn sm" id="eSave" type="button">Save</button>
+  </div>
+</div>
+<div class="sheet" id="lsheet">
+  <div class="grab"></div>
+  <h2 id="lTitle">New list.</h2>
+  <label class="field" for="lName">Name</label>
+  <input id="lName" autocomplete="off" placeholder="e.g. Politics">
+  <label class="field" id="lCount">Words in this list</label>
+  <input id="lFind" type="search" autocomplete="off" placeholder="Find a word">
+  <div id="lWords"></div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn danger" id="lDel" type="button" style="padding:0 6px">Delete list</button><div style="flex:1"></div>
+    <button class="btn soft sm" id="lCancel" type="button">Cancel</button>
+    <button class="btn sm" id="lSave" type="button">Create</button>
   </div>
 </div>
 <div class="sheet" id="word"><div class="grab"></div><div id="wBody"></div></div>
@@ -592,6 +614,8 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   <h2>What to practise</h2>
   <div class="label">List</div>
   <div class="pick" id="pick"></div>
+  <div class="label">Which words</div>
+  <div class="seg3" id="part"><button data-v="">All</button><button data-v="not">Not learned</button><button data-v="known">Learned</button></div>
   <div class="label">Show me first</div>
   <div class="dir">
     <div class="lang" id="dirA">French<small>then 🇬🇧 English + 🇹🇷 Türkçe</small></div>
@@ -604,14 +628,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=24"></script>
-<script src="lessons.js?v=24"></script>
-<script src="learn.js?v=24"></script>
-<script src="trip/course.js?v=24"></script>
-<script src="trip/words.js?v=24"></script>
-<script src="trip/art.js?v=24"></script>
-<script src="trip/sounds.js?v=24"></script>
-<script src="trip/trip.js?v=24"></script>
+<script src="voice/engine.js?v=25"></script>
+<script src="lessons.js?v=25"></script>
+<script src="learn.js?v=25"></script>
+<script src="trip/course.js?v=25"></script>
+<script src="trip/words.js?v=25"></script>
+<script src="trip/art.js?v=25"></script>
+<script src="trip/sounds.js?v=25"></script>
+<script src="trip/trip.js?v=25"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -624,7 +648,7 @@ const haptic = () => navigator.vibrate && navigator.vibrate(8);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'");
 const LEARNED = 3;
-const isLearned = w => (w.level || 0) >= LEARNED;
+const isLearned = w => w.known === 1, notLearned = w => w.known === 0; // your own choice, never the app's: known is 1, 0, or missing when you have not chosen yet
 // ---------- the right day: each time you know a word it comes back later, each miss brings it back soon ----------
 const GAPS = [1, 1, 3, 7, 16, 35, 70]; // days until the next look, by level (0-6)
 const SESSION = 20; // most words in one round of "Today"
@@ -667,7 +691,7 @@ function stampChanges() {
 function save() { stampChanges(); localStorage.setItem(KEY, JSON.stringify(db)); renderStats(); cloudDirty(); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 const listOf = w => w.list || 'General';
-const listsOf = () => [...new Set(db.words.map(listOf))].sort((a, b) => a.localeCompare(b));
+const listsOf = () => [...new Set([...db.words.map(listOf), ...(db.settings.lists || [])])].sort((a, b) => a.localeCompare(b));
 
 const SEED = [
   ['avoir besoin de', 'to need', "J'ai besoin de toi.", '-e ihtiyacı olmak'],
@@ -691,6 +715,12 @@ if (!localStorage.getItem(KEY)) {
   });
   db.words.forEach(w => { if (w.list === 'Kalıplar') w.list = 'Phrases'; if (w.list === 'Genel') w.list = 'General'; });
   db.settings.v2 = db.settings.v3 = true; save();
+}
+if (!db.settings.v4) { // before version 25 a word counted as learned by its level: keep those, from now on you choose. Not a change made by you, so nothing newer on another device is overwritten
+  db.words.forEach(w => { if (w.known === undefined && (w.level || 0) >= LEARNED) w.known = 1; }); db.settings.v4 = true; snap(); localStorage.setItem(KEY, JSON.stringify(db));
+}
+function choose(w, on) { // learned or not: also moves its next day, so a word you do not know yet comes back today
+  w.known = on ? 1 : 0; w.level = on ? Math.max(LEARNED, w.level || 0) : 0; w.due = on ? dayFromNow(GAPS[w.level]) : 0; save(); haptic();
 }
 const hasL = (w, l) => !!(w[l] && w[l].trim());
 const meanText = w => [w.en, w.tr].filter(Boolean).join(' / ');
@@ -825,6 +855,7 @@ function goTab(t) {
   $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
   closeSheet(); trip.quiet();
   show(t); placeNav();
+  if (t === 'words') renderList(); // levels and hard words may have changed in practice
   if (t === 'practice') practice(true);
   if (t === 'learn') learn.home(true);
 }
@@ -844,17 +875,19 @@ function renderStats() {
   const n = Math.min(SESSION, db.words.filter(isDue).length), c = $('#cta'); c.hidden = !db.words.length; c.classList.toggle('off', !n);
   c.firstElementChild.textContent = n ? `Practise ${n} ${n === 1 ? 'card' : 'cards'} today` : 'Done for today. ' + nextLook();
 }
-$('#cta').onclick = () => { haptic(); pickList = '__today'; pKind = 'cards'; goTab('practice'); };
+$('#cta').onclick = () => { haptic(); pickList = '__today'; part = ''; pKind = 'cards'; goTab('practice'); };
 
 // ---------- words list ----------
 let filter = 'All';
+const SMART = { 'Not learned': notLearned, 'Learned': isLearned, '★ Starred': w => w.star }, mineList = () => filter !== 'All' && !SMART[filter];
 function renderChips() {
-  const names = ['All', '★ Starred', ...listsOf()];
+  const names = ['All', ...Object.keys(SMART), ...listsOf()];
   if (!names.includes(filter)) filter = 'All';
-  const cnt = n => n === 'All' ? db.words.length : n === '★ Starred' ? db.words.filter(w => w.star).length : db.words.filter(w => listOf(w) === n).length;
-  $('#chips').innerHTML = names.map(n => `<button class="chip ${n === filter ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}<small>${cnt(n)}</small></button>`).join('');
+  const cnt = n => n === 'All' ? db.words.length : SMART[n] ? db.words.filter(SMART[n]).length : db.words.filter(w => listOf(w) === n).length;
+  $('#chips').innerHTML = names.map(n => `<button class="chip ${n === filter ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}<small>${cnt(n)}</small></button>${n === 'All' ? '<button class="chip new" data-new>+ New list</button>' : ''}`).join('');
+  $('#listBar').hidden = filter === 'All'; $('#lbEdit').hidden = !mineList(); $('#lbGo').textContent = mineList() ? 'Practise all' : 'Practise these'; { const n = mineList() ? db.words.filter(w => listOf(w) === filter && notLearned(w)).length : 0; $('#lbNot').hidden = !n; $('#lbNot').textContent = `Not learned ${n}`; }
 }
-$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.n; haptic(); renderList(); } });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; haptic(); if ('new' in b.dataset) return openList(null); filter = b.dataset.n; renderList(); });
 $('#q').addEventListener('input', () => renderList());
 const SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
@@ -862,22 +895,21 @@ function renderList() {
   renderChips();
   const q = norm($('#q').value.trim());
   let ws = db.words.slice();
-  if (filter === '★ Starred') ws = ws.filter(w => w.star); else if (filter !== 'All') ws = ws.filter(w => listOf(w) === filter);
+  if (SMART[filter]) ws = ws.filter(SMART[filter]); else if (filter !== 'All') ws = ws.filter(w => listOf(w) === filter);
   if (q) ws = ws.filter(w => norm([w.fr, w.en, w.tr, w.ex, w.note].join(' ')).includes(q));
   ws.sort((a, b) => b.created - a.created);
   if (!db.words.length) { $('#list').innerHTML = `<div class="empty"><div class="big">${Shino()}</div><p>Your notebook is empty.<br>Tap <b>+</b> to add your first word.</p></div>`; return; }
-  if (!ws.length) { $('#list').innerHTML = `<div class="empty"><p>Nothing found.</p></div>`; return; }
+  if (!ws.length) { $('#list').innerHTML = `<div class="empty"><p>${q ? 'Nothing found.' : filter === 'Learned' ? 'Tap the circle beside a word when you have learned it.' : filter === 'Not learned' ? 'Words you mark as not learned gather here.' : filter === '★ Starred' ? 'No starred words yet.' : 'This list is empty.<br>Tap <b>Edit</b> to choose words, or <b>+</b> to add one.'}</p></div>`; return; }
   $('#list').innerHTML = ws.map(w => `
     <div class="sw" data-id="${esc(w.id)}"><div class="bins"><button data-act="star" tabindex="-1">${w.star ? 'Unstar' : 'Star'}</button><button class="del" data-act="del" tabindex="-1">Delete</button></div><div class="item">
       <div class="txt" data-act="open" role="button" tabindex="0">
         <div class="fr">${esc(w.fr)}${w.star ? '<i>★</i>' : ''}</div>
         ${hasL(w, 'en') ? `<div class="mean">${esc(w.en)}</div>` : ''}${hasL(w, 'tr') ? `<div class="mean">${esc(w.tr)}</div>` : ''}
       </div>
-      ${levelDots(w)}
+      <button class="icon kn ${isLearned(w) ? 'y' : notLearned(w) ? 'n' : ''}" data-act="known" aria-label="${isLearned(w) ? 'Learned. Tap for not learned' : 'Tap when learned'}"><i>${isLearned(w) ? '✓' : notLearned(w) ? '✕' : ''}</i></button>
       <button class="icon" data-act="say" aria-label="Listen">${SPEAK}</button>
     </div></div>`).join('');
 }
-const levelDots = w => `<span class="dots" role="img" aria-label="${isLearned(w) ? 'learned' : `level ${w.level || 0} of ${LEARNED}`}">${[0, 1, 2].map(i => `<i class="${i < (w.level || 0) ? 'f' : ''}"></i>`).join('')}</span>`;
 $('#list').addEventListener('click', e => {
   if (swipedJust) { swipedJust = false; return; }
   const el = e.target.closest('[data-act]');
@@ -886,6 +918,7 @@ $('#list').addEventListener('click', e => {
   const row = el.closest('.sw'), w = db.words.find(x => x.id === row.dataset.id); if (!w) return;
   if (el.dataset.act === 'del') { removeWord(w, row); return; }
   if (el.dataset.act === 'say') say(w.fr);
+  else if (el.dataset.act === 'known') { choose(w, !isLearned(w)); toast(isLearned(w) ? 'Learned ✓' : 'Not learned yet'); renderList(); }
   else if (el.dataset.act === 'star') { w.star = !w.star; openRow = null; save(); haptic(); renderList(); }
   else openWord(w);
 });
@@ -893,11 +926,11 @@ $('#list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
 
 // ---------- one word, up close ----------
 function openWord(w) {
-  const line = (n, t) => t && t.trim() ? `<p class="k"><small>${n}</small>${esc(t)}</p>` : '';
+  const line = (n, t, c = '') => t && t.trim() ? `<p class="k ${c}"><small>${n}</small>${esc(t)}</p>` : '';
   const draw = () => {
     $('#wBody').innerHTML = `<div class="wtop"><h2>${esc(w.fr)}</h2><button class="icon ${w.star ? 'on' : ''}" data-w="star" aria-label="Star">${STAR}</button><button class="icon" data-w="say" aria-label="Listen">${SPEAK}</button></div>
-      ${line('English', w.en)}${line('Türkçe', w.tr)}${line('Example', w.ex)}${line('Note', w.note)}${line('List', listOf(w))}
-      <button class="btn block ${isLearned(w) ? 'soft' : ''}" data-w="learn">${isLearned(w) ? 'Learned ✓ Practise it again' : 'I know this word'}</button>
+      ${line('English', w.en)}${line('Türkçe', w.tr, hasL(w, 'en') ? 'tr' : '')}${line('Example', w.ex)}${line('Note', w.note)}${line('List', listOf(w))}
+      <div class="seg3 kseg"><button data-w="nolearn" class="${notLearned(w) ? 'on n' : ''}">✕ Not learned</button><button data-w="learn" class="${isLearned(w) ? 'on y' : ''}">✓ Learned</button></div>
       <div class="row" style="margin-top:8px"><button class="btn soft" style="flex:1" data-w="edit">Edit</button><button class="btn danger" style="flex:1;height:54px" data-w="del">Delete</button></div>`;
   };
   draw(); openUp('#word'); haptic();
@@ -908,7 +941,7 @@ function openWord(w) {
     if (a === 'edit') { closeSheet(); return openSheet(w); }
     if (a === 'del') { closeSheet(); return removeWord(w); }
     if (a === 'star') w.star = !w.star;
-    if (a === 'learn') { const on = !isLearned(w); w.level = on ? Math.max(LEARNED, w.level || 0) : 0; w.due = on ? dayFromNow(GAPS[w.level]) : 0; toast(on ? 'Marked as learned' : 'Back to practice'); }
+    if (a === 'learn' || a === 'nolearn') { choose(w, a === 'learn'); draw(); return renderList(); }
     save(); haptic(); draw(); renderList();
   };
 }
@@ -936,12 +969,47 @@ function openSheet(w) {
   $('#shTitle').textContent = w ? 'Edit.' : 'New word.';
   $('#eFr').value = w ? w.fr : ''; $('#eEn').value = w ? (w.en || '') : ''; $('#eTr').value = w ? (w.tr || '') : '';
   $('#eEx').value = w ? (w.ex || '') : ''; $('#eNote').value = w ? (w.note || '') : '';
-  $('#eList').value = w ? listOf(w) : (filter !== 'All' && filter !== '★ Starred' ? filter : (localStorage.getItem('lastList') || ''));
-  $('#listNames').innerHTML = listsOf().map(n => `<option value="${esc(n)}">`).join('');
+  $('#eList').value = w ? listOf(w) : (mineList() ? filter : (localStorage.getItem('lastList') || ''));
+  $('#listNames').innerHTML = listsOf().map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join(''); markList();
   $('#eDel').style.visibility = w ? 'visible' : 'hidden';
   openUp('#sheet');
   if (!w) setTimeout(() => $('#eFr').focus(), 300);
 }
+const markList = () => $$('#listNames .chip').forEach(b => b.classList.toggle('on', b.dataset.n === ($('#eList').value.trim() || 'General')));
+$('#eList').addEventListener('input', markList);
+$('#listNames').onclick = e => { const b = e.target.closest('.chip'); if (b) { $('#eList').value = b.dataset.n; haptic(); markList(); } };
+// ---------- your own lists: a name and the words you choose. A word sits in one list at a time ----------
+let listEd = null; // { was: name or null, on: ids }
+function openList(name) {
+  listEd = { was: name, on: new Set(name ? db.words.filter(w => listOf(w) === name).map(w => w.id) : []) };
+  $('#lTitle').textContent = name ? 'Edit list.' : 'New list.'; $('#lSave').textContent = name ? 'Save' : 'Create'; $('#lName').value = name || ''; $('#lFind').value = ''; $('#lDel').style.visibility = name ? 'visible' : 'hidden';
+  drawList(); openUp('#lsheet'); if (!name) setTimeout(() => $('#lName').focus(), 300);
+}
+function drawList() {
+  const q = norm($('#lFind').value.trim()), ws = db.words.filter(w => !q || norm([w.fr, w.en, w.tr].join(' ')).includes(q)).sort((a, b) => b.created - a.created);
+  $('#lCount').textContent = listEd.on.size ? `${listEd.on.size} ${listEd.on.size === 1 ? 'word' : 'words'} chosen` : 'Tap the words that belong here';
+  $('#lWords').innerHTML = ws.map(w => `<button type="button" class="lst ${listEd.on.has(w.id) ? 'on' : ''}" data-id="${esc(w.id)}"><span class="nm">${esc(w.fr)}<small>${esc(w.en || w.tr)}${listOf(w) !== listEd.was ? ' · in ' + esc(listOf(w)) : ''}</small></span><span class="rd"></span></button>`).join('') || '<p style="padding:14px;margin:0;color:var(--muted)">No words found.</p>';
+}
+$('#lFind').oninput = drawList;
+$('#lWords').onclick = e => { const b = e.target.closest('.lst'); if (!b) return; const id = b.dataset.id; listEd.on.has(id) ? listEd.on.delete(id) : listEd.on.add(id); haptic(); const at = $('#lWords').scrollTop; drawList(); $('#lWords').scrollTop = at; };
+$('#lCancel').onclick = () => closeSheet();
+function keepLists(f) { db.settings.lists = [...new Set(f(db.settings.lists || []))]; }
+$('#lSave').onclick = () => {
+  const name = $('#lName').value.trim(), was = listEd.was; if (!name) return toast('Give your list a name');
+  if ((name === 'All' || SMART[name]) || name !== was && listsOf().includes(name)) return toast('That name is already used');
+  db.words.forEach(w => { if (listEd.on.has(w.id)) { if (listOf(w) !== name) w.list = name; } else if (was && listOf(w) === was) w.list = 'General'; });
+  keepLists(l => [...l.filter(n => n !== was), name]); if (pickList === was) pickList = db.settings.pick = name; if (localStorage.getItem('lastList') === was) localStorage.setItem('lastList', name);
+  filter = name; save(); closeSheet(); renderList(); haptic(); toast(was ? 'Saved' : listEd.on.size ? 'List ready ✓' : 'List ready. Add words with +');
+};
+$('#lDel').onclick = () => {
+  const n = listEd.was; if (!n || !confirm(`Delete the list "${n}"? Its words stay in your notebook, in General.`)) return;
+  db.words.forEach(w => { if (listOf(w) === n) w.list = 'General'; }); keepLists(l => l.filter(x => x !== n)); if (localStorage.getItem('lastList') === n) localStorage.removeItem('lastList');
+  filter = 'All'; save(); closeSheet(); renderList(); toast('List deleted, words kept');
+};
+$('#lbEdit').onclick = () => { haptic(); openList(filter); };
+const fromList = (list, p) => { haptic(); pickList = list; part = p; pKind = 'cards'; goTab('practice'); };
+$('#lbGo').onclick = () => filter === 'Not learned' ? fromList('__all', 'not') : filter === 'Learned' ? fromList('__all', 'known') : fromList(SMART[filter] ? '__star' : filter, '');
+$('#lbNot').onclick = () => fromList(filter, 'not');
 function closeSheet() { $$('.sheet').forEach(x => x.classList.remove('on')); $('#sheetBg').classList.remove('on'); document.activeElement && document.activeElement.blur(); }
 $('#fab').onclick = () => { haptic(); openSheet(null); };
 $('#eCancel').onclick = closeSheet; $('#sheetBg').onclick = () => { const back = $('#opt').classList.contains('on'); closeSheet(); if (back) practice(true); };
@@ -1023,23 +1091,28 @@ const FAR = r => Math.max(210, r.offsetWidth * .62); // this far to the left del
 renderTrash();
 
 // ---------- practice home ----------
+let part = ''; // which words of the chosen list: all, only the not learned, only the learned
 let pickList = db.settings.pick || '__today', frFirst = true, qLang = 'en', pKind = 'cards', hush = false; // hush: the first card stays quiet when the tab has just been opened
-function pane(n) { ['cards', 'quiz', 'done'].forEach(x => $('#p-' + x).hidden = x !== n); $$('#pMode button').forEach(b => b.classList.toggle('on', b.dataset.p === pKind)); main.scrollTop = 0; }
+function pane(n) { $('#gLab').hidden = n !== 'cards'; ['cards', 'quiz', 'done'].forEach(x => $('#p-' + x).hidden = x !== n); $$('#pMode button').forEach(b => b.classList.toggle('on', b.dataset.p === pKind)); main.scrollTop = 0; }
 function practice(quiet) { stopSession(); renderPick(); hush = !!quiet; pKind === 'quiz' ? startQuiz() : startCards(); }
 $('#pMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; haptic(); pKind = b.dataset.p; practice(true); };
 $('#pList').onclick = $('#dList').onclick = () => { haptic(); renderPick(); openUp('#opt'); };
 $('#optOk').onclick = () => { haptic(); closeSheet(); practice(true); };
 function nothing(title, text, btn, act) { mode = 'done'; $('#dEmoji').innerHTML = Shino(); $('#dTitle').textContent = title; $('#dText').textContent = text; $('#dAgain').textContent = btn; $('#dAgain').onclick = () => { haptic(); act(); }; pane('done'); setTimeout(() => shinoWink($('#dEmoji')), 500); }
-const allWords = () => { pickList = '__all'; practice(true); };
+const allWords = () => { pickList = '__all'; part = ''; practice(true); };
 $('#qLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qLang = b.dataset.l; haptic(); $$('#qLang button').forEach(x => x.classList.toggle('on', x === b)); });
-function poolFor(key) { return key === '__all' ? db.words.slice() : key === '__today' ? db.words.filter(isDue) : key === '__star' ? db.words.filter(w => w.star) : db.words.filter(w => listOf(w) === key); }
+function poolFor(key) {
+  const ws = key === '__all' ? db.words.slice() : key === '__today' ? db.words.filter(isDue) : key === '__star' ? db.words.filter(w => w.star) : db.words.filter(w => listOf(w) === key);
+  return part ? ws.filter(part === 'not' ? notLearned : isLearned) : ws;
+}
 function renderPick() {
   const opts = [['__today', 'Today'], ['__all', 'All words'], ['__star', '★ Starred'], ...listsOf().map(n => [n, n])];
   if (!opts.some(o => o[0] === pickList)) pickList = '__today';
-  $('#pList').textContent = opts.find(o => o[0] === pickList)[1]; { const n = db.words.filter(isDue).length; $('#pInfo').textContent = n ? `${n} due today` : 'Nothing due today'; }
+  $('#pList').textContent = opts.find(o => o[0] === pickList)[1] + (part ? part === 'not' ? ' ✕' : ' ✓' : ''); $$('#part button').forEach(b => b.classList.toggle('on', b.dataset.v === part)); { const n = db.words.filter(isDue).length; $('#pInfo').textContent = n ? `${n} due today` : 'Nothing due today'; }
   $('#pick').innerHTML = opts.map(([k, n]) => `<button class="lst ${k === pickList ? 'on' : ''}" data-k="${esc(k)}"><span class="nm">${esc(n)}</span><span class="ct">${poolFor(k).length}</span><span class="rd"></span></button>`).join('');
 }
 $('#pick').addEventListener('click', e => { const b = e.target.closest('.lst'); if (!b) return; pickList = b.dataset.k; db.settings.pick = pickList; save(); haptic(); renderPick(); });
+$('#part').onclick = e => { const b = e.target.closest('button'); if (b) { part = b.dataset.v; haptic(); renderPick(); } };
 $('#swap').onclick = () => {
   frFirst = !frFirst; $('#swap').classList.toggle('turn', !frFirst); haptic();
   $('#dirA').innerHTML = frFirst ? 'French<small>then 🇬🇧 English + 🇹🇷 Türkçe</small>' : 'Meanings<small>then French</small>';
@@ -1050,23 +1123,24 @@ let mode = null; // 'cards' | 'quiz' | 'done'
 let run = 0; // bumps on every start/exit so old timers from a previous round are ignored
 function stopSession() { run++; mode = null; cur = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 // flashcards
-let deck = [], di = 0, cur = null, flipped = false, seen = 0, knew = 0, total = 0;
+let marked = new Set(), deck = [], di = 0, cur = null, flipped = false, seen = 0, knew = 0, total = 0;
 // words whose day has come first (seen before, then new), the rest after
 const need = w => !isDue(w) ? 2 : w.due === undefined && !w.level ? 1 : 0;
 const byNeed = ws => shuffle(ws).sort((a, b) => need(a) - need(b) || (a.level || 0) - (b.level || 0));
 function startCards() {
   const pool = poolFor(pickList);
-  if (!pool.length) return pickList === '__today' && db.words.length ? nothing('À demain !', 'Done for today. ' + nextLook(), 'Practise all words', allWords) : db.words.length ? nothing('Nothing here yet', 'This list is empty.', 'Practise all words', allWords) : nothing('Nothing here yet', 'Add your first word and it will wait for you here.', 'Add a word', () => { goTab('words'); openSheet(null); });
+  if (!pool.length) return pickList === '__today' && !part && db.words.length ? nothing('À demain !', 'Done for today. ' + nextLook(), 'Practise all words', allWords) : db.words.length ? nothing('Nothing here yet', part === 'not' ? 'No words marked as not learned here.' : part ? 'No words marked as learned here.' : 'This list is empty.', 'Practise all words', allWords) : nothing('Nothing here yet', 'Add your first word and it will wait for you here.', 'Add a word', () => { goTab('words'); openSheet(null); });
   mode = 'cards'; run++;
   deck = byNeed(pool); if (pickList === '__today') deck = deck.slice(0, SESSION); total = deck.length;
-  di = 0; seen = 0; knew = 0;
+  di = 0; seen = 0; knew = 0; marked = new Set();
   pane('cards'); showCard();
 }
 function showCard() {
   if (di >= deck.length) return finish();
   cur = deck[di]; flipped = false;
-  const f = $('#flash'); f.style.transition = 'none'; f.style.transform = ''; f.style.opacity = '';
-  f.classList.remove('flip', 'enter'); void f.offsetWidth; f.classList.add('enter');
+  const f = $('#flash'), inn = f.querySelector('.in'); inn.style.transition = f.style.transition = 'none'; // turned back at once, so the next answer is never seen early
+  f.style.transform = ''; f.style.opacity = '';
+  f.classList.remove('flip', 'enter'); void f.offsetWidth; inn.style.transition = ''; f.classList.add('enter');
   $$('.stamp').forEach(s => s.style.opacity = 0);
   $('#labF').textContent = frFirst ? '🇫🇷 French' : 'Meaning'; $('#labB').textContent = frFirst ? 'Meaning' : '🇫🇷 French';
   const frH = esc(cur.fr), mH = `<div class="means">${meansHTML(cur)}</div>`;
@@ -1083,7 +1157,8 @@ function flip() {
 }
 function grade(ok, dir) {
   if (!cur || mode !== 'cards') return;
-  answered(cur, ok); if (ok) knew++; else deck.push(cur);
+  answered(cur, ok); if (!marked.has(cur.id)) { marked.add(cur.id); cur.known = ok ? 1 : 0; }
+  if (ok) knew++; else deck.push(cur);
   seen++; save(); haptic();
   const f = $('#flash'), d = dir ?? (ok ? 1 : -1);
   f.classList.remove('enter'); f.style.transition = 'transform .4s var(--ease), opacity .35s';
@@ -1118,6 +1193,7 @@ let heardAt = 0, qz = [], qi = 0, qScore = 0, qPool = [], qLock = false;
 function startQuiz() {
   const okLang = w => qLang === 'mix' ? (hasL(w, 'en') || hasL(w, 'tr')) : hasL(w, qLang);
   const ask = poolFor(pickList).filter(okLang);
+  if (!ask.length && part) return nothing('Nothing here yet', part === 'not' ? 'No words marked as not learned here.' : 'No words marked as learned here.', 'Practise all words', allWords);
   if (!ask.length && pickList === '__today' && db.words.length && !db.words.some(isDue)) return nothing('À demain !', 'Done for today. ' + nextLook(), 'Practise all words', allWords);
   qPool = ask.length >= 4 ? ask : db.words.filter(okLang); // borrow wrong answers from other words if needed
   if (!ask.length || qPool.length < 4) return nothing('A few more words', qLang === 'tr' ? 'A quiz needs 4 words with a Türkçe meaning.' : qLang === 'en' ? 'A quiz needs 4 words with an English meaning.' : 'A quiz needs at least 4 words.', 'Use cards', () => { pKind = 'cards'; practice(true); });
@@ -1284,12 +1360,12 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 24;
+const VERSION = 25;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 async function freshStart(msg) {
   if (msg) toast(msg);
   try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {}
-  try { for (const k of await caches.keys()) if (!k.startsWith('defterim-voice')) await caches.delete(k); } catch (e) {}
+  try { for (const k of await caches.keys()) if (/^defterim-v\d/.test(k)) await caches.delete(k); } catch (e) {}
   reloadApp();
 }
 async function checkUpdate(manual) {
