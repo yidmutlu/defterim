@@ -312,7 +312,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=27">
+<link rel="stylesheet" href="trip/trip.css?v=28">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -337,7 +337,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   const root = document.documentElement, SKIP = 'defterim.skip', OUT = 'cubic-bezier(.2,.9,.3,1)', later = [], glyph = d => new Path2D(d);
   let show = null, names = null, shapes = null;
   window.afterOpening = fn => { show ? later.push(fn) : fn(); };
-  window.reloadApp = () => afterOpening(() => { try { sessionStorage.setItem(SKIP, Date.now()); } catch (e) {} location.reload(); }); // a reload by the app itself is not a new visit
+  window.reloadApp = () => afterOpening(function go() { if (window.appBusy && appBusy()) return setTimeout(go, 1000); try { sessionStorage.setItem(SKIP, Date.now()); } catch (e) {} location.reload(); }); // a reload by the app itself is not a new visit, and never interrupts you
   function build() { // everything in place, standing still: Shino close up
     let calm = false; try { calm = JSON.parse(localStorage.getItem('defterim.v1')).settings.tripAnim === false; } catch (e) {} // the app's own Animations switch
     const box = document.getElementById('boot'); if (calm || !Element.prototype.animate) { if (box) box.remove(); return null; }
@@ -620,14 +620,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=27"></script>
-<script src="lessons.js?v=27"></script>
-<script src="learn.js?v=27"></script>
-<script src="trip/course.js?v=27"></script>
-<script src="trip/words.js?v=27"></script>
-<script src="trip/art.js?v=27"></script>
-<script src="trip/sounds.js?v=27"></script>
-<script src="trip/trip.js?v=27"></script>
+<script src="voice/engine.js?v=28"></script>
+<script src="lessons.js?v=28"></script>
+<script src="learn.js?v=28"></script>
+<script src="trip/course.js?v=28"></script>
+<script src="trip/words.js?v=28"></script>
+<script src="trip/art.js?v=28"></script>
+<script src="trip/sounds.js?v=28"></script>
+<script src="trip/trip.js?v=28"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -638,7 +638,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const haptic = () => navigator.vibrate && navigator.vibrate(8);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'");
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ı/g, 'i');
 const LEARNED = 3;
 const isLearned = w => w.known === 1, notLearned = w => w.known === 0; // your own choice, never the app's: known is 1, 0, or missing when you have not chosen yet
 // ---------- the right day: each time you know a word it comes back later, each miss brings it back soon ----------
@@ -685,6 +685,11 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 const listOf = w => w.list || 'General';
 const listsOf = () => [...new Set([...db.words.map(listOf), ...(db.settings.lists || [])])].sort((a, b) => a.localeCompare(b));
 
+function listName(typed) { // the list you mean, however you write it; '' when the name belongs to the app
+  const t = typed.trim() || 'General', all = [...listsOf(), 'General'], key = norm(t);
+  return all.find(n => n === t) || all.find(n => norm(n) === key) || (['all', 'learned', 'not learned', '★ starred'].includes(key) ? '' : t);
+}
+
 const SEED = [
   ['avoir besoin de', 'to need', "J'ai besoin de toi.", '-e ihtiyacı olmak'],
   ['avoir l’air', 'to look, to seem', 'Il a l’air fatigué.', 'gibi görünmek'],
@@ -726,8 +731,8 @@ function toast(msg, action, onAction) {
   t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), action ? 4500 : 1900);
 }
 $$('.shino').forEach(b => { b.innerHTML = Shino(); b.onclick = () => { haptic(); shinoWink(b); }; });
-const hr = new Date().getHours();
-$('#hello').textContent = hr < 5 ? 'Bonne nuit' : hr < 18 ? 'Bonjour' : 'Bonsoir';
+const greet = () => { const h = new Date().getHours(); $('#hello').textContent = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'; };
+greet();
 
 // ---------- voice (on-device voices: no internet needed) ----------
 let frVoice = null, frVoices = [];
@@ -937,12 +942,18 @@ function openWord(w) {
     save(); haptic(); draw(); renderList();
   };
 }
-function openUp(id) { $$('.sheet').forEach(x => x.classList.toggle('on', '#' + x.id === id)); $('#sheetBg').classList.add('on'); $(id).scrollTop = 0; }
+function openUp(id) { $$('.sheet').forEach(x => x.classList.toggle('on', '#' + x.id === id)); $('#sheetBg').classList.add('on'); $(id).scrollTop = 0; asOpened = formNow(); }
+let asOpened = ''; // what a form held when it was opened
+const formNow = () => $('#sheet').classList.contains('on') ? JSON.stringify(['#eFr', '#eEn', '#eTr', '#eEx', '#eNote', '#eList'].map(i => $(i).value)) : $('#lsheet').classList.contains('on') ? JSON.stringify([$('#lName').value, [...listEd.on].sort()]) : '';
+function leaveSheet() { // a tap outside or a pull down never throws away what you wrote
+  if (formNow() !== asOpened) { document.activeElement && document.activeElement.blur(); return toast('Save it, or tap Cancel'); }
+  const back = $('#opt').classList.contains('on'); closeSheet(); if (back) practice(true);
+}
 $$('.sheet').forEach(sh => { // pull a sheet down by its handle to close it
   const g = sh.querySelector('.grab'); let y0 = null; g.style.cssText = 'touch-action:none;box-sizing:content-box;background-clip:content-box;padding:10px 60px;margin:-10px auto 4px';
   g.onpointerdown = e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); sh.style.transition = 'none'; };
   g.onpointermove = e => { if (y0 !== null) sh.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; };
-  g.onpointerup = g.onpointercancel = e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; sh.style.transition = sh.style.transform = ''; if (d > 80) closeSheet(); };
+  g.onpointerup = g.onpointercancel = e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; sh.style.transition = sh.style.transform = ''; if (d > 80) leaveSheet(); };
 });
 
 // ---------- add / edit ----------
@@ -967,7 +978,7 @@ function openSheet(w) {
   openUp('#sheet');
   if (!w) setTimeout(() => $('#eFr').focus(), 300);
 }
-const markList = () => $$('#listNames .chip').forEach(b => b.classList.toggle('on', b.dataset.n === ($('#eList').value.trim() || 'General')));
+const markList = () => $$('#listNames .chip').forEach(b => b.classList.toggle('on', b.dataset.n === listName($('#eList').value)));
 $('#eList').addEventListener('input', markList);
 $('#listNames').onclick = e => { const b = e.target.closest('.chip'); if (b) { $('#eList').value = b.dataset.n; haptic(); markList(); } };
 // ---------- your own lists: a name and the words you choose. A word sits in one list at a time ----------
@@ -988,7 +999,7 @@ $('#lCancel').onclick = () => closeSheet();
 function keepLists(f) { db.settings.lists = [...new Set(f(db.settings.lists || []))]; }
 $('#lSave').onclick = () => {
   const name = $('#lName').value.trim(), was = listEd.was; if (!name) return toast('Give your list a name');
-  if ((name === 'All' || SMART[name]) || name !== was && listsOf().includes(name)) return toast('That name is already used');
+  if (name !== was && (!listName(name) || listsOf().some(n => n !== was && norm(n) === norm(name)))) return toast('That name is already used');
   db.words.forEach(w => { if (listEd.on.has(w.id)) { if (listOf(w) !== name) w.list = name; } else if (was && listOf(w) === was) w.list = 'General'; });
   keepLists(l => [...l.filter(n => n !== was), name]); if (pickList === was) pickList = db.settings.pick = name; if (localStorage.getItem('lastList') === was) localStorage.setItem('lastList', name);
   filter = name; save(); closeSheet(); renderList(); haptic(); toast(was ? 'Saved' : listEd.on.size ? 'List ready ✓' : 'List ready. Add words with +');
@@ -1004,13 +1015,13 @@ $('#lbGo').onclick = () => filter === 'Not learned' ? fromList('__all', 'not') :
 $('#lbNot').onclick = () => fromList(filter, 'not');
 function closeSheet() { $$('.sheet').forEach(x => x.classList.remove('on')); $('#sheetBg').classList.remove('on'); document.activeElement && document.activeElement.blur(); }
 $('#fab').onclick = () => { haptic(); openSheet(null); };
-$('#eCancel').onclick = closeSheet; $('#sheetBg').onclick = () => { const back = $('#opt').classList.contains('on'); closeSheet(); if (back) practice(true); };
+$('#eCancel').onclick = closeSheet; $('#sheetBg').onclick = leaveSheet;
 $('#eSay').onclick = () => say($('#eFr').value.trim());
 $('#eSave').onclick = () => {
   const fr = $('#eFr').value.trim(), en = $('#eEn').value.trim(), tr = $('#eTr').value.trim();
   if (!fr) { toast('Write the French first'); return; }
   if (!en && !tr) { toast('Add an English or Türkçe meaning'); return; }
-  const list = $('#eList').value.trim() || 'General'; localStorage.setItem('lastList', list);
+  const list = listName($('#eList').value); if (!list) { toast('Pick another list name'); return; } localStorage.setItem('lastList', list);
   const data = { fr, en, tr, ex: $('#eEx').value.trim(), note: $('#eNote').value.trim(), list }, was = !!editing;
   if (editing) Object.assign(editing, data);
   else {
@@ -1084,7 +1095,7 @@ renderTrash();
 
 // ---------- practice home ----------
 let part = ''; // which words of the chosen list: all, only the not learned, only the learned
-let pickList = db.settings.pick || '__today', frFirst = true, qLang = 'en', pKind = 'cards', hush = false; // hush: the first card stays quiet when the tab has just been opened
+let pickList = db.settings.pick || '__today', frFirst = db.settings.frFirst !== false, qLang = db.settings.qLang || 'en', pKind = 'cards', hush = false; // hush: the first card stays quiet when the tab has just been opened
 function pane(n) { $('#gLab').hidden = n !== 'cards'; ['cards', 'quiz', 'done'].forEach(x => $('#p-' + x).hidden = x !== n); $$('#pMode button').forEach(b => b.classList.toggle('on', b.dataset.p === pKind)); main.scrollTop = 0; }
 function practice(quiet) { stopSession(); renderPick(); hush = !!quiet; pKind === 'quiz' ? startQuiz() : startCards(); }
 $('#pMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; haptic(); pKind = b.dataset.p; practice(true); };
@@ -1092,7 +1103,7 @@ $('#pList').onclick = $('#dList').onclick = () => { haptic(); renderPick(); open
 $('#optOk').onclick = () => { haptic(); closeSheet(); practice(true); };
 function nothing(title, text, btn, act) { mode = 'done'; $('#dEmoji').innerHTML = Shino(); $('#dTitle').textContent = title; $('#dText').textContent = text; $('#dAgain').textContent = btn; $('#dAgain').onclick = () => { haptic(); act(); }; pane('done'); setTimeout(() => shinoWink($('#dEmoji')), 500); }
 const allWords = () => { pickList = '__all'; part = ''; practice(true); };
-$('#qLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qLang = b.dataset.l; haptic(); $$('#qLang button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#qLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; db.settings.qLang = qLang = b.dataset.l; save(); haptic(); drawAsk(); });
 function poolFor(key) {
   const ws = key === '__all' ? db.words.slice() : key === '__today' ? db.words.filter(isDue) : key === '__star' ? db.words.filter(w => w.star) : db.words.filter(w => listOf(w) === key);
   return part ? ws.filter(part === 'not' ? notLearned : isLearned) : ws;
@@ -1105,10 +1116,12 @@ function renderPick() {
 }
 $('#pick').addEventListener('click', e => { const b = e.target.closest('.lst'); if (!b) return; pickList = b.dataset.k; db.settings.pick = pickList; save(); haptic(); renderPick(); });
 $('#part').onclick = e => { const b = e.target.closest('button'); if (b) { part = b.dataset.v; haptic(); renderPick(); } };
-$('#swap').onclick = () => {
-  frFirst = !frFirst; $('#swap').classList.toggle('turn', !frFirst); haptic();
+$('#swap').onclick = () => { db.settings.frFirst = frFirst = !frFirst; save(); haptic(); drawAsk(); };
+function drawAsk() { // how you like to be asked, remembered
+  $$('#qLang button').forEach(x => x.classList.toggle('on', x.dataset.l === qLang)); $('#swap').classList.toggle('turn', !frFirst);
   $('#dirA').innerHTML = frFirst ? 'French<small>then 🇬🇧 English + 🇹🇷 Türkçe</small>' : 'Meanings<small>then French</small>';
-};
+}
+drawAsk();
 
 // ---------- session ----------
 let mode = null; // 'cards' | 'quiz' | 'done'
@@ -1256,16 +1269,16 @@ function confetti() {
 
 // ---------- more ----------
 $('#bulkGo').onclick = () => {
-  const list = $('#bulkList').value.trim() || 'General'; let n = 0, skip = 0;
+  const list = listName($('#bulkList').value), bad = []; let n = 0, skip = 0; if (!list) return toast('Pick another list name');
   $('#bulk').value.split('\n').forEach((line, i) => {
     const m = line.split(/\s*(?:=|\t|;| - | – )\s*/);
-    if (m.length < 2 || !m[0].trim() || !m[1].trim()) { if (line.trim()) skip++; return; }
+    if (m.length < 2 || !m[0].trim() || !m[1].trim()) { if (line.trim()) bad.push(line); return; }
     const fr = m[0].trim(), en = (m[1] || '').trim(), tr = m.slice(2).join(', ').trim(), nw = { fr, en, tr };
     if (db.words.some(w => sameWord(w, nw))) { skip++; return; }
     db.words.push({ id: uid() + i, fr, en, tr, ex: '', note: '', list, level: 0, star: false, created: Date.now() + i }); n++;
   });
-  save(); renderList(); $('#bulk').value = '';
-  toast(`${n} added` + (skip ? `, ${skip} skipped` : ''));
+  save(); renderList(); $('#bulk').value = bad.join('\n'); // lines it could not read stay, to be corrected
+  toast(`${n} added` + (skip ? `, ${skip} already there` : '') + (bad.length ? `, ${bad.length} to correct` : ''));
 };
 $('#exp').onclick = async () => {
   const name = `defterim-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1352,9 +1365,12 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 27;
+const VERSION = 28;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
+window.appBusy = () => !!document.querySelector('.sheet.on') || !$('#tl').hidden || !$('#s-lesson').hidden || vDownloading || !!($('#bulk').value.trim() || $('#cbToken').value) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
+  || mode === 'cards' && seen > 0 || mode === 'quiz' && (qi > 0 || qLock); // typing, a lesson, a round: an update waits for these
 async function freshStart(msg) {
+  while (appBusy()) await new Promise(r => setTimeout(r, 1000));
   if (msg) toast(msg);
   try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch (e) {}
   try { for (const k of await caches.keys()) if (/^defterim-v\d/.test(k)) await caches.delete(k); } catch (e) {}
@@ -1372,6 +1388,11 @@ async function checkUpdate(manual) {
   } catch (e) { if (manual) toast("You're offline, try again later"); }
 }
 $('#upd').onclick = () => checkUpdate(true);
+let today = dayFromNow(0);
+document.addEventListener('visibilitychange', () => { // the app may have waited behind since yesterday
+  if (document.hidden) return; const newDay = today !== dayFromNow(0); today = dayFromNow(0);
+  greet(); renderStats(); if (!$('#s-practice').hidden) newDay && mode === 'done' ? practice(true) : renderPick();
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) afterOpening(() => setTimeout(() => { checkUpdate(); cloudSync(); }, 400)); });
 
 // ---------- cloud backup (private GitHub repo) ----------
