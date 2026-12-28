@@ -5,6 +5,7 @@ window.Learn = app => {
   const KINDS = [['words', 'Words'], ['phrases', 'Phrases'], ['dialogues', 'Dialogues'], ['verbs', 'Verbs'], ['grammar', 'Grammar']];
   const ROUNDS = { words: 3, phrases: 3, dialogues: 1, verbs: 6, grammar: 1 };
   const SECTIONS = { 'Greetings': 'First words', 'Connecting ideas': 'Everyday life', 'In town': 'Out and about', 'Sport': 'Free time and school', 'Jobs': 'Work and the world' };
+  const mark = t => esc(nb(t)).replace(/\{(.+?)\}/g, (_, x) => `<button type="button" class="hear" data-fr="${x}">${x}</button>`); // {French} in a note can be tapped and heard
   const nb = s => s.replace(/ ([?!:;»])/g, '\u00a0$1'); // French keeps ? and ! on the same line as the word
   const rows = t => t.split('\n').map(l => l.split('|').map(nb));
   const UNITS = [];
@@ -101,7 +102,7 @@ window.Learn = app => {
     if (u.kind === 'dialogues') {
       const ls = rows(u.text), long = f => (f.match(/\p{L}+/gu) || []).sort((a, b) => b.length - a.length)[0];
       const gaps = ls.map(([who, f, en]) => ({ who, f, en, w: long(f) })).filter(g => g.w.length > 3);
-      const qs = [...rows(u.more).map(([q, ok, a, b]) => ({ ask: 'About the dialogue', q, ov: o => o, opts: shuffle([ok, a, b]), ans: ok, full: ok })),
+      const qs = [...rows(u.more).map(([q, ok, a, b]) => ({ ask: 'About the dialogue', q, say: q, ov: o => o, opts: shuffle([ok, a, b]), ans: ok, full: ok })),
         ...shuffle(gaps).slice(0, 5).map(g => ({ ask: `Complete what ${g.who} says`, q: g.f.replace(g.w, '___'), ov: o => g.f.replace(g.w, o), hint: g.en, after: g.f, full: `${g.f} = ${g.en}`, ...choice(g, gaps, x => x.w.toLowerCase()) }))];
       return begin(u, `<p class="lede">Tap a line to hear it and see what it means.</p>${ls.map(([who, f, en]) => `<button class="lnl" data-say="${esc(f)}"><small>${esc(who)}</small><b>${esc(f)}</b><span>${esc(en)}</span></button>`).join('')}`, qs);
     }
@@ -109,7 +110,7 @@ window.Learn = app => {
       const vs = rows(u.text).map(([inf, en, f, pp, aux]) => ({ inf, en, f: f.split(','), pp, aux }));
       return verbRound(u, vs, round_ ?? Math.min(done(u), 5));
     }
-    begin(u, `<div class="lnn">${u.text.split('\n').map(p => `<p>${esc(nb(p))}</p>`).join('')}</div>`,
+    begin(u, `<div class="lnn">${u.text.split('\n').map(p => `<p>${mark(p)}</p>`).join('')}</div>`,
       shuffle(rows(u.more)).map(([q, ok, a, b]) => ({ ask: 'Complete the sentence', q, ov: o => fill(q, o), opts: shuffle([ok, a, b]), ans: ok, after: fill(q, ok), full: fill(q, ok) })));
   }
 
@@ -146,7 +147,7 @@ window.Learn = app => {
     if (ok) { if (!c.again) right++; } else queue.push({ ...c, again: true, opts: c.opts && shuffle(c.opts) }); // a miss comes back at the end
     $$('#lsBody .opt').forEach(b => { const v = c.opts[b.dataset.o]; if (v === c.ans) { b.classList.add('ok'); b.querySelector('.dot').textContent = '✓'; } else if (v === given) { b.classList.add('bad'); b.querySelector('.dot').textContent = '✕'; } });
     $$('#lsBody [data-check]').forEach(b => b.remove()); if (c.type) { $('#lsType').blur(); $('#lsType').readOnly = true; $('#lsAcc').remove(); }
-    $('#lsFb').innerHTML = `<div class="lnfb ${ok ? 'ok' : 'bad'}"><b>${ok ? slip ? 'Almost, check the spelling' : accent ? 'Right, watch the accents' : 'Right' : 'Not quite'}</b><span>${esc(c.full)}</span></div><button class="btn block" data-next>Continue</button>`;
+    $('#lsFb').innerHTML = `<div class="lnfb ${ok ? 'ok' : 'bad'}"><b>${ok ? slip ? 'Almost, check the spelling' : accent ? 'Right, watch the accents' : 'Right' : 'Not quite'}</b><span class="exs"><span>${esc(c.full)}</span><button class="icon" data-say="${esc(c.after || c.say || c.ans)}" aria-label="Listen again">${SPEAK}</button></span></div><button class="btn block" data-next>Continue</button>`;
     $('#lsFb').scrollIntoView({ block: 'end' }); haptic();
     $$('#lsBody .optw [hidden]').forEach(b => { b.hidden = false; });
     if (c.after) say(c.after);
@@ -158,7 +159,7 @@ window.Learn = app => {
     app.points(10);
     $('#lsBar').style.width = '100%'; $('#lsCount').textContent = u.name;
     const next = u.id && (done(u) < u.rounds ? u : UNITS.find(x => x.kind === u.kind && x.n === u.n + 1));
-    $('#lsBody').innerHTML = `<div class="done"><div class="big">${p >= .9 ? '🏆' : p >= .6 ? '👏' : '💪'}</div><h2>${p >= .9 ? 'Bravo !' : p >= .6 ? 'Pas mal !' : 'Courage !'}</h2><p>${right} of ${first} right on the first try.</p>${next ? `<button class="btn block" data-unit="${next.id}">Next: ${esc(next.name)}${next === u ? `, part ${done(u) + 1}` : ''}</button>` : ''}<button class="btn block soft" data-home>Back to lessons</button></div>`;
+    $('#lsBody').innerHTML = `<div class="done"><div class="big">${p >= .9 ? '🏆' : p >= .6 ? '👏' : '💪'}</div><h2>${app.hear(p >= .9 ? 'Bravo !' : p >= .6 ? 'Pas mal !' : 'Courage !')}</h2><p>${right} of ${first} right on the first try.</p>${next ? `<button class="btn block" data-unit="${next.id}">Next: ${esc(next.name)}${next === u ? `, part ${done(u) + 1}` : ''}</button>` : ''}<button class="btn block soft" data-home>Back to lessons</button></div>`;
     $('#main').scrollTop = 0; if (p >= .7) confetti();
   }
   function goHome() { haptic(); app.quiet(); home(); show('learn'); }
@@ -182,5 +183,6 @@ window.Learn = app => {
     $$('#lsTiles button').forEach(b => b.classList.toggle('used', picked.includes(+b.dataset.t)));
     $('#lsLine').innerHTML = picked.map(i => `<button data-t="${i}">${esc(queue[at].tiles[i])}</button>`).join('');
   }
-  return { home };
+  const allVerbs = () => window.LESSONS.verbs.flatMap(u => rows(u[1])).map(([inf, en, f, pp, aux]) => { const v = { inf, en, f: f.split(','), pp, aux }; return { inf, en, forms: [...new Set([...[0, 2, 3, 4, 5].flatMap(t => forms(v, t)), pp])] }; });
+  return { home, allVerbs };
 };

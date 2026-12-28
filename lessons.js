@@ -1455,7 +1455,7 @@ se souvenir|to remember|souviens,souviens,souvient,souvenons,souvenez,souviennen
 // note, then: sentence with ___ | right | wrong | wrong
 grammar: [
 ['Un, une, des', `Every French noun has a gender. Masculine nouns take un, feminine nouns take une, and the plural takes des.
-un livre: a book · une table: a table · des livres: books
+{un livre}: a book · {une table}: a table · {des livres}: books
 The gender is often impossible to guess, so learn each word with un or une. A clue: words in -tion and -té are usually feminine, words in -age and -ment usually masculine.`, `J’ai ___ frère.|un|une|des
 C’est ___ maison.|une|un|des
 Il y a ___ livres sur la table.|des|un|une
@@ -1463,174 +1463,174 @@ Elle pose ___ question.|une|un|des
 Nous cherchons ___ appartement.|un|une|des
 Il achète ___ pommes.|des|une|un`],
 ['Le, la, l’, les', `For something specific: le for masculine, la for feminine, les for plural. A singular noun that starts with a vowel or a silent h takes l’.
-le soleil · la mer · l’école · les enfants
-Also use them to say what you like in general: J’aime le café.`, `Ferme ___ porte.|la|le|les
+{le soleil} · {la mer} · {l’école} · {les enfants}
+Also use them to say what you like in general: {J’aime le café}.`, `Ferme ___ porte.|la|le|les
 ___ enfants jouent dehors.|Les|Le|La
 J’aime ___ chocolat.|le|la|les
 Elle va à ___ école.|l’|la|le
 ___ soleil brille.|Le|La|Les
 Où est ___ hôpital ?|l’|le|la`],
 ['Not: ne … pas', `To make a sentence negative, put ne before the verb and pas after it. Before a vowel, ne becomes n’.
-Je parle. → Je ne parle pas. · J’aime. → Je n’aime pas.
-After a negative, un, une and des usually become de: J’ai un chien. → Je n’ai pas de chien. In everyday speech, ne is often dropped.`, `Je ___ comprends pas.|ne|n’|non
+{Je parle}. → {Je ne parle pas}. · {J’aime}. → {Je n’aime pas}.
+After a negative, un, une and des usually become de: {J’ai un chien}. → {Je n’ai pas de chien}. In everyday speech, ne is often dropped.`, `Je ___ comprends pas.|ne|n’|non
 Il n’aime ___ le poisson.|pas|ne|non
 Elle ___ habite pas ici.|n’|ne|pas
 Je n’ai pas ___ voiture.|de|une|la
 Nous ___ travaillons pas le dimanche.|ne|n’|pas
 Tu n’as pas ___ argent ?|d’|un|des`],
 ['Du, de la, des', `For some of something you don’t count: du for masculine, de la for feminine, de l’ before a vowel, des for plural.
-du pain · de la viande · de l’eau · des pâtes
-After words of quantity such as beaucoup, un peu and assez, use only de: beaucoup de pain.`, `Je mange ___ pain.|du|de la|des
+{du pain} · {de la viande} · {de l’eau} · {des pâtes}
+After words of quantity such as beaucoup, un peu and assez, use only de: {beaucoup de pain}.`, `Je mange ___ pain.|du|de la|des
 Elle boit ___ eau.|de l’|du|de la
 Il veut ___ viande.|de la|du|de l’
 J’ai beaucoup ___ travail.|de|du|des
 On achète ___ fromage.|du|de la|des
 Tu veux un peu ___ lait ?|de|du|des`],
 ['Au, à la, aux and du', `À and de join up with le and les: à + le = au, à + les = aux, de + le = du, de + les = des. They don’t join with la or l’.
-Je vais au marché. · Je vais à la plage. · Je parle aux enfants. · Je viens du bureau.`, `Je vais ___ cinéma.|au|à la|aux
+{Je vais au marché}. · {Je vais à la plage}. · {Je parle aux enfants}. · {Je viens du bureau}.`, `Je vais ___ cinéma.|au|à la|aux
 Elle est ___ gare.|à la|au|aux
 Il parle ___ élèves.|aux|au|à la
 Nous sortons ___ restaurant.|du|de la|des
 Tu vas ___ école ?|à l’|au|à la
 Il revient ___ plage.|de la|du|des`],
 ['Agreement', `Adjectives agree with the noun. Usually add -e for feminine and -s for plural.
-un petit chat · une petite table · des petits chats · des petites tables
-Some are irregular: beau → belle, nouveau → nouvelle, blanc → blanche, vieux → vieille. Colours go after the noun: une robe verte.`, `une ___ maison|grande|grand|grands
+{un petit chat} · {une petite table} · {des petits chats} · {des petites tables}
+Some are irregular: {beau} → {belle}, {nouveau} → {nouvelle}, {blanc} → {blanche}, {vieux} → {vieille}. Colours go after the noun: {une robe verte}.`, `une ___ maison|grande|grand|grands
 des chats ___|noirs|noir|noire
 une robe ___|blanche|blanc|blancs
 un ___ livre|petit|petite|petits
 une ___ voiture|nouvelle|nouveau|nouveaux
 Elles sont ___.|contentes|content|contents`],
 ['Mon, ma, mes', `The word for my agrees with the thing owned, not with the owner. Mon for masculine, ma for feminine, mes for plural.
-mon père · ma mère · mes parents
-Your: ton, ta, tes. His or her: son, sa, ses. Before a feminine noun starting with a vowel, use mon: mon amie. Our: notre, nos. Your (formal or plural): votre, vos.`, `C’est ___ mère.|ma|mon|mes
+{mon père} · {ma mère} · {mes parents}
+Your: {ton}, {ta}, {tes}. His or her: {son}, {sa}, {ses}. Before a feminine noun starting with a vowel, use mon: {mon amie}. Our: {notre}, {nos}. Your (formal or plural): {votre}, {vos}.`, `C’est ___ mère.|ma|mon|mes
 Où sont ___ clés ?|mes|mon|ma
 Marie est ___ amie.|mon|ma|mes
 Tu aimes ___ travail ?|ton|ta|tes
 Paul parle avec ___ sœur.|sa|son|ses
 Nous attendons ___ enfants.|nos|notre|votre`],
 ['Near future', `For something about to happen: the right form of aller + the plain verb.
-Je vais manger: I am going to eat · Elle va partir: she is going to leave · Nous allons voir: we are going to see
-Negative: Je ne vais pas manger.`, `Je ___ dormir.|vais|va|vont
+{Je vais manger}: I am going to eat · {Elle va partir}: she is going to leave · {Nous allons voir}: we are going to see
+Negative: {Je ne vais pas manger}.`, `Je ___ dormir.|vais|va|vont
 Ils ___ arriver demain.|vont|va|allez
 Nous allons ___ un film.|regarder|regardons|regardé
 Tu ___ comprendre.|vas|va|vais
 Elle ne ___ pas venir.|va|vas|vont
 Vous ___ adorer ce livre.|allez|allons|vont`],
 ['Past: passé composé', `For something that happened and is over: avoir or être + the past participle.
-J’ai mangé: I ate · Il a fini: he finished · Nous avons vu: we saw
-Verbs such as aller, venir, arriver, partir and rester take être, and the participle agrees with the subject: Elle est allée, ils sont partis.`, `Hier, j’___ mangé au restaurant.|ai|suis|as
+{J’ai mangé}: I ate · {Il a fini}: he finished · {Nous avons vu}: we saw
+Verbs such as {aller}, {venir}, {arriver}, {partir} and {rester} take être, and the participle agrees with the subject: {Elle est allée}, {ils sont partis}.`, `Hier, j’___ mangé au restaurant.|ai|suis|as
 Elle ___ allée au marché.|est|a|es
 Nous avons ___ un film.|vu|voir|voyons
 Ils ___ partis à midi.|sont|ont|est
 Tu as ___ tes devoirs ?|fait|faire|fais
 Marie est ___ hier.|arrivée|arrivé|arriver`],
 ['Asking questions', `There are three ways to ask a yes or no question:
-Tu viens ? (only the tone changes) · Est-ce que tu viens ? · Viens-tu ? (more formal)
-With a question word: Où est-ce que tu habites ? · Quand est-ce qu’il part ? For what: Qu’est-ce que tu fais ?`, `___ tu aimes le thé ?|Est-ce que|Qu’est-ce que|Quoi
+{Tu viens ?} (only the tone changes) · {Est-ce que tu viens ?} · {Viens-tu ?} (more formal)
+With a question word: {Où est-ce que tu habites ?} · {Quand est-ce qu’il part ?} For what: {Qu’est-ce que tu fais ?}`, `___ tu aimes le thé ?|Est-ce que|Qu’est-ce que|Quoi
 ___ tu fais ce soir ?|Qu’est-ce que|Est-ce que|Où
 ___ habites-tu ? À Paris.|Où|Quand|Qui
 ___ part le train ? À midi.|Quand|Où|Combien
 ___ est cette femme ? C’est ma tante.|Qui|Que|Où
 ___ tu es triste ? Parce que je suis seul.|Pourquoi|Comment|Quand`],
 ['Ce, cette, ces', `This, that, these and those are all one little word that agrees with the noun: ce for masculine, cette for feminine, ces for plural.
-ce livre · cette maison · ces enfants
-Before a masculine word that starts with a vowel or a silent h, ce becomes cet: cet ami, cet hôtel.`, `J’aime ___ film.|ce|cette|ces
+{ce livre} · {cette maison} · {ces enfants}
+Before a masculine word that starts with a vowel or a silent h, ce becomes cet: {cet ami}, {cet hôtel}.`, `J’aime ___ film.|ce|cette|ces
 ___ robe est belle.|Cette|Ce|Ces
 ___ chaussures sont chères.|Ces|Cette|Ce
 Où est ___ hôtel ?|cet|ce|cette
 ___ homme parle fort.|Cet|Ce|Cette
 Je prends ___ pommes.|ces|ce|cette`],
-['En, au, à with places', `Cities take à: à Paris. Feminine countries (most end in -e) take en: en France, en Turquie. Masculine countries take au: au Canada, au Maroc. Plural ones take aux: aux États-Unis.
-Coming from: de Paris, de France, du Canada, des États-Unis.`, `J’habite ___ Lyon.|à|en|au
+['En, au, à with places', `Cities take à: {à Paris}. Feminine countries (most end in -e) take en: {en France}, {en Turquie}. Masculine countries take au: {au Canada}, {au Maroc}. Plural ones take aux: {aux États-Unis}.
+Coming from: {de Paris}, {de France}, {du Canada}, {des États-Unis}.`, `J’habite ___ Lyon.|à|en|au
 Elle travaille ___ Italie.|en|à|au
 Nous allons ___ Japon.|au|en|à
 Il vit ___ États-Unis.|aux|en|au
 Je viens ___ Turquie.|de|du|des
 Ils arrivent ___ Canada.|du|de|des`],
-['Verbs with se', `Many everyday verbs are things you do to yourself: se lever, se coucher, s’habiller. The little word changes with the person: me, te, se, nous, vous, se.
-Je me lève · tu te lèves · il se lève · nous nous levons
-Negative: Je ne me lève pas tôt. In the past they always take être: Elle s’est levée.`, `Je ___ couche à dix heures.|me|se|te
+['Verbs with se', `Many everyday verbs are things you do to yourself: {se lever}, {se coucher}, {s’habiller}. The little word changes with the person: me, te, se, nous, vous, se.
+{Je me lève} · {tu te lèves} · {il se lève} · {nous nous levons}
+Negative: {Je ne me lève pas tôt}. In the past they always take être: {Elle s’est levée}.`, `Je ___ couche à dix heures.|me|se|te
 Tu ___ lèves tôt.|te|me|se
 Nous ___ promenons au parc.|nous|se|vous
 Elle ___ est habillée vite.|s’|se|m’
 Ils ___ reposent le dimanche.|se|les|leur
 Vous ___ appelez comment ?|vous|se|nous`],
 ['Imparfait', `For how things were, or what used to happen. Take the nous form of the present, drop -ons, and add -ais, -ais, -ait, -ions, -iez, -aient.
-nous parlons → je parlais · nous finissons → il finissait
-Only être is irregular: j’étais. Use it for descriptions, habits, the weather, feelings and age in the past.`, `Quand j’___ petit, j’habitais ici.|étais|ai été|suis
+{nous parlons} → {je parlais} · {nous finissons} → {il finissait}
+Only être is irregular: {j’étais}. Use it for descriptions, habits, the weather, feelings and age in the past.`, `Quand j’___ petit, j’habitais ici.|étais|ai été|suis
 Il ___ beau hier matin.|faisait|fait|fera
 Avant, nous ___ au foot tous les jours.|jouions|jouons|jouerons
 Elle ___ les cheveux longs.|avait|a|aura
 Tu ___ souvent à la plage ?|allais|vas|iras
 Ils ___ dans une ferme.|vivaient|vivent|vivront`],
 ['Passé composé or imparfait', `One event that happened and finished: passé composé. The scene around it, or a habit: imparfait.
-Je dormais (scene) quand le téléphone a sonné (event).
-Clues for an event: hier, soudain, une fois, à huit heures. Clues for a scene or habit: toujours, souvent, tous les jours, pendant que.`, `Je lisais quand tu ___.|es arrivé|arrivais|arrives
+{Je dormais} (scene) {quand le téléphone a sonné} (event).
+Clues for an event: {hier}, {soudain}, {une fois}, {à huit heures}. Clues for a scene or habit: {toujours}, {souvent}, {tous les jours}, {pendant que}.`, `Je lisais quand tu ___.|es arrivé|arrivais|arrives
 Soudain, il ___ un bruit.|a entendu|entendait|entend
 Tous les étés, nous ___ à la mer.|allions|sommes allés|allons
 Hier, elle ___ une robe.|a acheté|achetait|achète
 Il ___ quand je suis sorti.|pleuvait|a plu|pleut
 Un jour, le chat ___.|a disparu|disparaissait|disparaît`],
-['Future', `Take the whole verb and add -ai, -as, -a, -ons, -ez, -ont. Verbs in -re lose the e: prendre → je prendrai.
-je parlerai · tu finiras · nous vendrons
-Learn these starts: être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-, voir → verr-, pouvoir → pourr-, savoir → saur-. After quand and dès que, French uses the future too: Quand tu seras là.`, `Demain, je ___ à la mer.|irai|vais|allais
+['Future', `Take the whole verb and add -ai, -as, -a, -ons, -ez, -ont. Verbs in -re lose the e: {prendre} → {je prendrai}.
+{je parlerai} · {tu finiras} · {nous vendrons}
+Learn these starts: {être} → ser-, {avoir} → aur-, {aller} → ir-, {faire} → fer-, {venir} → viendr-, {voir} → verr-, {pouvoir} → pourr-, {savoir} → saur-. After quand and dès que, French uses the future too: {Quand tu seras là}.`, `Demain, je ___ à la mer.|irai|vais|allais
 Tu ___ content.|seras|es|étais
 Nous ___ le train.|prendrons|prenons|prenions
 Quand il ___ là, on mangera.|sera|est|était
 Vous ___ du travail.|aurez|avez|aviez
 Elles ___ demain.|viendront|viennent|venaient`],
 ['Conditional', `For what would happen, for wishes, and to be polite. The start of the future + the endings of the imparfait: -ais, -ais, -ait, -ions, -iez, -aient.
-je voudrais · tu pourrais · nous aimerions
-Je voudrais un café: I would like a coffee. Tu devrais dormir: you should sleep.`, `Je ___ un thé, s’il vous plaît.|voudrais|voulais|veux
+{je voudrais} · {tu pourrais} · {nous aimerions}
+{Je voudrais un café}: I would like a coffee. {Tu devrais dormir}: you should sleep.`, `Je ___ un thé, s’il vous plaît.|voudrais|voulais|veux
 Tu ___ te reposer.|devrais|devras|devais
 Est-ce que vous ___ m’aider ?|pourriez|pourrez|pouviez
 Nous ___ vivre ici.|aimerions|aimerons|aimions
 À ta place, je ___ la vérité.|dirais|dirai|disais
 Ils ___ contents de te voir.|seraient|seront|étaient`],
-['Sentences with si', `Something really possible: si + present, then the future. Si j’ai le temps, je viendrai.
-Something imagined: si + imparfait, then the conditional. Si j’avais le temps, je viendrais.
+['Sentences with si', `Something really possible: si + present, then the future. {Si j’ai le temps, je viendrai}.
+Something imagined: si + imparfait, then the conditional. {Si j’avais le temps, je viendrais}.
 Never put the future or the conditional right after si. Si + il becomes s’il.`, `Si tu veux, on ___ demain.|ira|irait|allait
 Si j’___ riche, je voyagerais.|étais|serais|suis
 S’il ___, nous resterons ici.|pleut|pleuvra|pleuvrait
 Si vous étudiez, vous ___.|réussirez|réussiriez|réussissiez
 Si elle avait le temps, elle ___.|viendrait|viendra|vient
 Que ferais-tu si tu ___ ton travail ?|perdais|perdrais|perdras`],
-['Subjunctive', `After il faut que, je veux que, j’ai peur que, bien que and pour que, the verb changes. Take the ils form, drop -ent, add -e, -es, -e, -ions, -iez, -ent.
-ils finissent → que je finisse
-Irregular: que je sois, que j’aie, que j’aille, que je fasse, que je puisse, que je sache. After je pense que and j’espère que, keep the normal form.`, `Il faut que tu ___ tes devoirs.|fasses|fais|feras
+['Subjunctive', `After il faut que, {je veux que}, {j’ai peur que}, bien que and pour que, the verb changes. Take the ils form, drop -ent, add -e, -es, -e, -ions, -iez, -ent.
+{ils finissent} → {que je finisse}
+Irregular: {que je sois}, {que j’aie}, {que j’aille}, {que je fasse}, {que je puisse}, {que je sache}. After je pense que and j’espère que, keep the normal form.`, `Il faut que tu ___ tes devoirs.|fasses|fais|feras
 Je veux qu’il ___.|vienne|vient|viendra
 Il faut que nous ___ à l’heure.|soyons|sommes|serons
 J’espère qu’elle ___ demain.|viendra|vienne|venir
 Bien qu’il ___ froid, je sors.|fasse|fait|fera
 Il faut que j’___ à la banque.|aille|vais|irai`],
-['Le, la, les, lui, leur', `To avoid repeating a noun, put a small word before the verb. Le, la, l’ and les replace a person or thing: Je vois Paul → Je le vois.
-Lui (to him, to her) and leur (to them) replace à + a person: Je parle à Marie → Je lui parle.
-With two verbs, it goes before the second one: Je vais le prendre.`, `Ce livre ? Je ___ lis.|le|la|lui
+['Le, la, les, lui, leur', `To avoid repeating a noun, put a small word before the verb. Le, la, l’ and les replace a person or thing: {Je vois Paul} → {Je le vois}.
+{Lui} (to him, to her) and {leur} (to them) replace à + a person: {Je parle à Marie} → {Je lui parle}.
+With two verbs, it goes before the second one: {Je vais le prendre}.`, `Ce livre ? Je ___ lis.|le|la|lui
 Tes clés ? Je ne ___ trouve pas.|les|leur|la
 Je téléphone à ma mère. Je ___ téléphone.|lui|la|le
 Je parle aux enfants. Je ___ parle.|leur|les|lui
 Ta sœur ? Je ___ connais.|la|lui|le
 Cette robe est belle, je vais ___ acheter.|l’|lui|le`],
-['Y and en', `Y replaces a place or à + a thing: Je vais à Paris → J’y vais. Tu penses à ton examen ? Oui, j’y pense.
-En replaces de + something, or an amount: Tu veux du pain ? Oui, j’en veux. Tu as des frères ? J’en ai deux.
-Both go before the verb. Il y en a: there are some.`, `La gare ? J’___ vais.|y|en|le
+['Y and en', `Y replaces a place or à + a thing: {Je vais à Paris} → {J’y vais}. {Tu penses à ton examen ?} {Oui, j’y pense}.
+En replaces de + something, or an amount: {Tu veux du pain ?} {Oui, j’en veux}. {Tu as des frères ?} {J’en ai deux}.
+Both go before the verb. {Il y en a}: there are some.`, `La gare ? J’___ vais.|y|en|le
 Du café ? J’___ veux bien.|en|y|le
 Combien de chats as-tu ? J’___ ai trois.|en|y|les
 Tu habites à Lyon ? Oui, j’___ habite.|y|en|la
 Tu as besoin d’aide ? Oui, j’___ ai besoin.|en|y|l’
 Il reste du gâteau ? Oui, il ___ reste.|en|y|le`],
-['Qui, que, où, dont', `These join two sentences. Qui is the one doing the action: l’homme qui parle. Que (qu’) receives it: le film que je regarde.
-Où is for places and times: la ville où j’habite, le jour où je suis arrivé.
-Dont replaces de + noun: le livre dont je parle (parler de).`, `C’est la femme ___ habite ici.|qui|que|dont
+['Qui, que, où, dont', `These join two sentences. Qui is the one doing the action: {l’homme qui parle}. Que (qu’) receives it: {le film que je regarde}.
+Où is for places and times: {la ville où j’habite}, {le jour où je suis arrivé}.
+Dont replaces de + noun: {le livre dont je parle} ({parler de}).`, `C’est la femme ___ habite ici.|qui|que|dont
 Le gâteau ___ tu as fait est bon.|que|qui|où
 Voici la maison ___ je suis né.|où|que|dont
 C’est le film ___ tout le monde parle.|dont|que|qui
 Le train ___ part à midi est plein.|qui|que|où
 C’est l’ami ___ j’ai rencontré hier.|que|qui|dont`],
 ['Comparing', `plus … que: more than · moins … que: less than · aussi … que: as … as
-Il est plus grand que moi. With nouns use de: plus de travail, autant de temps.
-The most: le plus, la plus, les plus. Good and well are irregular: bon → meilleur, bien → mieux.`, `Elle est plus grande ___ son frère.|que|de|comme
+{Il est plus grand que moi}. With nouns use de: {plus de travail}, {autant de temps}.
+The most: {le plus}, {la plus}, {les plus}. Good and well are irregular: {bon} → {meilleur}, {bien} → {mieux}.`, `Elle est plus grande ___ son frère.|que|de|comme
 Ce pain est ___ que l’autre.|meilleur|mieux|plus bon
 Tu chantes ___ que moi.|mieux|meilleur|plus bien
 Il a ___ de travail que toi.|plus|aussi|très

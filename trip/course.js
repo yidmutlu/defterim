@@ -22,7 +22,7 @@ cheers: { good: ['Super !', 'Bravo !', 'Parfait !', 'Très bien !', 'Génial !']
 raw: [
 `# paris|Paris|A1|First words, first friends
 @ Au café|Order at a café
-? To order politely, say **je voudrais**: Je voudrais un café.|Use **un** or **une** for things you can count, and **du**, **de la** or **de l’** for an amount: un café, du lait, de l’eau.
+? To order politely, say **je voudrais**: {Je voudrais un café}.|Use **un** or **une** for things you can count, and {**du**}, **de la** or **de l’** for an amount: {un café}, {du lait}, {de l’eau}.
 = un café|a coffee|☕ ; un thé|a tea|🍵 ; un croissant|a croissant|🥐 ; de l’eau|water|💧 ; du lait|milk|🥛 ; un jus d’orange|an orange juice|🍊 ; du sucre|sugar ; et|and ; avec|with ; sans|without
 I:Un [café], s’il vous plaît.|A coffee, please.
 G:Bonjour, vous [désirez] ?|Hello, what would you like?
@@ -37,7 +37,7 @@ L:Merci, c’est très [bon].|Thank you, it’s very good.
 > G:Vous désirez ?|Un café, s’il vous plaît.
 > G:Avec du sucre ?|Non, sans sucre.
 @ Enchanté|Greet new people
-? Say **tu** to a friend, **vous** to a stranger or to several people.|**Ça va ?** is both the question and the answer: Ça va ? – Oui, ça va.|A man writes enchanté, a woman enchantée. They sound the same.
+? Say **tu** to a friend, **vous** to a stranger or to several people.|{**Ça va ?**} is both the question and the answer: {Ça va ?} – {Oui, ça va}.|A man writes enchanté, a woman enchantée. They sound the same.
 = bonjour|hello|👋 ; bonsoir|good evening|🌙 ; au revoir|goodbye ; merci|thank you ; oui|yes|👍 ; non|no|👎 ; un homme|a man|👨 ; une femme|a woman|👩 ; un ami|a friend|🧑‍🤝‍🧑 ; moi|me
 M:Bonjour, je m’[appelle] Moustache.|Hello, my name is Moustache.
 I:[Enchantée], moi c’est Inès.|Pleased to meet you, I’m Inès.
@@ -52,7 +52,7 @@ N:[Merci] beaucoup, monsieur.|Thank you very much, sir.
 > K:Comment tu t’appelles ?|Je m’appelle Inès.
 > Z:Salut, ça va ?|Oui, ça va bien.
 @ Ma famille|Talk about your family
-? My is **mon** before a masculine word, **ma** before a feminine one, **mes** in the plural: mon père, ma mère, mes parents.|**J’ai** means I have: J’ai un frère.
+? My is **mon** before a masculine word, **ma** before a feminine one, **mes** in the plural: {mon père}, {ma mère}, {mes parents}.|**J’ai** means I have: {J’ai un frère}.
 = une mère|a mother|👩‍👦 ; un père|a father|👨‍👧 ; un frère|a brother|👦 ; une sœur|a sister|👧 ; un bébé|a baby|👶 ; une grand-mère|a grandmother|👵 ; un grand-père|a grandfather|👴 ; une famille|a family|👨‍👩‍👧‍👦 ; un chat|a cat|🐱 ; un chien|a dog|🐶
 Z:J’ai un [frère].|I have a brother.
 I:Ma [sœur] s’appelle Zoé.|My sister is called Zoé.
@@ -67,7 +67,7 @@ M:Je n’ai [pas] de frère.|I don’t have a brother.
 > K:Tu as des frères ?|Oui, j’ai deux frères.
 > G:C’est ta sœur ?|Oui, elle s’appelle Zoé.
 @ Il est comment ?|Describe people
-? Adjectives match the person. For a woman, usually add **-e**: il est grand, elle est grande.|**Je suis, tu es, il est, elle est**: I am, you are, he is, she is.
+? Adjectives match the person. For a woman, usually add **-e**: {il est grand}, {elle est grande}.|**Je suis, tu es, il est, elle est**: I am, you are, he is, she is.
 = grand|tall, big|🦒 ; petit|small, short|🐁 ; jeune|young ; vieux|old ; gentil|kind ; drôle|funny|🤡 ; fatigué|tired|😴 ; content|happy|😊 ; triste|sad|😢 ; très|very
 I:Malik est très [grand].|Malik is very tall.
 Z:Je suis [petite].|I am small.
@@ -82,7 +82,7 @@ I:Nous [sommes] contents.|We are happy.
 > G:Tu es fatigué ?|Oui, je suis très fatigué.
 > K:Zoé est comment ?|Elle est petite et drôle.
 @ Au marché|Say what you want to buy
-? **Je veux** means I want. **Je voudrais** is more polite.|To ask a price: C’est combien ?|The plural of un and une is **des**, and the final -s is silent: des pommes.
+? **Je veux** means I want. **Je voudrais** is more polite.|To ask a price: {C’est combien ?}|The plural of un and une is **des**, and the final -s is silent: {des pommes}.
 = une pomme|an apple|🍎 ; une banane|a banana|🍌 ; une tomate|a tomato|🍅 ; du pain|bread|🥖 ; du fromage|cheese|🧀 ; un œuf|an egg|🥚 ; un sac|a bag|👜 ; cher|expensive|💸 ; combien|how much ; un euro|a euro|💶
 I:Je voudrais des [pommes].|I would like some apples.
 K:C’est [combien] ?|How much is it?
@@ -97,7 +97,7 @@ Z:J’[achète] deux pommes.|I am buying two apples.
 > G:Vous voulez un sac ?|Oui, s’il vous plaît.
 > K:C’est combien ?|C’est deux euros.
 @ Où est ma clé ?|Ask where your things are
-? **Où est… ?** asks about one thing, **Où sont… ?** about several.|**Dans** in, **sur** on, **sous** under: la clé est sous la table.
+? **Où est… ?** asks about one thing, **Où sont… ?** about several.|**Dans** in, **sur** on, **sous** under: {la clé est sous la table}.
 = une clé|a key|🔑 ; un téléphone|a phone|📱 ; un livre|a book|📖 ; des lunettes|glasses|👓 ; une valise|a suitcase|🧳 ; une table|a table ; où|where ; dans|in ; sur|on ; sous|under
 K:Où est ma [clé] ?|Where is my key?
 P:La clé est [sur] la table.|The key is on the table.
@@ -155,7 +155,7 @@ M|Gaston, vos lunettes sont sur votre tête ! Au revoir !|Gaston, your glasses a
 ?|Où sont les lunettes ?|sur sa tête|dans son sac|sous la table`,
 `# lyon|Lyon|A1|Find your way around a new city
 @ Tu viens d’où ?|Say where you are from
-? Most countries ending in -e are feminine: Je viens **de** Turquie, j’habite **en** Turquie.|With cities use **à**: J’habite à Lyon.|Languages take a small letter: je parle français.
+? Most countries ending in -e are feminine: {Je viens **de** Turquie}, {j’habite **en** Turquie}.|With cities use **à**: {J’habite à Lyon}.|Languages take a small letter: {je parle français}.
 = la France|France|🇫🇷 ; la Turquie|Turkey|🇹🇷 ; l’Italie|Italy|🇮🇹 ; l’Espagne|Spain|🇪🇸 ; une langue|a language ; français|French ; anglais|English ; une ville|a city|🏙️ ; habiter|to live ; parler|to speak|💬
 K:Tu viens d’[où] ?|Where are you from?
 I:Je [viens] de Turquie.|I come from Turkey.
@@ -170,7 +170,7 @@ I:J’[apprends] le français.|I am learning French.
 > K:Tu viens d’où ?|Je viens de Turquie.
 > G:Vous parlez français ?|Oui, un peu.
 @ Tout droit !|Ask for directions
-? **À droite** is right, **à gauche** left, **tout droit** straight on. You hear the final t in droite, not in droit.|De + le becomes **du**: à côté du café, but à côté de la gare.
+? **À droite** is right, **à gauche** left, **tout droit** straight on. You hear the final t in droite, not in droit.|De + le becomes **du**: {à côté du café}, but {à côté de la gare}.
 = une rue|a street|🛣️ ; une gare|a train station|🚉 ; un musée|a museum|🏛️ ; un hôtel|a hotel|🏨 ; un pont|a bridge|🌉 ; à droite|to the right|➡️ ; à gauche|to the left|⬅️ ; tout droit|straight ahead|⬆️ ; près de|near ; loin|far
 I:Pardon, où est la [gare] ?|Excuse me, where is the station?
 T:Allez tout [droit].|Go straight ahead.
@@ -185,7 +185,7 @@ I:Le musée est à [côté] du café.|The museum is next to the café.
 > I:Pardon, où est le musée ?|Allez tout droit.
 > Z:C’est loin ?|Non, c’est à cinq minutes.
 @ À la boulangerie|Order at a bakery
-? To eat: **je mange, tu manges, il mange**. All three sound the same.|Meals: le petit déjeuner, le déjeuner, le dîner.
+? To eat: **je mange, tu manges, il mange**. All three sound the same.|Meals: {le petit déjeuner}, {le déjeuner}, {le dîner}.
 = une boulangerie|a bakery|🏪 ; une baguette|a baguette|🥖 ; un gâteau|a cake|🎂 ; un sandwich|a sandwich|🥪 ; une salade|a salad|🥗 ; du chocolat|chocolate|🍫 ; le petit déjeuner|breakfast|🍳 ; le déjeuner|lunch|🍽️ ; manger|to eat ; avoir faim|to be hungry
 K:Une [baguette], s’il vous plaît.|A baguette, please.
 N:J’ai [faim] !|I am hungry!
@@ -200,7 +200,7 @@ L:À midi, je mange une [salade].|At noon, I eat a salad.
 > G:Et avec ceci ?|C’est tout, merci.
 > K:Tu as faim ?|Oui, je veux un sandwich.
 @ Viens chez moi|Invite a friend over
-? **Chez** means at someone’s home: chez moi, chez Malik.|To invite: Tu veux venir ? To accept: Avec plaisir !
+? **Chez** means at someone’s home: {chez moi}, {chez Malik}.|To invite: {Tu veux venir ?} To accept: {Avec plaisir !}
 = une maison|a house|🏠 ; un appartement|a flat|🏢 ; une chambre|a bedroom|🛏️ ; une cuisine|a kitchen ; un jardin|a garden|🌳 ; une porte|a door|🚪 ; une fenêtre|a window|🪟 ; ce soir|this evening|🌆 ; demain|tomorrow ; venir|to come
 K:Tu veux [venir] chez moi ?|Do you want to come to my place?
 I:Avec [plaisir] !|With pleasure!
@@ -215,7 +215,7 @@ K:Non, mais je suis libre ce [soir].|No, but I am free this evening.
 > K:Tu veux venir chez moi ?|Avec plaisir !
 > I:Tu es libre demain ?|Désolé, demain je travaille.
 @ Au travail|Talk about jobs
-? Say jobs without un or une: Je suis médecin.|Some jobs change for a woman: boulanger, boulangère; vendeur, vendeuse.
+? Say jobs without un or une: {Je suis médecin}.|Some jobs change for a woman: {boulanger}, {boulangère}; {vendeur}, {vendeuse}.
 = un médecin|a doctor|🧑‍⚕️ ; un professeur|a teacher|🧑‍🏫 ; un boulanger|a baker|🧑‍🍳 ; un étudiant|a student|🧑‍🎓 ; un vendeur|a salesman ; un bureau|an office|🖥️ ; un hôpital|a hospital|🏥 ; une école|a school|🏫 ; travailler|to work|💼 ; aujourd’hui|today|📅
 L:Je suis [médecin].|I am a doctor.
 K:Tu fais [quoi] dans la vie ?|What do you do for a living?
@@ -230,7 +230,7 @@ G:J’[aime] mon travail.|I like my job.
 > K:Tu fais quoi dans la vie ?|Je suis professeur.
 > I:Où travaille Gaston ?|À la boulangerie.
 @ Une journée|Describe your day
-? To ask the time: Quelle heure est-il ? Answer: Il est huit heures.|Things you do to yourself take **me, te, se**: je me lève, tu te couches.
+? To ask the time: {Quelle heure est-il ?} Answer: {Il est huit heures}.|Things you do to yourself take **me, te, se**: {je me lève}, {tu te couches}.
 = le matin|the morning|🌅 ; le soir|the evening|🌇 ; la nuit|the night|🌃 ; une heure|an hour|🕐 ; une douche|a shower|🚿 ; un train|a train|🚆 ; se lever|to get up|⏰ ; dormir|to sleep|😴 ; lire|to read|📖 ; toujours|always
 K:Quelle [heure] est-il ?|What time is it?
 R:Il est huit [heures].|It is eight o’clock.
@@ -289,7 +289,7 @@ M|Merci Gaston. La boulangerie est à côté de la gare. Bonne journée !|Thank 
 ?|Où est la boulangerie ?|à côté de la gare|dans le jardin|loin du pont`,
 `# marseille|Marseille|A1|Sun, sea and small talk
 @ Quel temps !|Talk about the weather
-? Weather uses **il**: il fait beau, il fait froid, il pleut.|Il fait + adjective, but il pleut and il neige are verbs on their own.
+? Weather uses **il**: {il fait beau}, {il fait froid}, {il pleut}.|Il fait + adjective, but il pleut and il neige are verbs on their own.
 = le soleil|the sun|☀️ ; la pluie|the rain|🌧️ ; la neige|the snow|❄️ ; le vent|the wind|💨 ; un nuage|a cloud|☁️ ; un parapluie|an umbrella|☂️ ; il fait chaud|it’s hot ; il fait froid|it’s cold|🥶 ; l’été|summer|🏖️ ; l’hiver|winter|⛄
 R:Il fait [froid] ce matin.|It’s cold this morning.
 T:Il fait [beau] à Marseille.|The weather is nice in Marseille.
@@ -304,7 +304,7 @@ I:Demain, il va [neiger].|Tomorrow, it’s going to snow.
 > L:Quel temps fait-il ?|Il fait beau.
 > N:Il pleut !|Prends un parapluie.
 @ Dans la valise|Say what you wear
-? To wear is **porter**: je porte une robe.|Colours go after the noun: une chemise blanche, un pull noir.
+? To wear is **porter**: {je porte une robe}.|Colours go after the noun: {une chemise blanche}, {un pull noir}.
 = une robe|a dress|👗 ; un pantalon|trousers|👖 ; une chemise|a shirt|👔 ; une chaussure|a shoe|👞 ; un chapeau|a hat|🎩 ; un manteau|a coat|🧥 ; une écharpe|a scarf|🧣 ; rouge|red|🔴 ; bleu|blue|🔵 ; noir|black|⚫
 I:Je porte une [robe] rouge.|I am wearing a red dress.
 K:Où est mon [pantalon] noir ?|Where are my black trousers?
@@ -319,7 +319,7 @@ N:Je ne [trouve] pas mes chaussettes.|I can’t find my socks.
 > R:Il fait froid dehors.|Je mets mon manteau.
 > Z:Tu aimes ma robe ?|Oui, elle est très belle.
 @ Mon temps libre|Talk about your hobbies
-? After **aimer**, use the plain verb: j’aime danser.|Play a sport: jouer **au** foot. Play an instrument: jouer **de la** guitare.
+? After **aimer**, use the plain verb: {j’aime danser}.|Play a sport: {jouer **au** foot}. Play an instrument: {jouer **de la** guitare}.
 = jouer|to play|🎲 ; danser|to dance|💃 ; chanter|to sing|🎤 ; nager|to swim|🏊 ; courir|to run|🏃 ; la musique|music|🎵 ; un film|a film|🎬 ; un ballon|a ball|⚽ ; le week-end|the weekend ; ensemble|together
 T:Je [joue] de la guitare.|I play the guitar.
 N:On joue au [foot] ?|Shall we play football?
@@ -334,7 +334,7 @@ R:On écoute de la musique [ensemble].|We listen to music together.
 > N:On joue au foot ?|Bonne idée, j’arrive !
 > T:Tu aimes la musique ?|Oui, j’aime chanter.
 @ J’ai mal !|Say what hurts
-? **Avoir mal à**: j’ai mal **à la** tête, **au** dos, **aux** pieds.|French also uses avoir for: j’ai faim, j’ai soif, j’ai froid, j’ai peur.
+? {**Avoir mal à**}: {j’ai mal **à la** tête}, {**au** dos}, {**aux** pieds}.|French also uses avoir for: {j’ai faim}, {j’ai soif}, {j’ai froid}, {j’ai peur}.
 = la tête|the head|🗣️ ; une main|a hand|✋ ; un pied|a foot|🦶 ; une dent|a tooth|🦷 ; un œil|an eye|👁️ ; une oreille|an ear|👂 ; le ventre|the stomach, belly ; malade|ill|🤒 ; un médicament|a medicine|💊 ; dormir|to sleep|😴
 N:J’ai [mal] au ventre.|I have a stomach ache.
 L:Tu as mal à la [tête] ?|Does your head hurt?
@@ -349,7 +349,7 @@ M:J’ai [besoin] de dormir.|I need to sleep.
 > L:Où avez-vous mal ?|J’ai mal au dos.
 > P:Je suis malade.|Reste au lit !
 @ On y va !|Make plans
-? For something you are about to do: **aller** + verb. Je vais manger, tu vas partir, nous allons voir.|**On** is the everyday way to say we: On y va ! Let’s go!
+? For something you are about to do: **aller** + verb. {Je vais manger}, {tu vas partir}, {nous allons voir}.|**On** is the everyday way to say we: {On y va !} Let’s go!
 = demain|tomorrow ; ce week-end|this weekend ; une plage|a beach|🏖️ ; un bateau|a boat|⛵ ; une montagne|a mountain|⛰️ ; un voyage|a trip|🗺️ ; un ticket|a ticket|🎫 ; partir|to leave|🚪 ; rester|to stay ; d’accord|okay|👌
 I:Je [vais] visiter Marseille.|I am going to visit Marseille.
 K:On va [prendre] le bateau.|We are going to take the boat.
@@ -364,7 +364,7 @@ C:Je vais [préparer] un pique-nique.|I am going to make a picnic.
 > K:On va à la plage ?|D’accord, on y va !
 > H:Qu’est-ce que tu vas faire ce soir ?|Je vais voir un film.
 @ Au restaurant|Eat out
-? Polite set phrases: **Vous avez choisi ?** Have you chosen? **L’addition, s’il vous plaît.** The bill, please.|**Encore** de l’eau: more water. **Plus de** pain can mean more or no more, so use encore.
+? Polite set phrases: {**Vous avez choisi ?**} Have you chosen? **L’addition, s’il vous plaît.** The bill, please.|{**Encore** de l’eau}: more water. **Plus de** pain can mean more or no more, so use encore.
 = un restaurant|a restaurant ; le menu|the set menu|📋 ; du poisson|fish|🐟 ; de la viande|meat|🥩 ; des légumes|vegetables|🥕 ; un dessert|a dessert|🍰 ; une glace|an ice cream|🍨 ; un verre|a glass|🥛 ; l’addition|the bill|🧾 ; délicieux|delicious|😋
 C:Vous avez [choisi] ?|Have you chosen?
 P:Je vais prendre le [poisson].|I’ll have the fish.
@@ -418,7 +418,7 @@ M|C’est gratuit, et il y a des glaces !|It’s free, and there is ice cream!
 ?|Où chante Théo ?|sur la plage|au restaurant|à la gare`,
 `# nice|Nice|A1|Hotels, buses and shopping
 @ À l’hôtel|Check in to a hotel
-? **J’ai une réservation au nom de…** I have a booking under the name of…|A room **pour** deux nuits, **avec** vue, **sans** petit déjeuner.
+? **J’ai une réservation au nom de…** I have a booking under the name of…|A room {**pour** deux nuits}, {**avec** vue}, {**sans** petit déjeuner}.
 = une clé|a key|🔑 ; un lit|a bed|🛏️ ; une nuit|a night|🌙 ; une réservation|a booking ; un étage|a floor ; un ascenseur|a lift|🛗 ; une serviette|a towel ; une salle de bains|a bathroom|🛁 ; le nom|the name ; propre|clean|✨
 I:J’ai une [réservation] pour deux nuits.|I have a booking for two nights.
 H:À quel [nom], s’il vous plaît ?|Under what name, please?
@@ -433,7 +433,7 @@ H:Voici votre [clé]. Bon séjour !|Here is your key. Enjoy your stay!
 > H:C’est à quel nom ?|Au nom de Martin.
 > K:Le petit déjeuner est compris ?|Oui, de sept à dix heures.
 @ En bus ou à pied|Get around town
-? **En** bus, en train, en voiture, but **à** pied and à vélo.|**Il faut** + verb means you have to: Il faut prendre le bus.
+? {**En** bus}, {en train}, {en voiture}, but {**à** pied} and {à vélo}.|**Il faut** + verb means you have to: {Il faut prendre le bus}.
 = un bus|a bus|🚌 ; un vélo|a bicycle|🚲 ; une voiture|a car|🚗 ; un métro|an underground train|🚇 ; un arrêt|a stop|🚏 ; à pied|on foot|🚶 ; un billet|a ticket|🎫 ; prochain|next ; lent|slow|🐢 ; rapide|fast|⚡
 K:Je vais au travail à [vélo].|I go to work by bike.
 L:Il faut [prendre] le bus numéro cinq.|You have to take bus number five.
@@ -448,7 +448,7 @@ H:Vous avez votre [billet] ?|Do you have your ticket?
 > G:Où est l’arrêt de bus ?|En face de la banque.
 > Z:On y va à pied ?|Non, c’est trop loin.
 @ Combien ?|Shop and count
-? 70 is soixante-dix, 80 quatre-vingts, 90 quatre-vingt-dix.|**Ce** pull, **cette** robe, **ces** chaussures: this and these.
+? 70 is {soixante-dix}, 80 {quatre-vingts}, 90 {quatre-vingt-dix}.|{**Ce** pull}, {**cette** robe}, {**ces** chaussures}: this and these.
 = dix|ten|🔟 ; vingt|twenty ; cinquante|fifty ; cent|a hundred|💯 ; une taille|a size ; un magasin|a shop|🏬 ; ouvert|open ; fermé|closed ; bon marché|cheap ; essayer|to try, to try on
 C:Je peux [essayer] cette veste ?|Can I try on this jacket?
 H:Quelle est votre [taille] ?|What is your size?
@@ -463,7 +463,7 @@ G:C’est un bon [prix].|It’s a good price.
 > H:Quelle est votre taille ?|Je fais du quarante.
 > C:Je peux essayer ?|Bien sûr, la cabine est là.
 @ À la maison|Talk about your home
-? **Il y a** means there is or there are: il y a un salon, il y a deux chambres.|In the negative: il n’y a **pas de** jardin.
+? **Il y a** means there is or there are: {il y a un salon}, {il y a deux chambres}.|In the negative: {il n’y a **pas de** jardin}.
 = un salon|a living room|🛋️ ; une chaise|a chair|🪑 ; un frigo|a fridge ; une lampe|a lamp|💡 ; un miroir|a mirror|🪞 ; une plante|a plant|🪴 ; un mur|a wall|🧱 ; ranger|to tidy up ; nettoyer|to clean|🧹 ; sale|dirty
 L:Nino, [range] ta chambre !|Nino, tidy your room!
 R:Il y a une [plante] dans le salon.|There is a plant in the living room.
@@ -478,7 +478,7 @@ M:Le canapé est à [moi].|The sofa is mine.
 > L:Ta chambre est sale !|Je vais la ranger.
 > C:Il y a du lait dans le frigo ?|Non, il est vide.
 @ Ma semaine|Describe a week
-? **Le lundi** means every Monday. **Lundi** alone means this Monday.|How often: toujours, souvent, parfois, jamais. Je ne travaille **jamais** le dimanche.
+? **Le lundi** means every Monday. **Lundi** alone means this Monday.|How often: {toujours}, {souvent}, {parfois}, {jamais}. {Je ne travaille **jamais** le dimanche}.
 = lundi|Monday ; mercredi|Wednesday ; vendredi|Friday ; dimanche|Sunday ; souvent|often ; parfois|sometimes ; jamais|never ; une réunion|a meeting|👥 ; une course|an errand ; tard|late
 P:Le [lundi], je commence à huit heures.|On Mondays, I start at eight o’clock.
 K:Je sors [souvent] le vendredi.|I often go out on Fridays.
@@ -493,7 +493,7 @@ N:Le mercredi, j’ai [foot].|On Wednesdays, I have football.
 > C:Tu es libre jeudi ?|Non, mais vendredi, oui.
 > P:Tu travailles le dimanche ?|Non, jamais.
 @ Au téléphone|Make a phone call
-? To start: **Allô ?** To introduce yourself: **C’est** Inès, or **Inès à l’appareil**.|To hold: **Ne quittez pas.** To end: **À plus tard !**
+? To start: {**Allô ?**} To introduce yourself: {**C’est** Inès}, or {**Inès à l’appareil**}.|To hold: **Ne quittez pas.** To end: {**À plus tard !**}
 = un message|a message|💬 ; un numéro|a number|🔢 ; appeler|to call|📞 ; écouter|to listen|👂 ; répéter|to repeat|🔁 ; un problème|a problem|⚠️ ; occupé|busy ; bientôt|soon ; quelqu’un|someone ; attendre|to wait|⏳
 I:Allô, c’est Inès à l’[appareil].|Hello, this is Inès speaking.
 H:Ne [quittez] pas, s’il vous plaît.|Please hold.
@@ -547,7 +547,7 @@ M|Dans la valise, il y a trois chapeaux et un poisson. Ah… c’est ma valise !
 ?|À qui est la valise ?|à Moustache|à Gaston|à une touriste`,
 `# bordeaux|Bordeaux|A2|Say what happened
 @ Hier soir|Talk about yesterday
-? The passé composé: **avoir** + past participle. J’ai mangé, tu as fini, il a vendu.|Irregular ones to know: fait, vu, pris, bu, lu, mis, eu, été.
+? The passé composé: **avoir** + past participle. {J’ai mangé}, {tu as fini}, {il a vendu}.|Irregular ones to know: {fait}, {vu}, {pris}, {bu}, {lu}, {mis}, {eu}, {été}.
 = hier|yesterday ; un repas|a meal|🍽️ ; une fête|a party|🎉 ; un cadeau|a present|🎁 ; une photo|a photo|📷 ; oublier|to forget ; perdre|to lose ; trouver|to find|🔍 ; déjà|already ; pas encore|not yet
 I:Hier, j’ai [mangé] avec mes parents.|Yesterday, I ate with my parents.
 K:Tu as [vu] ce film ?|Have you seen this film?
@@ -562,7 +562,7 @@ H:Avez-vous [lu] ce livre ?|Have you read this book?
 > K:Tu as vu ce film ?|Oui, je l’ai adoré.
 > L:Qu’est-ce que tu as fait hier ?|J’ai travaillé.
 @ Je suis allé…|Tell a trip
-? About fifteen verbs take **être**: aller, venir, partir, arriver, entrer, sortir, monter, descendre, rester, tomber, naître, mourir…|Then the participle agrees: il est parti, elle est partie, ils sont partis.
+? About fifteen verbs take **être**: {aller}, {venir}, {partir}, {arriver}, {entrer}, {sortir}, {monter}, {descendre}, {rester}, {tomber}, {naître}, mourir…|Then the participle agrees: {il est parti}, {elle est partie}, {ils sont partis}.
 = arriver|to arrive|🛬 ; tomber|to fall ; monter|to go up|🧗 ; descendre|to go down ; rentrer|to go home|🏠 ; naître|to be born|👶 ; un pays|a country|🌍 ; la frontière|the border ; un souvenir|a souvenir, a memory ; à l’étranger|abroad|✈️
 I:Je suis [allée] en Espagne.|I went to Spain.
 K:Le train est [arrivé] en retard.|The train arrived late.
@@ -577,7 +577,7 @@ M:Je suis [monté] dans l’arbre.|I climbed up the tree.
 > H:Tu es parti quand ?|Je suis parti lundi.
 > R:Où es-tu né ?|Je suis né à Lyon.
 @ Rien, jamais, personne|Say no in many ways
-? Wrap the verb: ne … **jamais** never, ne … **rien** nothing, ne … **personne** nobody, ne … **plus** no longer.|In the past, rien and jamais go before the participle: je n’ai **rien** vu. Personne goes after: je n’ai vu **personne**.
+? Wrap the verb: ne … **jamais** never, ne … **rien** nothing, ne … **personne** nobody, ne … **plus** no longer.|In the past, rien and jamais go before the participle: {je n’ai **rien** vu}. Personne goes after: {je n’ai vu **personne**}.
 = rien|nothing ; personne|nobody ; plus|no longer ; quelque chose|something ; tout le monde|everybody|👥 ; toujours|always, still ; vide|empty ; plein|full ; un voisin|a neighbour|🏘️ ; un bruit|a noise|🔊
 G:Je ne mange [jamais] le soir.|I never eat in the evening.
 Z:Il n’y a [rien] dans le frigo.|There is nothing in the fridge.
@@ -592,7 +592,7 @@ M:Je n’ai [rien] fait !|I didn’t do anything!
 > C:Tu veux quelque chose ?|Non merci, je ne veux rien.
 > R:Tu connais quelqu’un ici ?|Non, je ne connais personne.
 @ Je le prends|Replace words
-? **Le, la, les** replace a person or thing and go before the verb: Tu vois le chat ? – Oui, je **le** vois.|With two verbs, just before the second: je vais **le** prendre.
+? **Le, la, les** replace a person or thing and go before the verb: {Tu vois le chat ?} – {Oui, je **le** vois}.|With two verbs, just before the second: {je vais **le** prendre}.
 = un journal|a newspaper|📰 ; une lettre|a letter|✉️ ; une boîte|a box|📦 ; une histoire|a story|📖 ; aider|to help|🤝 ; inviter|to invite ; connaître|to know (someone, a place) ; chercher|to look for ; garder|to keep ; jeter|to throw away|🗑️
 H:Ce livre ? Je [le] connais bien.|This book? I know it well.
 L:Les enfants ? Je [les] cherche.|The children? I am looking for them.
@@ -607,7 +607,7 @@ T:Je [t’]écoute.|I’m listening to you.
 > P:Tu as le journal ?|Oui, je le lis.
 > R:Tu peux m’aider ?|Bien sûr, je t’aide.
 @ Plus ou moins|Compare things
-? **plus … que** more than, **moins … que** less than, **aussi … que** as … as.|Good becomes **meilleur**, well becomes **mieux**: ce pain est meilleur, tu chantes mieux.
+? **plus … que** more than, **moins … que** less than, **aussi … que** as … as.|Good becomes **meilleur**, well becomes **mieux**: {ce pain est meilleur}, {tu chantes mieux}.
 = meilleur|better (adjective) ; pire|worse ; mieux|better (adverb) ; pareil|the same ; léger|light|🪶 ; lourd|heavy|🏋️ ; calme|quiet, calm|🧘 ; bruyant|noisy ; moderne|modern ; ancien|old, former|🏛️
 K:Bordeaux est [plus] calme que Paris.|Bordeaux is quieter than Paris.
 G:Mon pain est [meilleur] que son pain.|My bread is better than his bread.
@@ -622,7 +622,7 @@ L:C’est [pire] qu’hier.|It’s worse than yesterday.
 > P:Quel hôtel tu préfères ?|Le deuxième, il est plus calme.
 > G:Comment est mon pain ?|C’est le meilleur !
 @ Quelle journée !|Tell a whole day
-? Put events in order: **d’abord** first, **ensuite** or **puis** then, **après** after, **enfin** finally.|**Il y a** also means ago: il y a deux jours, two days ago.
+? Put events in order: **d’abord** first, **ensuite** or **puis** then, **après** after, **enfin** finally.|**Il y a** also means ago: {il y a deux jours}, two days ago.
 = d’abord|first ; ensuite|then ; enfin|finally ; soudain|suddenly ; une surprise|a surprise|😮 ; un accident|an accident|💥 ; la police|the police|🚓 ; tranquille|quiet, peaceful ; se dépêcher|to hurry ; raconter|to tell (a story)
 L:[D’abord], j’ai pris un café.|First, I had a coffee.
 K:[Ensuite], je suis allé au marché.|Then I went to the market.
@@ -676,7 +676,7 @@ M|La police cherche un petit chat avec un chapeau. Je n’ai rien vu !|The polic
 ?|Que cherche la police ?|un chat avec un chapeau|un gâteau|un bateau`,
 `# toulouse|Toulouse|A2|Memories, health and errands
 @ Quand j’étais petit|Talk about childhood
-? The imparfait describes how things used to be. Take the nous form, drop -ons and add **-ais, -ais, -ait, -ions, -iez, -aient**: nous jouons, je jouais.|Only être is irregular: j’étais.
+? The imparfait describes how things used to be. Take the nous form, drop -ons and add **-ais, -ais, -ait, -ions, -iez, -aient**: {nous jouons}, {je jouais}.|Only être is irregular: {j’étais}.
 = l’enfance|childhood|🧒 ; un jouet|a toy|🧸 ; un village|a village|🏡 ; un arbre|a tree|🌳 ; la campagne|the countryside|🌾 ; un poisson|a fish|🐟 ; autrefois|in the past ; tous les jours|every day ; grandir|to grow up ; heureux|happy|😊
 R:Quand j’[étais] petite, je vivais à la campagne.|When I was little, I lived in the countryside.
 G:Mon père [faisait] du pain tous les jours.|My father used to make bread every day.
@@ -691,7 +691,7 @@ M:J’étais un chat très [heureux].|I was a very happy cat.
 > K:Tu habitais où, petit ?|J’habitais dans un village.
 > L:Tu avais peur du noir ?|Oui, je dormais avec une lampe.
 @ Chez le médecin|See a doctor
-? Advice: **il faut** + verb, **vous devez** + verb, or the command form: Buvez de l’eau !|Since: **depuis** with the present. J’ai mal depuis trois jours.
+? Advice: **il faut** + verb, **vous devez** + verb, or the command form: {Buvez de l’eau !}|Since: **depuis** with the present. {J’ai mal depuis trois jours}.
 = la fièvre|a fever|🤒 ; un rhume|a cold|🤧 ; la gorge|the throat ; une ordonnance|a prescription|📝 ; la santé|health|❤️ ; se reposer|to rest|🛌 ; tousser|to cough ; grave|serious ; une fois|once ; guérir|to recover
 L:Vous toussez [depuis] quand ?|How long have you been coughing?
 P:J’ai de la [fièvre] depuis hier.|I’ve had a fever since yesterday.
@@ -706,7 +706,7 @@ L:Voici votre [ordonnance].|Here is your prescription.
 > L:Depuis quand avez-vous mal ?|Depuis trois jours.
 > G:C’est grave ?|Non, c’est un petit rhume.
 @ Des démarches|Run errands
-? **Avoir besoin de**: j’ai besoin **d’**un timbre. **Pouvoir** for requests: est-ce que je peux… ?|Politer: **Je voudrais** ouvrir un compte.
+? {**Avoir besoin de**}: {j’ai besoin **d’**un timbre}. **Pouvoir** for requests: est-ce que je peux… ?|Politer: {**Je voudrais** ouvrir un compte}.
 = une banque|a bank|🏦 ; un compte|an account ; la poste|the post office|🏤 ; un timbre|a stamp ; un colis|a parcel|📦 ; un formulaire|a form|📄 ; signer|to sign|✍️ ; envoyer|to send|📤 ; une adresse|an address ; faire la queue|to queue
 K:Je voudrais [ouvrir] un compte.|I would like to open an account.
 H:Il faut remplir ce [formulaire].|You need to fill in this form.
@@ -721,7 +721,7 @@ T:J’ai [reçu] une lettre bizarre.|I got a strange letter.
 > H:Vous avez une pièce d’identité ?|Oui, voici mon passeport.
 > R:Je voudrais envoyer un colis.|Remplissez ce formulaire.
 @ J’en veux !|Say how much
-? **En** replaces de + something: Tu veux du café ? – Oui, j’**en** veux.|With a number, keep the number: J’en ai deux. **Y** replaces a place: J’**y** vais.
+? **En** replaces de + something: {Tu veux du café ?} – {Oui, j’**en** veux}.|With a number, keep the number: {J’en ai deux}. **Y** replaces a place: {J’**y** vais}.
 = un kilo|a kilo|⚖️ ; une bouteille|a bottle|🍾 ; un morceau|a piece ; une tranche|a slice ; une douzaine|a dozen|🥚 ; assez|enough ; trop|too much ; un peu|a little ; la moitié|half ; une recette|a recipe|📖
 C:Il me faut un [kilo] de farine.|I need a kilo of flour.
 Z:Il en [reste] deux.|There are two left.
@@ -736,7 +736,7 @@ I:Il n’y a pas [assez] de chaises.|There aren’t enough chairs.
 > P:Tu veux du gâteau ?|Oui, j’en veux bien.
 > G:Il vous en faut combien ?|Une douzaine.
 @ Pendant que…|Two things at once
-? Imparfait for the background, passé composé for the event: Je **dormais** quand le téléphone **a sonné**.|**Pendant que** means while.
+? Imparfait for the background, passé composé for the event: {Je **dormais** quand le téléphone **a sonné**}.|**Pendant que** means while.
 = pendant|during, for ; tout à coup|all of a sudden ; la lumière|the light|💡 ; s’arrêter|to stop|🛑 ; crier|to shout|📢 ; rire|to laugh|😂 ; pleurer|to cry|😭 ; un voleur|a thief|🦹 ; courir après|to run after ; heureusement|luckily
 K:Je [dormais] quand tu as appelé.|I was sleeping when you called.
 L:Il [pleuvait], alors nous sommes rentrés.|It was raining, so we went home.
@@ -751,7 +751,7 @@ C:[Heureusement], rien n’a brûlé.|Luckily, nothing burned.
 > I:Qu’est-ce que tu faisais ?|Je prenais une douche.
 > H:Pourquoi as-tu ri ?|Parce que c’était drôle.
 @ Mes amis|Describe friendships
-? Some verbs describe what two people do to each other: on **se** connaît, ils **se** parlent, nous **nous** voyons.|In the past they take être: on s’**est** rencontrés.
+? Some verbs describe what two people do to each other: {on **se** connaît}, {ils **se** parlent}, {nous **nous** voyons}.|In the past they take être: {on s’**est** rencontrés}.
 = se rencontrer|to meet ; s’entendre bien|to get along ; se disputer|to argue ; un secret|a secret|🤫 ; la confiance|trust ; honnête|honest ; timide|shy|😳 ; bavard|talkative|🗨️ ; paresseux|lazy|🦥 ; manquer|to be missed, to miss
 I:On s’est [rencontrés] dans un train.|We met on a train.
 K:Nous nous [entendons] très bien.|We get along very well.
@@ -806,7 +806,7 @@ R|Elle a dit : assieds-toi, l’histoire n’est pas finie !|She said: sit down,
 ?|Qu’a dit la grand-mère au lion ?|assieds-toi|va-t’en|bonjour`,
 `# strasbourg|Strasbourg|A2|Plans, homes and holidays
 @ Un jour, je serai…|Talk about the future
-? The future: the whole verb + **-ai, -as, -a, -ons, -ez, -ont**: je parlerai, tu finiras.|Irregular starts: être ser-, avoir aur-, aller ir-, faire fer-, venir viendr-, pouvoir pourr-.
+? The future: the whole verb + **-ai, -as, -a, -ons, -ez, -ont**: {je parlerai}, {tu finiras}.|Irregular starts: être ser-, avoir aur-, aller ir-, faire fer-, venir viendr-, pouvoir pourr-.
 = l’avenir|the future|🔮 ; un métier|a trade, a job|🧰 ; devenir|to become ; réussir|to succeed|🏆 ; rêver|to dream|💭 ; gagner|to win, to earn|🥇 ; célèbre|famous|🌟 ; riche|rich|💰 ; l’année prochaine|next year ; peut-être|maybe
 Z:Un jour, je [serai] pilote.|One day, I will be a pilot.
 K:L’année prochaine, je [finirai] mes études.|Next year, I will finish my studies.
@@ -821,7 +821,7 @@ H:Ils [viendront] peut-être.|Maybe they will come.
 > K:Que feras-tu après tes études ?|Je travaillerai à l’étranger.
 > R:Tu crois que je réussirai ?|Mais oui, tu réussiras !
 @ Un appartement à louer|Look for a flat
-? **Qui** stands for the subject, **que** for the object: l’appartement **qui** est libre, l’appartement **que** je visite.|Que becomes qu’ before a vowel; qui never changes.
+? **Qui** stands for the subject, **que** for the object: {l’appartement **qui** est libre}, {l’appartement **que** je visite}.|Que becomes qu’ before a vowel; qui never changes.
 = un loyer|rent|💶 ; louer|to rent ; un propriétaire|a landlord, an owner ; une cave|a cellar ; un balcon|a balcony ; lumineux|bright|🌞 ; meublé|furnished|🛋️ ; le chauffage|heating|🔥 ; déménager|to move house|🚚 ; un quartier|a neighbourhood|🏘️
 K:Je cherche un appartement [qui] a un balcon.|I’m looking for a flat that has a balcony.
 H:Le [loyer] est de sept cents euros.|The rent is seven hundred euros.
@@ -836,7 +836,7 @@ H:Le [propriétaire] habite en bas.|The landlord lives downstairs.
 > C:L’appartement est meublé ?|Oui, il y a tout.
 > K:Le loyer est de combien ?|Six cents euros par mois.
 @ Je voudrais, je pourrais|Be polite
-? The conditional: future start + imparfait endings: je **pourrais**, tu **devrais**, on **aimerait**.|Use it for polite requests and for advice: Tu devrais dormir.
+? The conditional: future start + imparfait endings: {je **pourrais**}, {tu **devrais**}, {on **aimerait**}.|Use it for polite requests and for advice: {Tu devrais dormir}.
 = un conseil|a piece of advice ; un service|a favour, a service ; accepter|to accept ; refuser|to refuse ; volontiers|gladly ; désolé|sorry|🙇 ; malheureusement|unfortunately ; déranger|to disturb ; plutôt|rather ; un plaisir|a pleasure
 I:Est-ce que vous [pourriez] m’aider ?|Could you help me?
 L:Tu [devrais] te coucher plus tôt.|You should go to bed earlier.
@@ -851,7 +851,7 @@ Z:Excusez-moi de vous [déranger].|Sorry to bother you.
 > T:Ça te dirait d’aller au concert ?|Volontiers !
 > I:Pourriez-vous m’aider ?|Bien sûr, avec plaisir.
 @ Les fêtes|Celebrate
-? Wishes: **Joyeux Noël**, **Bonne année**, **Bon anniversaire**. To wish someone: je te **souhaite**…|**Offrir** quelque chose **à** quelqu’un: to give someone a present.
+? Wishes: **Joyeux Noël**, {**Bonne année**}, {**Bon anniversaire**}. To wish someone: je te **souhaite**…|{**Offrir** quelque chose **à** quelqu’un}: to give someone a present.
 = Noël|Christmas|🎄 ; un anniversaire|a birthday|🎂 ; une bougie|a candle|🕯️ ; un sapin|a fir tree|🌲 ; décorer|to decorate|🎀 ; offrir|to give (a present)|🎁 ; fêter|to celebrate|🥳 ; un marché|a market ; souhaiter|to wish ; ensemble|together
 N:C’est mon [anniversaire] !|It’s my birthday!
 R:Je te [souhaite] une bonne année.|I wish you a happy new year.
@@ -866,7 +866,7 @@ M:Mon [cadeau] préféré, c’est la boîte.|My favourite present is the box.
 > N:C’est mon anniversaire !|Bon anniversaire, Nino !
 > K:Qu’est-ce que tu vas lui offrir ?|Un livre, je pense.
 @ Je lui parle|Talk to and about people
-? **Lui** means to him or to her, **leur** to them: je **lui** téléphone, je **leur** écris.|Verbs with à: parler à, dire à, donner à, demander à, répondre à, montrer à.
+? **Lui** means to him or to her, **leur** to them: {je **lui** téléphone}, {je **leur** écris}.|Verbs with à: {parler à}, {dire à}, {donner à}, {demander à}, {répondre à}, {montrer à}.
 = montrer|to show ; prêter|to lend ; rendre|to give back ; expliquer|to explain ; promettre|to promise|🤞 ; mentir|to lie|🤥 ; une vérité|a truth ; une nouvelle|a piece of news|🗞️ ; répondre|to answer ; conseiller|to advise
 I:Je [lui] ai téléphoné hier.|I called her yesterday.
 H:Je [leur] explique la leçon.|I explain the lesson to them.
@@ -881,7 +881,7 @@ G:J’ai une bonne [nouvelle] !|I have good news!
 > T:Tu as parlé à Inès ?|Oui, je lui ai tout dit.
 > K:Tu peux me prêter ton vélo ?|Oui, mais rends-le-moi ce soir.
 @ Une dispute, une excuse|Sort out a problem
-? **C’est à cause de** something bad, **grâce à** something good: grâce à toi, à cause de la pluie.|To apologise: Je suis désolé, **excuse-moi**, ce n’était pas **exprès**.
+? **C’est à cause de** something bad, **grâce à** something good: {grâce à toi}, {à cause de la pluie}.|To apologise: {Je suis désolé}, **excuse-moi**, {ce n’était pas **exprès**}.
 = en colère|angry|😡 ; s’excuser|to apologise ; une erreur|a mistake|❌ ; casser|to break|💔 ; réparer|to repair|🔧 ; grâce à|thanks to ; à cause de|because of ; pardonner|to forgive ; exprès|on purpose ; pourtant|and yet
 L:Pourquoi es-tu en [colère] ?|Why are you angry?
 N:Je ne l’ai pas fait [exprès] !|I didn’t do it on purpose!
@@ -936,7 +936,7 @@ M|Laissez votre porte ouverte, s’il vous plaît.|Leave your door open, please.
 ?|Que doit faire Gaston ?|laisser sa porte ouverte|fermer sa boulangerie|acheter un chapeau`,
 `# lille|Lille|B1|Work, opinions and what ifs
 @ L’entretien|Get a job
-? **Depuis** with the present for something still going on: je travaille ici depuis deux ans. **Pendant** for a finished stretch: j’ai travaillé là pendant un an.|**Il y a** + time: ago.
+? **Depuis** with the present for something still going on: {je travaille ici depuis deux ans}. **Pendant** for a finished stretch: {j’ai travaillé là pendant un an}.|**Il y a** + time: ago.
 = un entretien|an interview|🤝 ; une entreprise|a company|🏢 ; un poste|a position ; une expérience|an experience ; un diplôme|a degree|🎓 ; embaucher|to hire ; un salaire|a salary|💶 ; une équipe|a team|👥 ; un défi|a challenge ; motivé|motivated|💪
 H:Parlez-moi de votre [expérience].|Tell me about your experience.
 K:J’ai travaillé dans un café [pendant] deux ans.|I worked in a café for two years.
@@ -951,7 +951,7 @@ H:Nous vous donnerons une réponse d’ici [vendredi].|We will give you an answe
 > H:Quels sont vos points forts ?|Je suis patient et organisé.
 > L:Quand pourriez-vous commencer ?|Dès lundi prochain.
 @ À mon avis|Give your opinion
-? **Je pense que**, **je trouve que**, **à mon avis** take the normal verb form.|To push back: Je ne suis pas d’accord. Tu as tort. **Au contraire** ! To agree: Tu as raison.
+? {**Je pense que**}, {**je trouve que**}, **à mon avis** take the normal verb form.|To push back: {Je ne suis pas d’accord}. {Tu as tort}. {**Au contraire** !} To agree: {Tu as raison}.
 = un avis|an opinion|💭 ; avoir raison|to be right|✅ ; avoir tort|to be wrong|❎ ; un débat|a debate|🗣️ ; convaincre|to convince ; utile|useful|🛠️ ; inutile|useless ; un avantage|an advantage|➕ ; un inconvénient|a drawback|➖ ; d’un côté|on the one hand
 I:À mon [avis], c’est une bonne idée.|In my opinion, it’s a good idea.
 P:Je ne suis pas du tout d’[accord].|I don’t agree at all.
@@ -966,7 +966,7 @@ T:D’un côté c’est utile, de l’[autre] c’est cher.|On the one hand it�
 > C:Tu es d’accord avec moi ?|Pas tout à fait.
 > H:Qu’en pensez-vous ?|À mon avis, c’est trop risqué.
 @ Il faisait nuit…|Tell a story well
-? Scene and habits: **imparfait**. Events that move the story: **passé composé**.|Something that had already happened: avait or était + participle. Quand je suis arrivé, il **était parti**.
+? Scene and habits: **imparfait**. Events that move the story: **passé composé**.|Something that had already happened: avait or était + participle. {Quand je suis arrivé, il **était parti**}.
 = un orage|a storm|⛈️ ; l’obscurité|darkness|🌑 ; frapper|to knock|✊ ; disparaître|to disappear|🫥 ; un indice|a clue|🕵️ ; étrange|strange ; s’apercevoir|to notice ; au milieu de|in the middle of ; trembler|to tremble|🥶 ; lorsque|when
 R:Il faisait nuit et l’[orage] approchait.|It was dark and the storm was coming.
 I:Quelqu’un a [frappé] à la porte.|Somebody knocked on the door.
@@ -996,7 +996,7 @@ T:Chaque petit [geste] compte.|Every small action counts.
 > Z:Pourquoi prends-tu le vélo ?|Pour polluer moins.
 > C:Que fais-tu des restes ?|Je ne jette rien, j’en fais une soupe.
 @ Si j’ai le temps…|Say what will happen if
-? Real possibility: **si** + present, then future: Si j’ai le temps, je **viendrai**.|Never put the future right after si. Si + il becomes **s’il**.
+? Real possibility: **si** + present, then future: {Si j’ai le temps, je **viendrai**}.|Never put the future right after si. Si + il becomes **s’il**.
 = une condition|a condition ; à condition de|provided that ; sinon|otherwise ; dès que|as soon as ; prévenir|to warn, to let know|📣 ; annuler|to cancel|🚫 ; reporter|to postpone ; un imprévu|something unexpected ; arriver à|to manage to ; tenir une promesse|to keep a promise
 I:Si j’ai le temps, je [passerai] te voir.|If I have time, I’ll come by and see you.
 P:S’il pleut, on [annulera] le pique-nique.|If it rains, we’ll cancel the picnic.
@@ -1066,7 +1066,7 @@ G|Si on me prête un vélo électrique, je suis prêt à essayer.|If I’m lent 
 ?|Que propose Malik ?|des livraisons tôt le matin|plus de parkings|des baguettes gratuites`,
 `# nantes|Nantes|B1|Wishes, news and dreams
 @ Il faut que tu viennes|Say what must happen
-? After **il faut que**, **je veux que**, use the subjunctive: take ils finissent, drop -ent, add **-e, -es, -e, -ions, -iez, -ent**.|Irregular: que je sois, que j’aie, que j’aille, que je fasse, que je puisse.
+? After **il faut que**, {**je veux que**}, use the subjunctive: take ils finissent, drop -ent, add **-e, -es, -e, -ions, -iez, -ent**.|Irregular: {que je sois}, {que j’aie}, {que j’aille}, {que je fasse}, {que je puisse}.
 = obligatoire|compulsory ; une règle|a rule|📏 ; interdit|forbidden|⛔ ; exiger|to demand ; empêcher|to prevent ; une tâche|a task|📋 ; urgent|urgent|🚨 ; respecter|to respect ; en avance|early, ahead of time ; à l’heure|on time|⏰
 L:Il faut que tu [viennes] tout de suite.|You have to come right away.
 P:Je veux que tu [fasses] tes devoirs.|I want you to do your homework.
@@ -1081,7 +1081,7 @@ G:Il faut que le pain [soit] prêt à six heures.|The bread has to be ready at s
 > P:Tu sors ce soir ?|Non, il faut que je finisse ce travail.
 > C:Que veux-tu que je fasse ?|Que tu coupes les légumes.
 @ J’ai peur que…|Share feelings
-? Feelings about someone else’s action take the subjunctive: je suis content que tu **sois** là, j’ai peur qu’il **parte**.|But **j’espère que** takes the normal form: j’espère qu’il viendra.
+? Feelings about someone else’s action take the subjunctive: {je suis content que tu **sois** là}, {j’ai peur qu’il **parte**}.|But **j’espère que** takes the normal form: {j’espère qu’il viendra}.
 = une émotion|an emotion|🎭 ; surpris|surprised|😲 ; déçu|disappointed|😞 ; fier|proud|🦁 ; inquiet|worried|😟 ; avoir honte|to be ashamed|😳 ; soulagé|relieved|😮‍💨 ; regretter|to regret, to be sorry ; dommage|a pity ; un espoir|a hope|🌈
 R:Je suis heureuse que tu [sois] là.|I am happy that you are here.
 L:J’ai peur qu’il [prenne] froid.|I’m afraid he will catch cold.
@@ -1096,7 +1096,7 @@ N:J’ai [honte] de moi.|I am ashamed of myself.
 > C:Je ne pourrai pas venir samedi.|Quel dommage !
 > R:Je vais beaucoup mieux.|J’en suis soulagé.
 @ Si j’étais riche|Imagine
-? Imagined situations: **si** + imparfait, then conditional: Si j’**avais** le temps, je **viendrais**.|Dreams and polite wishes both use the conditional.
+? Imagined situations: **si** + imparfait, then conditional: {Si j’**avais** le temps, je **viendrais**}.|Dreams and polite wishes both use the conditional.
 = un rêve|a dream|🌠 ; imaginer|to imagine|🎨 ; un milliardaire|a billionaire|🤑 ; une île|an island|🏝️ ; construire|to build|🏗️ ; à ta place|if I were you ; oser|to dare ; changer d’avis|to change one’s mind ; un choix|a choice|🔀 ; impossible|impossible
 Z:Si j’étais riche, j’[achèterais] une île.|If I were rich, I would buy an island.
 K:Si tu avais le choix, tu [partirais] où ?|If you had the choice, where would you go?
@@ -1111,7 +1111,7 @@ C:Si j’avais une machine à remonter le temps, je [verrais] ma grand-mère.|If
 > K:Que ferais-tu avec un million ?|Je construirais une école.
 > I:Tu ferais quoi à ma place ?|Je prendrais le temps de réfléchir.
 @ Les infos|Follow the news
-? The passive: **être** + participle, with **par** for who did it: Le voleur a été arrêté **par** la police.|News French often drops it for **on**: On a arrêté le voleur.
+? The passive: **être** + participle, with **par** for who did it: {Le voleur a été arrêté **par** la police}.|News French often drops it for **on**: {On a arrêté le voleur}.
 = les informations|the news|📺 ; un journaliste|a journalist|🎙️ ; une enquête|an investigation, a survey|🔎 ; un témoin|a witness ; arrêter|to stop, to arrest|👮 ; une grève|a strike|🪧 ; une élection|an election|🗳️ ; un incendie|a fire|🔥 ; selon|according to ; un titre|a headline
 H:Le voleur a été [arrêté] hier soir.|The thief was arrested last night.
 I:Une [enquête] a été ouverte.|An investigation has been opened.
@@ -1126,7 +1126,7 @@ Z:C’est une fausse [nouvelle] !|It’s fake news!
 > P:Les trains roulent demain ?|Non, il y a une grève.
 > C:Comment l’as-tu appris ?|Je l’ai lu dans le journal.
 @ La ville dont je rêve|Link ideas smoothly
-? **Dont** replaces de + something: la ville **dont** je rêve (rêver **de**). **Où** for a place or time: le jour **où** je t’ai vu.|**Ce qui** and **ce que** mean what: ce que tu dis est vrai.
+? **Dont** replaces de + something: {la ville **dont** je rêve} ({rêver **de**}). **Où** for a place or time: {le jour **où** je t’ai vu}.|**Ce qui** and **ce que** mean what: {ce que tu dis est vrai}.
 = un paysage|a landscape|🏞️ ; une époque|a time, an era ; avoir envie de|to feel like ; se souvenir de|to remember ; parler de|to talk about ; un endroit|a place|📍 ; manquer de|to lack ; un siècle|a century ; inoubliable|unforgettable ; exactement|exactly
 I:C’est la ville [dont] je rêve.|It’s the city I dream of.
 R:Le jour [où] je suis arrivée, il neigeait.|The day I arrived, it was snowing.
@@ -1141,7 +1141,7 @@ Z:Tu sais [ce] que je veux pour mon anniversaire ?|Do you know what I want for m
 > G:C’est le film dont tu m’as parlé ?|Oui, c’est exactement celui-là.
 > P:Qu’est-ce qui se passe ?|Je ne sais pas ce qui se passe.
 @ Culture|Talk about books and films
-? Say what a work is about: **Il s’agit de**…, **ça parle de**…, **l’histoire se passe à**…|To judge it: **Ça vaut la peine.** It’s worth it. **J’ai été touché par**…
+? Say what a work is about: **Il s’agit de**…, **ça parle de**…, **l’histoire se passe à**…|To judge it: {**Ça vaut la peine.**} It’s worth it. **J’ai été touché par**…
 = un roman|a novel|📚 ; un personnage|a character ; une pièce|a play|🎭 ; un écrivain|a writer|✒️ ; une exposition|an exhibition|🖼️ ; un chef-d’œuvre|a masterpiece ; ennuyeux|boring|🥱 ; émouvant|moving|🥹 ; la fin|the end|🎬 ; recommander|to recommend|👍
 H:Ce [roman] se passe au dix-neuvième siècle.|This novel takes place in the nineteenth century.
 I:Il s’[agit] d’une femme qui quitte tout.|It’s about a woman who leaves everything.
@@ -1209,7 +1209,7 @@ H:Nous allons vous [proposer] un échange.|We are going to offer you an exchange
 > H:Quel est le problème ?|Il ne s’allume plus.
 > C:Désolé pour l’attente.|Ça fait une heure que j’attends !
 @ En ligne|Live with technology
-? **En** + -ant shows how or when: J’apprends **en écoutant**. Je me détends **en jouant**.|Take the nous form: nous écoutons, écoutant.
+? **En** + -ant shows how or when: {J’apprends **en écoutant**}. {Je me détends **en jouant**}.|Take the nous form: nous écoutons, {écoutant}.
 = un écran|a screen|📱 ; un mot de passe|a password|🔐 ; télécharger|to download|⬇️ ; un réseau|a network|🌐 ; un lien|a link|🔗 ; une appli|an app ; se connecter|to log in ; supprimer|to delete|🗑️ ; une vie privée|a private life ; accro|hooked
 K:J’ai oublié mon mot de [passe].|I have forgotten my password.
 Z:J’apprends le français en [jouant].|I learn French by playing.
@@ -1224,7 +1224,7 @@ N:Je ne suis pas [accro], je joue seulement six heures !|I’m not hooked, I onl
 > R:Comment apprends-tu si vite ?|En parlant avec les gens.
 > K:Je n’arrive pas à me connecter.|As-tu essayé un autre mot de passe ?
 @ Elle m’a dit que…|Report what people said
-? After a past verb, tenses shift: « Je suis malade » becomes Elle a dit qu’elle **était** malade. « Je viendrai » becomes Il a dit qu’il **viendrait**.|Questions: il m’a demandé **si** je venais, **où** j’allais.
+? After a past verb, tenses shift: « {Je suis malade} » becomes {Elle a dit qu’elle **était** malade}. « {Je viendrai} » becomes {Il a dit qu’il **viendrait**}.|Questions: {il m’a demandé **si** je venais, **où** j’allais}.
 = affirmer|to state ; prétendre|to claim ; ajouter|to add ; avouer|to confess ; une rumeur|a rumour|👂 ; demander si|to ask whether ; la veille|the day before ; le lendemain|the next day ; sembler|to seem ; se moquer de|to make fun of
 I:Elle m’a dit qu’elle [était] fatiguée.|She told me she was tired.
 K:Il a promis qu’il [viendrait].|He promised he would come.
@@ -1239,7 +1239,7 @@ T:Ils se sont [moqués] de ma chanson.|They made fun of my song.
 > C:Qu’est-ce qu’il t’a dit ?|Qu’il arriverait en retard.
 > I:Elle t’a demandé quoi ?|Si je voulais l’accompagner.
 @ Une panne sur l’autoroute|Handle travel trouble
-? **Avoir beau** + verb: however much you try. J’**ai beau** chercher, je ne trouve pas.|**Au lieu de** + verb: instead of. **Sans** + verb: without doing.
+? **Avoir beau** + verb: however much you try. {J’**ai beau** chercher, je ne trouve pas}.|**Au lieu de** + verb: instead of. **Sans** + verb: without doing.
 = une autoroute|a motorway|🛣️ ; une panne|a breakdown ; un pneu|a tyre|🛞 ; un garagiste|a mechanic|👨‍🔧 ; un embouteillage|a traffic jam|🚗 ; un retard|a delay ; une correspondance|a connection ; rater|to miss ; se perdre|to get lost|🗺️ ; une assurance|insurance
 P:Nous sommes tombés en [panne] sur l’autoroute.|We broke down on the motorway.
 L:Il faut appeler un [garagiste].|We need to call a mechanic.
@@ -1254,7 +1254,7 @@ Z:Papa conduit sans [regarder] la carte.|Dad drives without looking at the map.
 > L:Que s’est-il passé ?|Nous sommes tombés en panne.
 > K:Pourquoi es-tu en retard ?|Il y avait un embouteillage.
 @ Cause et conséquence|Explain why
-? Cause: **comme** (at the start), **parce que**, **puisque** (since, as you know).|Result: **donc**, **c’est pourquoi**, **du coup** (everyday), **si … que** so … that.
+? Cause: {**comme**} (at the start), **parce que**, {**puisque**} (since, as you know).|Result: {**donc**}, {**c’est pourquoi**}, {**du coup**} (everyday), **si … que** so … that.
 = puisque|since ; donc|therefore ; du coup|so, as a result ; une raison|a reason ; un résultat|a result|📊 ; provoquer|to cause ; éviter|to avoid ; un effort|an effort ; un risque|a risk|⚠️ ; malgré|despite
 P:[Comme] il pleuvait, nous sommes restés à la maison.|As it was raining, we stayed at home.
 I:[Puisque] tu insistes, je viens.|Since you insist, I’m coming.
@@ -1269,7 +1269,7 @@ Z:Il y a tellement de bruit [que] je n’entends rien.|There’s so much noise t
 > H:Pourquoi n’êtes-vous pas venu ?|Comme j’étais malade, je suis resté au lit.
 > R:Tu viens malgré la pluie ?|Oui, puisque je l’ai promis.
 @ Bien dans sa peau|Talk about wellbeing
-? **Se sentir** + adjective: je me sens bien. **Avoir l’air** + adjective: tu as l’air fatigué.|**Ça fait du bien.** It does you good. **Ça me rend** heureux. It makes me happy.
+? **Se sentir** + adjective: {je me sens bien}. **Avoir l’air** + adjective: {tu as l’air fatigué}.|{**Ça fait du bien.**} It does you good. {**Ça me rend** heureux}. It makes me happy.
 = le stress|stress|😫 ; se détendre|to relax|🧘 ; une habitude|a habit ; équilibré|balanced|⚖️ ; le sommeil|sleep|💤 ; maigrir|to lose weight ; grossir|to put on weight ; s’inquiéter|to worry ; en forme|in good shape|💪 ; un souci|a worry
 L:Il faut trouver un [équilibre].|You need to find a balance.
 K:Le sport m’aide à me [détendre].|Sport helps me relax.
@@ -1327,7 +1327,7 @@ L|Parfait. Deux pages suffiront.|Perfect. Two pages will be enough.
 ?|Pourquoi le livre de Hugo est-il utile ?|il est ennuyeux|il parle de santé|il est très court`,
 `# rennes|Rennes|B2|Nuance, regret and debate
 @ Bien que ce soit difficile|Weigh both sides
-? These take the subjunctive: **bien que** although, **pour que** so that, **avant que** before, **à moins que** unless, **jusqu’à ce que** until.|If both parts share a subject, use the plain verb: pour réussir, avant de partir.
+? These take the subjunctive: **bien que** although, **pour que** so that, **avant que** before, **à moins que** unless, **jusqu’à ce que** until.|If both parts share a subject, use the plain verb: {pour réussir}, {avant de partir}.
 = bien que|although ; pour que|so that ; à moins que|unless ; jusqu’à ce que|until ; cependant|however ; une contrainte|a constraint ; un enjeu|what is at stake ; aboutir|to succeed, to lead to a result ; nuancer|to qualify (a statement) ; tenir compte de|to take into account
 I:Bien qu’il [soit] tard, je continue.|Although it’s late, I’m carrying on.
 H:Je répète pour que vous [compreniez].|I’m repeating so that you understand.
@@ -1342,7 +1342,7 @@ Z:Il est parti sans que je m’en [aperçoive].|He left without my noticing.
 > H:Vous maintenez votre projet ?|Oui, bien que les délais soient courts.
 > L:On part maintenant ?|Oui, avant qu’il ne fasse nuit.
 @ J’aurais dû…|Express regret and blame
-? Past conditional: aurais or serais + participle. J’**aurais dû** I should have, tu **aurais pu** you could have.|Unreal past: **si** + plus-que-parfait: Si j’**avais su**, je ne **serais** pas **venu**.
+? Past conditional: aurais or serais + participle. {J’**aurais dû**} I should have, {tu **aurais pu**} you could have.|Unreal past: **si** + plus-que-parfait: {Si j’**avais su**, je ne **serais** pas **venu**}.
 = un regret|a regret ; un reproche|a reproach, criticism ; une occasion|an opportunity ; rater|to miss, to botch ; en vouloir à|to hold it against ; tant pis|too bad, never mind ; faute de|for lack of ; prévoir|to foresee, to plan ; céder|to give in ; assumer|to accept responsibility
 K:J’aurais [dû] t’écouter.|I should have listened to you.
 L:Tu aurais [pu] me prévenir !|You could have warned me!
@@ -1357,7 +1357,7 @@ Z:J’ai fini par [céder].|I ended up giving in.
 > L:Tu regrettes ta décision ?|Oui, j’aurais dû attendre.
 > G:Tu m’en veux ?|Non, ça arrive à tout le monde.
 @ Convaincre|Build an argument
-? Structure: **tout d’abord**, **par ailleurs**, **en outre**, **certes … mais**, **en somme**.|**Non seulement … mais aussi** not only … but also. **Quant à** as for.
+? Structure: {**tout d’abord**}, {**par ailleurs**}, {**en outre**}, **certes … mais**, **en somme**.|**Non seulement … mais aussi** not only … but also. **Quant à** as for.
 = un argument|an argument (reasoning) ; une preuve|proof|🔬 ; certes|admittedly ; en outre|moreover ; par ailleurs|furthermore ; quant à|as for ; remettre en question|to call into question ; un préjugé|a prejudice ; souligner|to emphasise|🖍️ ; une hypothèse|a hypothesis
 H:[Certes], c’est cher, mais c’est durable.|Admittedly it’s expensive, but it lasts.
 I:Je tiens à [souligner] ce point.|I want to emphasise this point.
@@ -1387,7 +1387,7 @@ Z:Le télétravail a ses [limites].|Working from home has its limits.
 > L:Pourquoi démissionnez-vous ?|Mes conditions de travail se sont dégradées.
 > P:Quand dois-tu rendre ce rapport ?|Je suis censé le rendre demain.
 @ Expressions imagées|Sound natural with idioms
-? Idioms rarely translate word for word. **Poser un lapin** (to put down a rabbit) is to stand someone up.|Learn them whole, with a situation.
+? Idioms rarely translate word for word. {**Poser un lapin**} (to put down a rabbit) is to stand someone up.|Learn them whole, with a situation.
 = poser un lapin|to stand someone up|🐰 ; avoir le cafard|to feel down|🪳 ; tomber dans les pommes|to faint|🍎 ; coûter les yeux de la tête|to cost a fortune|👀 ; donner sa langue au chat|to give up guessing|🐱 ; avoir la flemme|to not feel like doing it|🦥 ; en faire tout un fromage|to make a fuss|🧀 ; il pleut des cordes|it’s pouring|🌧️ ; du jour au lendemain|overnight ; vendre la mèche|to let the cat out of the bag
 T:Elle m’a posé un [lapin] !|She stood me up!
 R:J’ai le [cafard] quand il pleut.|I feel down when it rains.
@@ -1471,7 +1471,7 @@ H:Je vous prie d’[agréer] mes salutations distinguées.|Yours faithfully.
 > H:Comment terminer cette lettre ?|Par une formule de politesse.
 > K:Avez-vous reçu mon dossier ?|Oui, nous l’étudions attentivement.
 @ D’ici là, j’aurai fini|Look back from the future
-? The futur antérieur: aurai or serai + participle, for what will be done before a point in the future: Quand tu arriveras, j’**aurai fini**.|After **quand, dès que, une fois que** French uses the future where English uses the present.
+? The futur antérieur: aurai or serai + participle, for what will be done before a point in the future: {Quand tu arriveras, j’**aurai fini**}.|After **quand, dès que, une fois que** French uses the future where English uses the present.
 = d’ici là|by then ; une fois que|once ; une étape|a stage, a step|🪜 ; accomplir|to accomplish|🏅 ; un objectif|a goal|🎯 ; une retraite|retirement|🏖️ ; franchir|to cross, to get past ; aussitôt que|as soon as ; à long terme|in the long term ; un bilan|an assessment, a review|📊
 K:Quand tu rentreras, j’aurai [terminé].|When you come home, I will have finished.
 L:D’ici [là], tout aura changé.|By then, everything will have changed.
@@ -1486,7 +1486,7 @@ T:Tu auras [oublié] cette histoire demain.|You will have forgotten this story t
 > P:Quand auras-tu fini ?|J’aurai fini d’ici vendredi.
 > H:Où vous voyez-vous dans cinq ans ?|J’aurai ouvert mon propre cabinet.
 @ L’art de la nuance|Say it with subtlety
-? Understatement is very French: **pas mal** quite good, **ce n’est pas bête** that’s clever, **il n’est pas sans talent** he has talent.|**Ne … que** only: je n’ai **que** dix euros. **On ne peut plus** + adjective: extremely.
+? Understatement is very French: **pas mal** quite good, **ce n’est pas bête** that’s clever, **il n’est pas sans talent** he has talent.|**Ne … que** only: {je n’ai **que** dix euros}. **On ne peut plus** + adjective: extremely.
 = subtil|subtle ; l’ironie|irony|😏 ; un sous-entendu|an insinuation ; franc|frank ; maladroit|clumsy|🤕 ; un malentendu|a misunderstanding ; sous prétexte que|on the pretext that ; en quelque sorte|in a way ; voire|or even ; vexer|to offend|😤
 I:Ce n’est pas [mal] du tout !|It’s really quite good!
 T:Il n’est pas [sans] talent.|He is not without talent.
@@ -1501,7 +1501,7 @@ Z:Il n’est pas venu sous [prétexte] qu’il pleuvait.|He didn’t come on the
 > T:Alors, ma chanson ?|Elle n’est pas sans charme.
 > C:Tu es fâchée ?|Non, c’était un malentendu.
 @ Sciences et avenir|Debate science and progress
-? Caution in reporting: the conditional marks what isn’t confirmed. Le robot **serait** capable de lire: is reportedly able.|**Il se peut que** + subjunctive: it may be that.
+? Caution in reporting: the conditional marks what isn’t confirmed. {Le robot **serait** capable de lire}: is reportedly able.|**Il se peut que** + subjunctive: it may be that.
 = un chercheur|a researcher|🧑‍🔬 ; une découverte|a discovery|🔭 ; l’intelligence artificielle|artificial intelligence|🤖 ; un progrès|progress ; une donnée|a piece of data|💾 ; remplacer|to replace ; un traitement|a treatment|💉 ; prudent|careful, cautious ; une conséquence|a consequence ; à l’avenir|in future
 H:Des [chercheurs] ont fait une découverte majeure.|Researchers have made a major discovery.
 K:Ce robot [serait] capable d’apprendre seul.|This robot is reportedly able to learn on its own.
@@ -1516,7 +1516,7 @@ T:Une machine peut-elle [ressentir] la musique ?|Can a machine feel music?
 > G:Les robots feront du pain un jour ?|Il se peut que oui, mais il manquera quelque chose.
 > L:Que disent les chercheurs ?|Que le traitement serait efficace.
 @ Portraits|Paint a person in words
-? Before the noun or after it, some adjectives change meaning: un **grand** homme a great man, un homme **grand** a tall man; mon **ancien** voisin my former neighbour, une maison **ancienne** an old house.|**Tel** que such as. **Tellement** so, so much.
+? Before the noun or after it, some adjectives change meaning: {un **grand** homme} a great man, {un homme **grand**} a tall man; {mon **ancien** voisin} my former neighbour, {une maison **ancienne**} an old house.|**Tel** que such as. **Tellement** so, so much.
 = un caractère|a personality ; têtu|stubborn|🐴 ; généreux|generous|💝 ; attachant|endearing ; une allure|a look, bearing ; rusé|cunning|🦊 ; se méfier de|to be wary of ; un défaut|a flaw ; une qualité|a quality ; ressembler à|to look like|👯
 R:C’était un [grand] homme, dans tous les sens.|He was a great man, in every sense.
 C:Elle est [têtue] comme une mule.|She is as stubborn as a mule.
@@ -1531,7 +1531,7 @@ Z:Moustache est aussi [rusé] qu’un renard.|Moustache is as cunning as a fox.
 > P:Comment décrirais-tu Gaston ?|Bourru, mais profondément généreux.
 > K:On peut lui faire confiance ?|Oui, c’est quelqu’un sur qui on peut compter.
 @ Le bout du voyage|Say goodbye in style
-? Literary French uses the **passé simple** for stories: il **arriva**, elle **prit**, ils **furent**. You only need to recognise it.|To sum up a journey: **au fil de** over the course of, **à mesure que** as.
+? Literary French uses the **passé simple** for stories: {il **arriva**}, {elle **prit**}, {ils **furent**}. You only need to recognise it.|To sum up a journey: **au fil de** over the course of, **à mesure que** as.
 = un adieu|a farewell|👋 ; au fil de|over the course of ; à mesure que|as (gradually) ; le chemin|the way, the path|🛤️ ; parcourir|to travel through ; nostalgique|nostalgic ; un tournant|a turning point|↪️ ; à jamais|forever ; se souvenir|to remember ; la suite|what comes next
 R:À [mesure] que je vieillis, je ris davantage.|As I grow older, I laugh more.
 I:Que de [chemin] parcouru !|What a long way we have come!

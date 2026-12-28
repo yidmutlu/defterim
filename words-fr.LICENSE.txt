@@ -1,0 +1,3 @@
+words-fr.txt is made from Lexique 3.83 by Boris New, Christophe Pallier and others (http://www.lexique.org).
+Changes: only the written forms, how common they are and their verbs were kept; oe was joined in words such as sœur; packed into short lines.
+Both are under the Creative Commons licence CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/

@@ -10,7 +10,7 @@
 <meta name="author" content="yid">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="apple-touch-icon" href="icon-180.png?v=34">
+<link rel="apple-touch-icon" href="icon-180.png?v=35">
 <link rel="manifest" href="manifest.json">
 <title>Defterim</title>
 <!--
@@ -214,6 +214,10 @@ select{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:var(--pa
 .sy{position:relative}.hd .sy.icon{margin-right:-6px}.sy::after{content:"";position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:#f4bf4f;box-shadow:0 0 0 2.5px var(--bg)}.sy.ok::after{background:#61c554}.sy.err::after{background:#ec6a5e}.sy.busy svg{animation:sySpin 1s linear infinite}@keyframes sySpin{to{transform:rotate(360deg)}}
 .lnsec{font-size:15px;color:var(--muted);font-weight:600;margin:16px 4px 2px}.lntn{margin:0 -20px 12px;padding:0 20px}.chips.lntn .chip{flex:0 0 auto}.wfb{border-radius:18px;padding:14px 16px;margin-top:12px;background:var(--no-soft)}.wfb.ok{background:var(--ok-soft)}.wfb b{display:block;color:var(--no)}.wfb.ok b{color:var(--ok)}.wfb span{font-size:19px;font-weight:600}#wIn{font-size:20px;text-align:center}
 #how .sh{width:76px;height:76px;margin:6px auto 10px}#how .sh svg{display:block;width:100%;height:100%;overflow:visible}#how h2{text-align:center;margin:0 0 4px}#how>p{text-align:center;color:var(--muted);margin:0 0 16px}#how ol{list-style:none;margin:0 0 20px;padding:0}#how li{padding:13px 4px;border-top:1px solid var(--line);font-size:17px;font-weight:600}#how li:first-child{border-top:0}#how li small{display:block;font-weight:400;font-size:14.5px;color:var(--muted);margin-top:2px}
+.hear{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit;text-decoration:underline dotted var(--acc) 2px;text-underline-offset:4px;border-radius:6px}.hear:active,.hear.on{background:var(--acc-soft)}.hd .hear{text-decoration-color:rgba(232,149,74,.55)}.exs{display:flex;align-items:center;gap:6px}.exs .icon{margin:-8px 0}
+#mine{display:flex;gap:8px;margin:0 0 16px}#mine .btn{flex:1;height:50px;padding:0 10px;font-size:15.5px}#mine .rec{background:var(--no);color:#fff;animation:twinkle 1.2s infinite}
+#upp{position:fixed;left:50%;width:max-content;white-space:nowrap;top:calc(var(--st) + 10px);z-index:60;transform:translate(-50%,-140px);display:flex;align-items:center;gap:10px;padding:7px 18px 7px 7px;border-radius:40px;background:#2b2b2b;color:var(--ink);font-size:15px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.45);transition:transform .45s var(--ease);pointer-events:none}#upp.on{transform:translate(-50%,0)}#upp i{position:relative;width:40px;height:40px;display:block}#upp i>svg:first-child{position:absolute;inset:7px;width:26px;height:26px;overflow:visible}#upp .ring{position:absolute;inset:0;width:40px;height:40px;animation:sySpin .9s linear infinite}#upp.ok .ring{animation:none}#upp.ok .ring circle{stroke:#61c554;stroke-dasharray:none}
+.fixit{display:flex;align-items:center;gap:4px;margin:8px 0 0;background:var(--acc-soft);border-radius:14px;animation:aIn .3s var(--ease) both}.fixit[hidden]{display:none}.fixit>button:first-child{flex:1;border:0;background:none;color:var(--ink);text-align:left;font-size:15.5px;padding:12px 4px 12px 14px}.fixit b{color:var(--acc-text)}.fixit small{color:var(--muted);font-size:13.5px}
 #bDays{max-height:52vh;overflow-y:auto;margin:12px 0}#back p{color:var(--ink2);margin:0 0 6px}#back h2{margin-bottom:10px}
 .cbst{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 4px}
 .cbst::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
@@ -317,7 +321,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=34">
+<link rel="stylesheet" href="trip/trip.css?v=35">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -400,7 +404,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 
   <!-- ===== WORDS ===== -->
   <section class="screen" id="s-words" data-title="Words">
-    <div class="hd"><button class="shino" aria-label="Shino"></button><p><span id="hello">Bonjour</span>. <b id="sTotal">0</b> words, <b id="sDone">0</b> learned</p><button class="icon sy" id="syB" aria-label="Sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button><button class="icon" data-more aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button></div>
+    <div class="hd"><button class="shino" aria-label="Shino"></button><p><button class="hear" id="hello" data-fr="Bonjour">Bonjour</button>. <b id="sTotal">0</b> words, <b id="sDone">0</b> learned</p><button class="icon sy" id="syB" aria-label="Sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button><button class="icon" data-more aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button></div>
     <h1 class="hero">Words</h1>
     <button class="warn" id="warn" hidden></button>
     <button class="cta" id="cta"><span></span><i>→</i></button>
@@ -563,7 +567,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     <button class="btn block danger rv" id="vbDel" style="margin-top:6px;height:40px;font-size:14.5px" hidden>Remove built-in voice (frees ~100 MB)</button>
     <button class="btn block soft rv" id="upd" style="margin-top:14px">Check for updates</button>
     <button class="btn block danger rv" id="wipe" style="margin-top:6px">Move all words to trash</button>
-    <div class="sig"><b>Defterim</b> · made by yid · est. 2026<br>a little French notebook<br><span class="ver"></span></div>
+    <div class="sig"><b>Defterim</b> · made by yid · est. 2026<br>a little French notebook<br><span class="ver"></span><br><small>Spelling help made from Lexique 3.83 (lexique.org), CC BY-SA 4.0</small></div>
   </section>
 </main>
 
@@ -582,6 +586,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   <h2 id="shTitle">New word.</h2>
   <label class="field">French</label>
   <div class="row"><input id="eFr" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="avoir l’air"><button class="icon" id="eSay" type="button" aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+  <div class="fixit" id="fix" role="status" hidden></div>
   <div class="acc" id="accents"></div>
   <label class="field">🇬🇧 English</label>
   <input id="eEn" autocomplete="off" placeholder="to look, to seem">
@@ -618,9 +623,9 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 </div>
 <div class="sheet" id="word"><div class="grab"></div><div id="wBody"></div></div>
 <div class="sheet" id="how"><div class="grab"></div><div class="sh"></div>
-  <h2>Oui Yiğit, that’s how.</h2><p>A little of each, every day.</p>
+  <h2><button class="hear" data-fr="Oui, Yiit.">Oui Yiğit</button>, that’s how.</h2><p>A little of each, every day.</p>
   <ol><li>A topic video<small>note the new words</small></li><li>A dialogue between two people<small>listen, then say it aloud</small></li><li>A short text at your level<small>read it, then retell it in two sentences</small></li><li>Defterim<small>your words and a lesson</small></li></ol>
-  <button class="btn block" id="howOk">On y va !</button>
+  <div class="row"><button class="icon round" data-fr="On y va !" aria-label="Listen: On y va !"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="btn" id="howOk" style="flex:1">On y va !</button></div>
 </div>
 <div class="sheet" id="back"><div class="grab"></div><h2 id="bTitle"></h2><div id="bBody"></div></div>
 <div class="sheet" id="opt">
@@ -641,15 +646,16 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 </div>
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
+<div id="upp" role="status"><i></i><span></span></div>
 
-<script src="voice/engine.js?v=34"></script>
-<script src="lessons.js?v=34"></script>
-<script src="learn.js?v=34"></script>
-<script src="trip/course.js?v=34"></script>
-<script src="trip/words.js?v=34"></script>
-<script src="trip/art.js?v=34"></script>
-<script src="trip/sounds.js?v=34"></script>
-<script src="trip/trip.js?v=34"></script>
+<script src="voice/engine.js?v=35"></script>
+<script src="lessons.js?v=35"></script>
+<script src="learn.js?v=35"></script>
+<script src="trip/course.js?v=35"></script>
+<script src="trip/words.js?v=35"></script>
+<script src="trip/art.js?v=35"></script>
+<script src="trip/sounds.js?v=35"></script>
+<script src="trip/trip.js?v=35"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -704,7 +710,8 @@ function load() {
 function write() { // the only place that saves the notebook
   const t = JSON.stringify(db); let ok = keep(KEY, t);
   if (!ok) { localStorage.removeItem(COPY); ok = keep(KEY, t); } // room for the notebook comes before the spare copy
-  if (ok) stored = t; if (saveFailed === ok) { saveFailed = !ok; renderCloud(); }
+  if (ok) { stored = t; if (db.words.length && localStorage.getItem(COPY) === null) keep(COPY, t); } // never without a spare copy for long
+  if (saveFailed === ok) { saveFailed = !ok; renderCloud(); }
   return ok;
 }
 function joinStored() { // another window of Defterim saved something: join it instead of writing over it
@@ -781,8 +788,11 @@ function toast(msg, action, onAction) {
   t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), action ? 4500 : 1900);
 }
 $$('.shino').forEach(b => { b.innerHTML = Shino(); b.onclick = () => { haptic(); shinoWink(b); setTimeout(() => { openUp('#how'); setTimeout(() => shinoWink($('#how .sh')), 450); }, 260); }; }); // tap Shino: how to learn, in four lines
-$('#how .sh').innerHTML = Shino(); $('#howOk').onclick = () => { haptic(); closeSheet(); };
-const greet = () => { const h = new Date().getHours(); $('#hello').textContent = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'; };
+$('#how .sh').innerHTML = Shino(); $('#howOk').onclick = () => { haptic(); say('On y va !'); closeSheet(); };
+// every French text on the screen can be heard: a dotted line or a loudspeaker, one tap
+const hear = (t, inner = esc(t)) => `<button type="button" class="hear" data-fr="${esc(t.replace(/\*\*/g, ''))}">${inner}</button>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-fr]'); if (!b) return; say(b.dataset.fr); haptic(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 700); });
+const greet = () => { const h = new Date().getHours(); $('#hello').textContent = $('#hello').dataset.fr = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'; };
 greet();
 
 // ---------- voice (on-device voices: no internet needed) ----------
@@ -853,7 +863,7 @@ async function sayBuiltin(text) {
   const tok = ++voiceTok;
   try { speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
   if (voiceEl) voiceEl.pause();
-  const blob = await FrVoice.synth(text, (db.settings.rate || 0.9) / 0.9);
+  const blob = await FrVoice.synth(text, speed() / 0.9);
   if (tok !== voiceTok || !blob) return true;
   if (!voiceEl) primeVoiceEl();
   if (voiceEl.dataset.url) URL.revokeObjectURL(voiceEl.dataset.url);
@@ -861,8 +871,12 @@ async function sayBuiltin(text) {
   await voiceEl.play();
   return true;
 }
+let tapAt = 0, lastSaid = { t: '', at: 0, slow: false }, slowNow = false; // tap the same loudspeaker again soon after and it speaks slowly
+document.addEventListener('click', e => { tapAt = e.target.closest('[data-fr],[data-say],[data-act=say],[data-w=say],[data-w=ex],#eSay,#qSay,#wSay,#wEar') ? Date.now() : 0; }, true);
+const speed = () => (db.settings.rate || .9) * (slowNow ? .68 : 1);
 function say(text) {
   if (!text) return;
+  const now = Date.now(), tapped = now - tapAt < 80; slowNow = tapped && lastSaid.tap && lastSaid.t === text && now - lastSaid.at < 6000 && !lastSaid.slow; lastSaid = { t: text, at: now, slow: slowNow, tap: tapped }; if (slowNow) toast('Slower');
   unlockAudio(); primeVoiceEl();
   if (useBuiltin()) { sayBuiltin(text).catch(err => { console.warn('built-in voice', err); sayIphone(text); }); return; }
   sayIphone(text);
@@ -871,7 +885,7 @@ function sayIphone(text) {
   if (!('speechSynthesis' in window) || !text) return;
   unlockAudio();
   if (!frVoices.length) pickVoice();
-  const u = new SpeechSynthesisUtterance(text); u.lang = frVoice ? frVoice.lang : 'fr-FR'; try { if (frVoice) u.voice = frVoice; } catch (e) { u.lang = 'fr-FR'; } u.rate = db.settings.rate || 0.9;
+  const u = new SpeechSynthesisUtterance(text); u.lang = frVoice ? frVoice.lang : 'fr-FR'; try { if (frVoice) u.voice = frVoice; } catch (e) { u.lang = 'fr-FR'; } u.rate = speed();
   lastUtter = u; // iPhone can drop speech if nothing holds on to it
   clearTimeout(speakTimer);
   const go = () => { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); };
@@ -987,14 +1001,15 @@ function openWord(w) {
   const line = (n, t, c = '') => t && t.trim() ? `<p class="k ${c}"><small>${n}</small>${esc(t)}</p>` : '';
   const draw = () => {
     $('#wBody').innerHTML = `<div class="wtop"><h2>${esc(w.fr)}</h2><button class="icon ${w.star ? 'on' : ''}" data-w="star" aria-label="Star">${STAR}</button><button class="icon" data-w="say" aria-label="Listen">${SPEAK}</button></div>
-      ${line('English', w.en)}${line('Türkçe', w.tr, hasL(w, 'en') ? 'tr' : '')}${line('Example', w.ex)}${line('Note', w.note)}${line('List', listOf(w))}
+      <div id="mine"><button class="btn soft" data-w="rec">${MIC} Say it yourself</button></div>
+      ${line('English', w.en)}${line('Türkçe', w.tr, hasL(w, 'en') ? 'tr' : '')}${w.ex ? `<p class="k"><small>Example</small><span class="exs"><span>${esc(w.ex)}</span><button class="icon" data-w="ex" aria-label="Listen to the example">${SPEAK}</button></span></p>` : ''}${line('Note', w.note)}${line('List', listOf(w))}
       <div class="seg3 kseg"><button data-w="nolearn" class="${notLearned(w) ? 'on n' : ''}">✕ Not learned</button><button data-w="learn" class="${isLearned(w) ? 'on y' : ''}">✓ Learned</button></div>
       <div class="row" style="margin-top:8px"><button class="btn soft" style="flex:1" data-w="edit">Edit</button><button class="btn danger" style="flex:1;height:54px" data-w="del">Delete</button></div>`;
   };
   draw(); openUp('#word'); haptic();
   $('#wBody').onclick = e => {
     const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w;
-    if (a === 'say') return say(w.fr);
+    if (a === 'say') return say(w.fr); if (a === 'ex') return say(w.ex); if (a === 'rec') return sayIt(w.fr); if (a === 'me') return playMe();
     if (!db.words.includes(w)) return closeSheet(); // it changed on another device meanwhile
     if (a === 'edit') { closeSheet(); return openSheet(w); }
     if (a === 'del') { closeSheet(); return removeWord(w); }
@@ -1026,9 +1041,24 @@ $('#accents').addEventListener('pointerdown', e => e.preventDefault());
 $('#accents').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const inp = lastField, s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
-  inp.value = inp.value.slice(0, s) + b.textContent + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + 1, s + 1);
+  inp.value = inp.value.slice(0, s) + b.textContent + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + 1, s + 1); inp.dispatchEvent(new Event('input'));
 });
+// while you add a word: a missing accent, or a verb form, gets one small question. It never changes anything by itself
+let spell = null, spellWait = 0, spellNo = '';
+function loadSpell() { // read only when the form is opened, so the app itself stays light
+  if (spell || loadSpell.on) return; loadSpell.on = true; const s = document.createElement('script'); s.src = 'spell.js?v=' + VERSION; s.onload = () => setTimeout(() => { try { spell = window.Spell(lessons.allVerbs()); lookOver(); spell.more('words-fr.txt?1').then(lookOver); } catch (e) { console.error(e); } }, 60); s.onerror = () => { loadSpell.on = false; }; document.head.append(s);
+}
+function lookOver() {
+  const box = $('#fix'), fr = $('#eFr').value; box.hidden = true; if (!spell || !$('#sheet').classList.contains('on')) return;
+  const other = !fr.trim() && ['#eEn', '#eTr'].find(i => spell.french($(i).value)); // French written in the wrong place
+  if (other) { box.innerHTML = '<button type="button">This looks French. <b>Move it to French?</b></button>'; box.hidden = false; box.firstChild.onclick = () => { $('#eFr').value = $(other).value; $(other).value = ''; haptic(); lookOver(); $(other).focus(); }; return; }
+  const r = spell.check(fr); if (!r || spellNo === fr.trim() + '>' + r.fix) return;
+  box.innerHTML = `<button type="button">Did you mean <b>${esc(r.fix)}</b>?${r.en ? ` <small>${esc(r.en)}</small>` : ''}</button><button type="button" class="icon" data-fr="${esc(r.fix)}" aria-label="Listen">${SPEAK}</button><button type="button" class="icon" data-no aria-label="No, keep mine">✕</button>`; box.hidden = false;
+  box.firstChild.onclick = () => { $('#eFr').value = r.fix; haptic(); lookOver(); }; box.querySelector('[data-no]').onclick = () => { spellNo = fr.trim() + '>' + r.fix; box.hidden = true; haptic(); };
+}
+['#eFr', '#eEn', '#eTr'].forEach(i => { $(i).addEventListener('input', () => { $('#fix').hidden = true; clearTimeout(spellWait); spellWait = setTimeout(lookOver, 550); }); $(i).addEventListener('blur', () => setTimeout(lookOver, 150)); });
 function openSheet(w) {
+  loadSpell(); spellNo = ''; $('#fix').hidden = true;
   editing = w || null;
   $('#shTitle').textContent = w ? 'Edit.' : 'New word.';
   $('#eFr').value = w ? w.fr : ''; $('#eEn').value = w ? (w.en || '') : ''; $('#eTr').value = w ? (w.tr || '') : '';
@@ -1074,7 +1104,23 @@ $('#lbEdit').onclick = () => { haptic(); openList(filter); };
 const fromList = (list, p) => { haptic(); pickList = list; part = p; pKind = 'cards'; goTab('practice'); };
 $('#lbGo').onclick = () => filter === 'Not learned' ? fromList('__all', 'not') : filter === 'Learned' ? fromList('__all', 'known') : fromList(SMART[filter] ? '__star' : filter, '');
 $('#lbNot').onclick = () => fromList(filter, 'not');
-function closeSheet() { $$('.sheet').forEach(x => x.classList.remove('on')); $('#sheetBg').classList.remove('on'); document.activeElement && document.activeElement.blur(); }
+// your own voice, then the French one: the ear learns from the difference. Nothing is kept.
+const MIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+let taking = null, me = null, meEl = null;
+const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
+function playMe() { if (!me) return; try { speechSynthesis.cancel(); } catch (e) {} if (voiceEl) voiceEl.pause(); if (meEl.dataset.u) URL.revokeObjectURL(meEl.dataset.u); meEl.src = meEl.dataset.u = URL.createObjectURL(me); meEl.play().catch(() => {}); }
+function stopTaking() { const t = taking; taking = null; if (t) { clearTimeout(t.timer); try { t.r.stop(); } catch (e) {} } }
+async function sayIt(text) {
+  if (taking) return stopTaking(); if (!navigator.mediaDevices || !window.MediaRecorder) return toast('No microphone here');
+  if (!meEl) { meEl = new Audio(); meEl.setAttribute('playsinline', ''); } meEl.src = silentWavUrl(); meEl.play().then(() => meEl.pause()).catch(() => {}); // started inside a tap, so it may play later
+  try { speechSynthesis.cancel(); } catch (e) {} if (voiceEl) voiceEl.pause(); session('play-and-record');
+  let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { session('playback'); return toast('The microphone is off for this app'); }
+  const box = $('#mine'), end = () => { s.getTracks().forEach(t => t.stop()); session('playback'); }; if (!$('#word').classList.contains('on') || !box) return end();
+  const parts = [], r = new MediaRecorder(s); r.ondataavailable = e => parts.push(e.data);
+  r.onstop = () => { end(); me = new Blob(parts, { type: parts[0]?.type || 'audio/mp4' }); if (!box.isConnected || !$('#word').classList.contains('on')) return; box.innerHTML = `<button class="btn soft" data-w="me">Me</button><button class="btn soft" data-w="say">French</button><button class="btn soft" data-w="rec" aria-label="Say it again">${MIC}Again</button>`; setTimeout(playMe, 150); };
+  taking = { r, timer: setTimeout(stopTaking, 6000) }; r.start(); box.innerHTML = '<button class="btn rec" data-w="rec">Speak now, then tap</button>';
+}
+function closeSheet() { stopTaking(); $$('.sheet').forEach(x => x.classList.remove('on')); $('#sheetBg').classList.remove('on'); document.activeElement && document.activeElement.blur(); }
 $('#fab').onclick = () => { haptic(); openSheet(null); };
 $('#eCancel').onclick = closeSheet; $('#sheetBg').onclick = leaveSheet;
 $('#eSay').onclick = () => say($('#eFr').value.trim());
@@ -1162,7 +1208,7 @@ function practice(quiet) { stopSession(); renderPick(); hush = !!quiet; pKind ==
 $('#pMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; haptic(); pKind = b.dataset.p; practice(true); };
 $('#pList').onclick = $('#dList').onclick = () => { haptic(); renderPick(); openUp('#opt'); };
 $('#optOk').onclick = () => { haptic(); closeSheet(); practice(true); };
-function nothing(title, text, btn, act) { mode = 'done'; $('#dEmoji').innerHTML = Shino(); $('#dTitle').textContent = title; $('#dText').textContent = text; $('#dAgain').textContent = btn; $('#dAgain').onclick = () => { haptic(); act(); }; pane('done'); setTimeout(() => shinoWink($('#dEmoji')), 500); }
+function nothing(title, text, btn, act) { mode = 'done'; $('#dEmoji').innerHTML = Shino(); $('#dTitle').innerHTML = / !$/.test(title) ? hear(title) : esc(title); $('#dText').textContent = text; $('#dAgain').textContent = btn; $('#dAgain').onclick = () => { haptic(); act(); }; pane('done'); setTimeout(() => shinoWink($('#dEmoji')), 500); }
 const allWords = () => { pickList = '__all'; part = ''; practice(true); };
 $('#qLang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; db.settings.qLang = qLang = b.dataset.l; save(); haptic(); drawAsk(); });
 function poolFor(key) {
@@ -1211,7 +1257,7 @@ function showCard() {
   $('#labF').textContent = frFirst ? '🇫🇷 French' : 'Meaning'; $('#labB').textContent = frFirst ? 'Meaning' : '🇫🇷 French';
   const frH = esc(cur.fr), mH = `<div class="means">${meansHTML(cur)}</div>`;
   $('#fFront').innerHTML = frFirst ? frH : mH; $('#fBack').innerHTML = frFirst ? mH : frH;
-  $('#fEx').textContent = [cur.ex, cur.note].filter(Boolean).join(' · ');
+  $('#fEx').innerHTML = [cur.ex && `<button type="button" class="hear" data-say="${esc(cur.ex)}">${esc(cur.ex)}</button>`, esc(cur.note)].filter(Boolean).join(' · ');
   { const left = deck.length - di; $('#stage').className = 'stage' + (left < 2 ? ' l1' : left < 3 ? ' l2' : ''); }
   $('#cCount').textContent = `${knew} of ${total} done`;
   $('#cBar').style.width = (knew / total * 100) + '%';
@@ -1250,7 +1296,7 @@ function grade(ok, dir) {
     f.style.transition = 'transform .45s var(--spring)'; f.style.transform = ''; $$('.stamp').forEach(s => s.style.opacity = 0);
   };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
-  st.addEventListener('click', e => { if (e.target.closest('[data-say]') && cur) say(cur.fr); });
+  st.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b && cur) say(b.dataset.say || cur.fr); });
 })();
 $('#grade').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b || !cur) return; if (b.dataset.g === 'flip') flip(); else { $(b.dataset.g === '1' ? '.stamp.yes' : '.stamp.no').style.opacity = 1; grade(b.dataset.g === '1'); } });
 let lastCard = null; // a slip of the finger can be taken back
@@ -1347,7 +1393,7 @@ function finish() {
   const right = wasQuiz ? qScore : total - Math.min(total, seen - knew), of = wasQuiz ? qz.length : total, p = of ? right / of : 0;
   mode = 'done';
   $('#dEmoji').innerHTML = Shino(); setTimeout(() => shinoWink($('#dEmoji')), 500); $('#dAgain').textContent = 'Go again';
-  $('#dTitle').textContent = p >= .9 ? 'Bravo !' : p >= .6 ? 'Pas mal !' : 'Courage !';
+  $('#dTitle').innerHTML = hear(p >= .9 ? 'Bravo !' : p >= .6 ? 'Pas mal !' : 'Courage !');
   $('#dText').textContent = wasQuiz ? `${right} of ${of} right.` : `${of} cards done. You knew ${right} on the first try.`;
   const left = db.words.filter(isDue).length; $('#dText').textContent += left ? ` ${left} left for today.` : ' ' + nextLook();
   $('#dAgain').onclick = () => { haptic(); practice(); }; points(Math.min(10, of));
@@ -1482,7 +1528,7 @@ function slip(a, b) { // one wrong, missing or swapped letter inside one longer 
   let i = 0; while (p[i] === q[i]) i++; const r = p.slice(i), s = q.slice(i); return r.slice(1) === s.slice(1) || r.slice(1) === s || r === s.slice(1) || r[0] === s[1] && r[1] === s[0] && r.slice(2) === s.slice(2);
 }
 const learnApi = {
-  rev, slip, points, progress, refresh: () => renderList(),
+  hear, rev, slip, points, progress, refresh: () => renderList(),
   $, $$, esc, shuffle, haptic, toast, say, show, save, confetti, SPEAK, quiet: stopSession, db: () => db,
   addWord(x, list, many) { // false when it is already there
     const nb = s => s.replace(/\u00a0/g, ' '), nw = { fr: nb(x.fr), en: nb(x.en), tr: nb(x.tr || '') };
@@ -1505,13 +1551,17 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 34;
+const VERSION = 35;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 window.appBusy = () => !!document.querySelector('.sheet.on') || !$('#tl').hidden || !$('#s-lesson').hidden || vDownloading || !!($('#bulk').value.trim() || $('#cbToken').value) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
   || mode === 'cards' && seen > 0 || mode === 'write' && wi > 0 || mode === 'quiz' && (qi > 0 || qLock); // typing, a lesson, a round: an update waits for these
+// an update on its way: Shino with a ring turning around, and a green ring when it is done
+function updating(state) { const u = $('#upp'); u.className = state ? 'on ' + state : ''; if (state) { u.firstElementChild.innerHTML = Shino() + '<svg class="ring" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#e8954a" stroke-width="3" stroke-linecap="round" stroke-dasharray="70 44"/></svg>'; u.lastElementChild.textContent = state === 'ok' ? `Updated to version ${VERSION}` : 'Updating Defterim…'; } }
+const markUpdate = () => { try { sessionStorage.updated = 1; } catch (e) {} };
+afterOpening(() => { try { if (!sessionStorage.updated) return; delete sessionStorage.updated; } catch (e) { return; } updating('ok'); shinoWink($('#upp i'), 500); setTimeout(() => updating(''), 2200); });
 async function freshStart(msg) {
   while (appBusy()) await new Promise(r => setTimeout(r, 1000));
-  if (msg) toast(msg);
+  if (msg) { updating('go'); markUpdate(); await new Promise(r => setTimeout(r, 900)); } // long enough to be seen
   try { // the new version is stored whole before the old one goes, so a dropped connection never leaves you without the app
     const r = await navigator.serviceWorker?.getRegistration(); if (r) { await r.update(); const w = r.installing || r.waiting; if (w) await Promise.race([new Promise(ok => { w.onstatechange = () => /activated|redundant/.test(w.state) && ok(); }), new Promise(ok => setTimeout(ok, 20000))]); }
   } catch (e) {}
@@ -1724,11 +1774,13 @@ addEventListener('offline', () => renderCloud());
 setInterval(() => { if (!$('#s-more').hidden) renderCloud(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.hidden && cloudToken() && syncState().dirty) cloudSync(); }); // leaving: what you just did goes now
 renderCloud(); renderUndo(); afterOpening(() => setTimeout(() => { cloudSync(); if (rescued) toast(rescued); }, 600));
-afterOpening(() => setTimeout(() => { if (db.words.length && stored && !saveFailed && stored !== localStorage.getItem(COPY)) keep(COPY, stored); }, 2500)); // the spare copy: how the notebook was at this opening
+afterOpening(() => setTimeout(() => { if (db.words.length && stored && !saveFailed && stored !== localStorage.getItem(COPY)) keep(COPY, stored); }, 700)); // the spare copy: how the notebook was at this opening
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) reloadApp(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.addEventListener('updatefound', () => {
+    const w = r.installing; if (!had || !w) return; afterOpening(() => { if (/installing|installed|activating/.test(w.state) && !appBusy()) updating('go'); }); w.addEventListener('statechange', () => { if (w.state === 'redundant') updating(''); });
+  })).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; markUpdate(); if (appBusy()) updating(''); reloadApp(); });
   afterOpening(() => setTimeout(checkUpdate, 300));
 }
 })();
