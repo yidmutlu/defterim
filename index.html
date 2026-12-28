@@ -10,7 +10,7 @@
 <meta name="author" content="yid">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="apple-touch-icon" href="icon-180.png?v=33">
+<link rel="apple-touch-icon" href="icon-180.png?v=34">
 <link rel="manifest" href="manifest.json">
 <title>Defterim</title>
 <!--
@@ -213,6 +213,7 @@ select{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:var(--pa
 .warn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--no-soft);color:var(--ink);border-radius:18px;padding:13px 16px;margin:10px 0 12px;font-size:14.5px;line-height:1.35}.warn b{color:var(--no);white-space:nowrap}.warn span{flex:1}.warn[hidden]{display:none}
 .sy{position:relative}.hd .sy.icon{margin-right:-6px}.sy::after{content:"";position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:#f4bf4f;box-shadow:0 0 0 2.5px var(--bg)}.sy.ok::after{background:#61c554}.sy.err::after{background:#ec6a5e}.sy.busy svg{animation:sySpin 1s linear infinite}@keyframes sySpin{to{transform:rotate(360deg)}}
 .lnsec{font-size:15px;color:var(--muted);font-weight:600;margin:16px 4px 2px}.lntn{margin:0 -20px 12px;padding:0 20px}.chips.lntn .chip{flex:0 0 auto}.wfb{border-radius:18px;padding:14px 16px;margin-top:12px;background:var(--no-soft)}.wfb.ok{background:var(--ok-soft)}.wfb b{display:block;color:var(--no)}.wfb.ok b{color:var(--ok)}.wfb span{font-size:19px;font-weight:600}#wIn{font-size:20px;text-align:center}
+#how .sh{width:76px;height:76px;margin:6px auto 10px}#how .sh svg{display:block;width:100%;height:100%;overflow:visible}#how h2{text-align:center;margin:0 0 4px}#how>p{text-align:center;color:var(--muted);margin:0 0 16px}#how ol{list-style:none;margin:0 0 20px;padding:0}#how li{padding:13px 4px;border-top:1px solid var(--line);font-size:17px;font-weight:600}#how li:first-child{border-top:0}#how li small{display:block;font-weight:400;font-size:14.5px;color:var(--muted);margin-top:2px}
 #bDays{max-height:52vh;overflow-y:auto;margin:12px 0}#back p{color:var(--ink2);margin:0 0 6px}#back h2{margin-bottom:10px}
 .cbst{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 4px}
 .cbst::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
@@ -316,7 +317,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=33">
+<link rel="stylesheet" href="trip/trip.css?v=34">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -616,6 +617,11 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
   </div>
 </div>
 <div class="sheet" id="word"><div class="grab"></div><div id="wBody"></div></div>
+<div class="sheet" id="how"><div class="grab"></div><div class="sh"></div>
+  <h2>Oui Yiğit, that’s how.</h2><p>A little of each, every day.</p>
+  <ol><li>A topic video<small>note the new words</small></li><li>A dialogue between two people<small>listen, then say it aloud</small></li><li>A short text at your level<small>read it, then retell it in two sentences</small></li><li>Defterim<small>your words and a lesson</small></li></ol>
+  <button class="btn block" id="howOk">On y va !</button>
+</div>
 <div class="sheet" id="back"><div class="grab"></div><h2 id="bTitle"></h2><div id="bBody"></div></div>
 <div class="sheet" id="opt">
   <div class="grab"></div>
@@ -636,14 +642,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div id="tl" hidden></div>
 <div class="toast" id="toast"></div>
 
-<script src="voice/engine.js?v=33"></script>
-<script src="lessons.js?v=33"></script>
-<script src="learn.js?v=33"></script>
-<script src="trip/course.js?v=33"></script>
-<script src="trip/words.js?v=33"></script>
-<script src="trip/art.js?v=33"></script>
-<script src="trip/sounds.js?v=33"></script>
-<script src="trip/trip.js?v=33"></script>
+<script src="voice/engine.js?v=34"></script>
+<script src="lessons.js?v=34"></script>
+<script src="learn.js?v=34"></script>
+<script src="trip/course.js?v=34"></script>
+<script src="trip/words.js?v=34"></script>
+<script src="trip/art.js?v=34"></script>
+<script src="trip/sounds.js?v=34"></script>
+<script src="trip/trip.js?v=34"></script>
 <script>
 /* Defterim — made by yid */
 (() => {
@@ -774,7 +780,8 @@ function toast(msg, action, onAction) {
   if (action) t.querySelector('button').onclick = () => { t.classList.remove('on'); onAction(); };
   t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), action ? 4500 : 1900);
 }
-$$('.shino').forEach(b => { b.innerHTML = Shino(); b.onclick = () => { haptic(); shinoWink(b); }; });
+$$('.shino').forEach(b => { b.innerHTML = Shino(); b.onclick = () => { haptic(); shinoWink(b); setTimeout(() => { openUp('#how'); setTimeout(() => shinoWink($('#how .sh')), 450); }, 260); }; }); // tap Shino: how to learn, in four lines
+$('#how .sh').innerHTML = Shino(); $('#howOk').onclick = () => { haptic(); closeSheet(); };
 const greet = () => { const h = new Date().getHours(); $('#hello').textContent = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'; };
 greet();
 
@@ -1498,7 +1505,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 33;
+const VERSION = 34;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 window.appBusy = () => !!document.querySelector('.sheet.on') || !$('#tl').hidden || !$('#s-lesson').hidden || vDownloading || !!($('#bulk').value.trim() || $('#cbToken').value) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
   || mode === 'cards' && seen > 0 || mode === 'write' && wi > 0 || mode === 'quiz' && (qi > 0 || qLock); // typing, a lesson, a round: an update waits for these
