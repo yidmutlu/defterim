@@ -421,7 +421,816 @@ presque|almost
 seulement|only
 environ|about, roughly
 la moitié|half
-encore|again, still`]
+encore|again, still`],
+['Connecting ideas', `donc|so, therefore
+puis|then
+ensuite|next, then
+d’abord|first
+enfin|finally
+pourtant|and yet
+cependant|however
+sinon|otherwise
+ainsi|this way, thus
+puisque|since (reason)
+lorsque|when (formal)
+tandis que|whereas
+grâce à|thanks to
+malgré|despite`],
+['How often, how much', `parfois|sometimes
+rarement|rarely
+d’habitude|usually
+tout de suite|right away
+bientôt|soon
+déjà|already
+encore une fois|once more
+longtemps|for a long time
+soudain|suddenly
+peu à peu|little by little
+surtout|above all
+à peine|hardly
+à peu près|more or less
+au moins|at least`],
+['Useful little answers', `bien sûr|of course
+volontiers|gladly
+peut-être|maybe
+avec plaisir|with pleasure
+pas encore|not yet
+pas du tout|not at all
+tant mieux|so much the better
+tant pis|too bad
+ça marche|that works, okay
+dommage|what a pity
+bravo|well done
+attention|watch out
+exactement|exactly
+justement|precisely`],
+['Bigger numbers', `onze|eleven
+douze|twelve
+treize|thirteen
+quatorze|fourteen
+quinze|fifteen
+seize|sixteen
+trente|thirty
+quarante|forty
+soixante|sixty
+soixante-dix|seventy
+quatre-vingts|eighty
+quatre-vingt-dix|ninety
+un million|a million
+un milliard|a billion`],
+['Months', `janvier|January
+février|February
+mars|March
+avril|April
+mai|May
+juin|June
+juillet|July
+août|August
+septembre|September
+octobre|October
+novembre|November
+décembre|December
+le printemps|spring
+l’automne|autumn`],
+['Countries', `la France|France
+l’Allemagne|Germany
+l’Angleterre|England
+l’Espagne|Spain
+l’Italie|Italy
+la Suisse|Switzerland
+la Belgique|Belgium
+la Turquie|Turkey
+la Grèce|Greece
+la Chine|China
+le Japon|Japan
+le Canada|Canada
+les États-Unis|the United States
+le Maroc|Morocco`],
+['In the kitchen', `une casserole|a saucepan
+une poêle|a frying pan
+un four|an oven
+un frigo|a fridge
+un congélateur|a freezer
+une bouilloire|a kettle
+un évier|a kitchen sink
+un bol|a bowl
+une recette|a recipe
+une poubelle|a bin
+un tiroir|a drawer
+un placard|a cupboard
+une nappe|a tablecloth
+une serviette|a napkin, a towel`],
+['Cooking', `cuisiner|to cook
+couper|to cut
+mélanger|to mix
+ajouter|to add
+verser|to pour
+goûter|to taste
+brûler|to burn
+éplucher|to peel
+bouillir|to boil
+griller|to grill
+la farine|flour
+l’huile|oil
+le poivre|pepper
+une épice|a spice`],
+['More food', `le miel|honey
+la confiture|jam
+la crème|cream
+un yaourt|a yoghurt
+le jambon|ham
+le bœuf|beef
+l’agneau|lamb
+une saucisse|a sausage
+des frites|chips, fries
+un biscuit|a biscuit
+une crêpe|a pancake
+une glace|an ice cream
+les céréales|cereal
+la moutarde|mustard`],
+['More vegetables and fruit', `un concombre|a cucumber
+un poivron|a sweet pepper
+une aubergine|an aubergine
+une courgette|a courgette
+un chou|a cabbage
+des épinards|spinach
+des petits pois|peas
+une laitue|a lettuce
+une pêche|a peach
+une cerise|a cherry
+un abricot|an apricot
+un ananas|a pineapple
+une pastèque|a watermelon
+une noix|a walnut`],
+['At the restaurant', `commander|to order
+réserver|to book
+une entrée|a starter
+un plat|a dish
+un dessert|a dessert
+une boisson|a drink
+un pourboire|a tip
+un cuisinier|a cook
+un serveur|a waiter
+délicieux|delicious
+salé|salty
+sucré|sweet
+épicé|spicy
+amer|bitter`],
+['Furniture', `un canapé|a sofa
+un fauteuil|an armchair
+une armoire|a wardrobe
+une étagère|a shelf
+une lampe|a lamp
+un tapis|a rug
+un rideau|a curtain
+un miroir|a mirror
+un matelas|a mattress
+un oreiller|a pillow
+une couverture|a blanket
+un drap|a sheet
+un cadre|a frame`],
+['Around the house', `un toit|a roof
+un mur|a wall
+un plafond|a ceiling
+un sol|a floor
+un couloir|a corridor
+une cave|a cellar
+un grenier|an attic
+un garage|a garage
+un balcon|a balcony
+une terrasse|a terrace
+un étage|a floor, a storey
+un ascenseur|a lift
+une serrure|a lock
+le chauffage|heating`],
+['Housework', `nettoyer|to clean
+ranger|to tidy up
+balayer|to sweep
+repasser|to iron
+essuyer|to wipe
+laver|to wash
+sécher|to dry
+jeter|to throw away
+un aspirateur|a vacuum cleaner
+un balai|a broom
+la lessive|laundry
+la vaisselle|the dishes
+la poussière|dust
+une tache|a stain`],
+['In the bathroom', `une douche|a shower
+une baignoire|a bathtub
+un lavabo|a washbasin
+un robinet|a tap
+le savon|soap
+le shampoing|shampoo
+une brosse à dents|a toothbrush
+le dentifrice|toothpaste
+un peigne|a comb
+un rasoir|a razor
+le parfum|perfume
+le maquillage|make-up
+se brosser|to brush
+se raser|to shave`],
+['Tools and repairs', `un marteau|a hammer
+un clou|a nail
+une vis|a screw
+un tournevis|a screwdriver
+une échelle|a ladder
+une corde|a rope
+la colle|glue
+des ciseaux|scissors
+une pile|a battery
+une prise|a socket
+réparer|to repair
+casser|to break
+construire|to build
+peindre|to paint`],
+['My day', `se lever|to get up
+se coucher|to go to bed
+se dépêcher|to hurry
+se reposer|to rest
+se promener|to go for a walk
+rentrer|to go home
+sortir|to go out
+déjeuner|to have lunch
+dîner|to have dinner
+se préparer|to get ready
+une habitude|a habit
+un réveil|an alarm clock
+une sieste|a nap
+une pause|a break`],
+['Moving', `marcher|to walk
+courir|to run
+sauter|to jump
+tomber|to fall
+monter|to go up
+descendre|to go down
+entrer|to go in
+traverser|to cross
+tourner|to turn
+s’asseoir|to sit down
+se retourner|to turn around
+pousser|to push
+tirer|to pull
+suivre|to follow`],
+['With your hands', `tenir|to hold
+porter|to carry, to wear
+lancer|to throw
+attraper|to catch
+toucher|to touch
+cacher|to hide
+montrer|to show
+ramasser|to pick up
+plier|to fold
+frapper|to hit, to knock
+serrer|to squeeze
+accrocher|to hang up
+remplir|to fill
+vider|to empty`],
+['Talking', `raconter|to tell (a story)
+expliquer|to explain
+discuter|to discuss
+crier|to shout
+chuchoter|to whisper
+mentir|to lie
+promettre|to promise
+remercier|to thank
+s’excuser|to apologise
+se plaindre|to complain
+proposer|to suggest
+accepter|to accept
+refuser|to refuse
+traduire|to translate`],
+['Thinking', `réfléchir|to think, to reflect
+imaginer|to imagine
+décider|to decide
+deviner|to guess
+hésiter|to hesitate
+comparer|to compare
+douter|to doubt
+reconnaître|to recognise
+remarquer|to notice
+inventer|to invent
+se tromper|to be wrong
+la mémoire|memory
+un avis|an opinion
+une erreur|a mistake`],
+['Helping and sharing', `partager|to share
+prêter|to lend
+emprunter|to borrow
+rendre|to give back
+offrir|to give (a present)
+protéger|to protect
+soigner|to look after
+encourager|to encourage
+soutenir|to support
+sauver|to save
+accompagner|to go with
+inviter|to invite
+recevoir|to receive
+un conseil|a piece of advice`],
+['Changes', `devenir|to become
+changer|to change
+grandir|to grow
+vieillir|to grow old
+améliorer|to improve
+augmenter|to increase
+diminuer|to decrease
+continuer|to continue
+arrêter|to stop
+disparaître|to disappear
+apparaître|to appear
+naître|to be born
+mourir|to die
+vivre|to live`],
+['More family', `un mariage|a wedding
+un couple|a couple
+des jumeaux|twins
+un neveu|a nephew
+une nièce|a niece
+un beau-frère|a brother-in-law
+une belle-mère|a mother-in-law
+un petit-fils|a grandson
+une petite-fille|a granddaughter
+célibataire|single
+marié|married
+divorcé|divorced
+l’enfance|childhood
+la jeunesse|youth`],
+['What someone is like', `gentil|kind
+méchant|mean
+timide|shy
+drôle|funny
+sérieux|serious
+paresseux|lazy
+travailleur|hard-working
+généreux|generous
+égoïste|selfish
+honnête|honest
+poli|polite
+têtu|stubborn
+courageux|brave
+bavard|talkative`],
+['What someone looks like', `mince|slim
+gros|fat, big
+fort|strong
+faible|weak
+blond|blond
+brun|dark-haired
+roux|red-haired
+chauve|bald
+une barbe|a beard
+une moustache|a moustache
+des cheveux|hair
+un visage|a face
+la peau|skin
+joli|pretty`],
+['More feelings', `surpris|surprised
+déçu|disappointed
+jaloux|jealous
+gêné|embarrassed
+soulagé|relieved
+nerveux|nervous
+ennuyé|annoyed, bored
+reconnaissant|grateful
+la colère|anger
+la tristesse|sadness
+la honte|shame
+un espoir|a hope
+pleurer|to cry
+rire|to laugh`],
+['More of the body', `un genou|a knee
+un coude|an elbow
+une épaule|a shoulder
+un doigt|a finger
+un orteil|a toe
+un cou|a neck
+une langue|a tongue, a language
+une lèvre|a lip
+un front|a forehead
+un menton|a chin
+un ventre|a belly
+un os|a bone
+le sang|blood
+un cerveau|a brain`],
+['At the doctor’s', `une maladie|an illness
+un rhume|a cold
+la grippe|the flu
+la toux|a cough
+une blessure|an injury
+une ordonnance|a prescription
+un pansement|a plaster
+une piqûre|an injection
+un infirmier|a nurse (male)
+un dentiste|a dentist
+tousser|to cough
+guérir|to recover
+enceinte|pregnant
+la santé|health`],
+['More clothes', `un jean|jeans
+une cravate|a tie
+une ceinture|a belt
+un maillot de bain|a swimsuit
+un pyjama|pyjamas
+des gants|gloves
+un bonnet|a woolly hat
+une casquette|a cap
+des bottes|boots
+des sandales|sandals
+une poche|a pocket
+un bouton|a button
+une bague|a ring
+un collier|a necklace`],
+['Materials', `le bois|wood
+le métal|metal
+le fer|iron
+l’or|gold
+le papier|paper
+le carton|cardboard
+le plastique|plastic
+le coton|cotton
+la laine|wool
+le cuir|leather
+la soie|silk
+la pierre|stone`],
+['Shapes and sizes', `rond|round
+carré|square
+long|long
+court|short
+large|wide
+étroit|narrow
+haut|high
+bas|low
+épais|thick
+fin|thin, fine
+lourd|heavy
+léger|light
+profond|deep
+énorme|enormous`],
+['How it feels', `chaud|hot
+froid|cold
+tiède|lukewarm
+sec|dry
+mouillé|wet
+doux|soft, gentle
+dur|hard
+mou|soft, limp
+lisse|smooth
+propre|clean
+sale|dirty
+cassé|broken
+usé|worn out`],
+['Good and bad', `important|important
+utile|useful
+inutile|useless
+possible|possible
+impossible|impossible
+simple|simple
+compliqué|complicated
+dangereux|dangerous
+intéressant|interesting
+ennuyeux|boring
+étrange|strange
+parfait|perfect
+pire|worse
+meilleur|better`],
+['In town', `une mairie|a town hall
+une poste|a post office
+une bibliothèque|a library
+une librairie|a bookshop
+un commissariat|a police station
+un cinéma|a cinema
+un théâtre|a theatre
+une piscine|a swimming pool
+un stade|a stadium
+un parc|a park
+un trottoir|a pavement
+un carrefour|a crossroads
+un feu rouge|a red light
+un piéton|a pedestrian`],
+['At the station', `un quai|a platform
+une voie|a track
+un wagon|a carriage
+un siège|a seat
+un trajet|a journey
+un départ|a departure
+une arrivée|an arrival
+un retard|a delay
+un guichet|a ticket office
+un aller simple|a one-way ticket
+un aller-retour|a return ticket
+une correspondance|a connection
+un voyageur|a traveller`],
+['At the airport', `un vol|a flight
+une douane|customs
+un passager|a passenger
+une ceinture de sécurité|a seat belt
+un pilote|a pilot
+décoller|to take off
+atterrir|to land
+enregistrer|to check in, to record
+un visa|a visa
+une frontière|a border
+une piste|a runway
+un bagage|a piece of luggage`],
+['By car', `conduire|to drive
+garer|to park
+freiner|to brake
+accélérer|to speed up
+doubler|to overtake, to double
+un volant|a steering wheel
+un moteur|an engine
+un pneu|a tyre
+un coffre|a boot (of a car)
+une autoroute|a motorway
+un embouteillage|a traffic jam
+un permis|a licence
+l’essence|petrol
+une panne|a breakdown`],
+['Holidays', `des vacances|holidays
+un touriste|a tourist
+un guide|a guide
+une carte postale|a postcard
+un souvenir|a souvenir, a memory
+une tente|a tent
+un camping|a campsite
+une randonnée|a hike
+bronzer|to sunbathe
+nager|to swim
+visiter|to visit (a place)
+se perdre|to get lost
+à l’étranger|abroad`],
+['By the sea', `le sable|sand
+une vague|a wave
+une île|an island
+un port|a harbour
+une côte|a coast
+un phare|a lighthouse
+un coquillage|a seashell
+un requin|a shark
+un dauphin|a dolphin
+un crabe|a crab
+plonger|to dive
+pêcher|to fish
+se noyer|to drown`],
+['In the countryside', `une ferme|a farm
+un champ|a field
+un village|a village
+une colline|a hill
+une rivière|a river
+un lac|a lake
+un chemin|a path
+l’herbe|grass
+une feuille|a leaf, a sheet of paper
+une branche|a branch
+la terre|earth, soil
+la boue|mud
+un paysan|a farmer
+une récolte|a harvest`],
+['More animals', `un âne|a donkey
+une chèvre|a goat
+un canard|a duck
+un singe|a monkey
+un éléphant|an elephant
+un renard|a fox
+un serpent|a snake
+une grenouille|a frog
+une tortue|a tortoise
+un écureuil|a squirrel
+une araignée|a spider
+une mouche|a fly
+un moustique|a mosquito
+une fourmi|an ant`],
+['Sky and weather', `une étoile|a star
+la lune|the moon
+le monde|the world
+un orage|a storm
+le tonnerre|thunder
+un éclair|a flash of lightning
+le brouillard|fog
+un arc-en-ciel|a rainbow
+la chaleur|heat
+une ombre|a shadow
+briller|to shine
+pleuvoir|to rain
+neiger|to snow`],
+['Sport', `un match|a match
+une équipe|a team
+un joueur|a player
+un ballon|a ball
+un but|a goal
+gagner|to win, to earn
+s’entraîner|to train
+un entraîneur|a coach
+la natation|swimming
+le ski|skiing
+la course|running, a race
+un maillot|a sports shirt
+une médaille|a medal`],
+['Free time', `danser|to dance
+chanter|to sing
+dessiner|to draw
+un jeu|a game
+un jouet|a toy
+un loisir|a hobby
+une fête|a party
+un anniversaire|a birthday
+une bougie|a candle
+s’amuser|to have fun
+s’ennuyer|to be bored
+se détendre|to relax
+un spectacle|a show
+une blague|a joke`],
+['Music and art', `une chanson|a song
+un chanteur|a singer
+un groupe|a band, a group
+un piano|a piano
+une guitare|a guitar
+un violon|a violin
+une batterie|drums, a battery
+un tableau|a painting, a board
+un peintre|a painter
+un dessin|a drawing
+une exposition|an exhibition
+un artiste|an artist
+le bruit|noise
+le silence|silence`],
+['Books and films', `un roman|a novel
+un écrivain|a writer
+une page|a page
+un chapitre|a chapter
+un titre|a title
+une histoire|a story, history
+un personnage|a character
+un héros|a hero
+le début|the beginning
+un acteur|an actor
+un film|a film
+un dessin animé|a cartoon`],
+['At school', `une classe|a class
+une matière|a school subject
+une note|a mark, a note
+une craie|chalk
+une gomme|a rubber
+un crayon|a pencil
+une règle|a ruler, a rule
+un cartable|a school bag
+une récréation|a school break
+les mathématiques|maths
+réussir|to succeed
+rater|to miss, to fail
+enseigner|to teach
+corriger|to correct`],
+['Studies', `une université|a university
+un étudiant|a student
+un diplôme|a degree
+un cours|a class, a course
+une bourse|a grant
+une langue étrangère|a foreign language
+un dictionnaire|a dictionary
+une phrase|a sentence
+un mot|a word
+une lettre|a letter
+un exemple|an example
+apprendre par cœur|to learn by heart
+s’inscrire|to enrol
+passer un examen|to take an exam`],
+['Jobs', `un métier|a job, a trade
+un avocat|a lawyer
+un ingénieur|an engineer
+un pompier|a firefighter
+un policier|a police officer
+un coiffeur|a hairdresser
+un boulanger|a baker
+un boucher|a butcher
+un facteur|a postman
+un journaliste|a journalist
+un ouvrier|a worker
+un chauffeur|a driver
+un plombier|a plumber
+un fonctionnaire|a civil servant`],
+['At work', `une entreprise|a company
+un employé|an employee
+un contrat|a contract
+un entretien|an interview
+une embauche|a hiring
+le chômage|unemployment
+une grève|a strike
+la retraite|retirement
+un projet|a project
+gérer|to manage
+engager|to hire
+démissionner|to resign
+un rendez-vous|an appointment`],
+['Money', `un compte|an account
+une dette|a debt
+un impôt|a tax
+une facture|a bill, an invoice
+une réduction|a discount
+dépenser|to spend
+économiser|to save (money)
+coûter|to cost
+rembourser|to refund
+bon marché|cheap
+riche|rich
+pauvre|poor
+la monnaie|change (coins)`],
+['Online', `une connexion|a connection
+un lien|a link
+un courriel|an email
+un compte en ligne|an online account
+une appli|an app
+un ordinateur portable|a laptop
+une touche|a key (on a keyboard)
+une imprimante|a printer
+envoyer|to send
+effacer|to erase
+allumer|to switch on
+éteindre|to switch off
+charger|to charge, to load
+partager une photo|to share a photo`],
+['News', `un journal|a newspaper
+une nouvelle|a piece of news
+un article|an article
+une émission|a programme
+une enquête|an investigation
+un témoin|a witness
+un événement|an event
+un accident|an accident
+un incendie|a fire
+un voleur|a thief
+une victime|a victim
+un sondage|a poll
+une guerre|a war
+la paix|peace`],
+['Society', `un citoyen|a citizen
+une loi|a law
+un droit|a right
+une élection|an election
+voter|to vote
+un maire|a mayor
+un gouvernement|a government
+une société|a society, a company
+la liberté|freedom
+l’égalité|equality
+la justice|justice
+une manifestation|a demonstration
+un étranger|a foreigner`],
+['The planet', `la nature|nature
+l’environnement|the environment
+la pollution|pollution
+un déchet|waste
+recycler|to recycle
+gaspiller|to waste
+le climat|climate
+une inondation|a flood
+une sécheresse|a drought
+l’énergie|energy
+une usine|a factory
+détruire|to destroy
+une espèce|a species
+sauvage|wild`],
+['Time and dates', `un siècle|a century
+une époque|an era
+le passé|the past
+l’avenir|the future
+une date|a date
+un calendrier|a calendar
+avant-hier|the day before yesterday
+après-demain|the day after tomorrow
+la veille|the day before
+le lendemain|the next day
+durer|to last
+en avance|early
+en retard|late
+à l’heure|on time`],
+['Ideas', `une vérité|a truth
+un mensonge|a lie
+un secret|a secret
+un choix|a choice
+une chance|a piece of luck, a chance
+un moyen|a means, a way
+une raison valable|a good reason
+un exemple concret|a concrete example
+une différence|a difference
+un résultat|a result
+une cause|a cause
+une preuve|proof
+un doute|a doubt`],
+['Life', `la vie|life
+la mort|death
+l’amour|love
+l’amitié|friendship
+le bonheur|happiness
+le malheur|misfortune
+la confiance|trust
+le courage|courage
+la patience|patience
+la fierté|pride
+la solitude|loneliness
+un défaut|a fault
+une qualité|a quality
+un exploit|a feat`]
 ],
 phrases: [
 ['Meeting people', `Comment tu t’appelles ?|What’s your name?
@@ -609,7 +1418,39 @@ mettre|to put|mets,mets,met,mettons,mettez,mettent|mis|avoir`],
 ['Finish, wait, leave, sleep', `finir|to finish|finis,finis,finit,finissons,finissez,finissent|fini|avoir
 attendre|to wait for|attends,attends,attend,attendons,attendez,attendent|attendu|avoir
 partir|to leave|pars,pars,part,partons,partez,partent|parti|être
-dormir|to sleep|dors,dors,dort,dormons,dormez,dorment|dormi|avoir`]
+dormir|to sleep|dors,dors,dort,dormons,dormez,dorment|dormi|avoir`],
+['Go out, go in, up, down', `sortir|to go out|sors,sors,sort,sortons,sortez,sortent|sorti|être
+entrer|to go in|entre,entres,entre,entrons,entrez,entrent|entré|être
+monter|to go up|monte,montes,monte,montons,montez,montent|monté|être
+descendre|to go down|descends,descends,descend,descendons,descendez,descendent|descendu|être`],
+['Arrive, stay, become, fall', `arriver|to arrive|arrive,arrives,arrive,arrivons,arrivez,arrivent|arrivé|être
+rester|to stay|reste,restes,reste,restons,restez,restent|resté|être
+devenir|to become|deviens,deviens,devient,devenons,devenez,deviennent|devenu|être
+tomber|to fall|tombe,tombes,tombe,tombons,tombez,tombent|tombé|être`],
+['Know, run, open, give', `connaître|to know (a person, a place)|connais,connais,connaît,connaissons,connaissez,connaissent|connu|avoir
+courir|to run|cours,cours,court,courons,courez,courent|couru|avoir
+ouvrir|to open|ouvre,ouvres,ouvre,ouvrons,ouvrez,ouvrent|ouvert|avoir
+offrir|to give (a present)|offre,offres,offre,offrons,offrez,offrent|offert|avoir`],
+['Answer, lose, sell, hear', `répondre|to answer|réponds,réponds,répond,répondons,répondez,répondent|répondu|avoir
+perdre|to lose|perds,perds,perd,perdons,perdez,perdent|perdu|avoir
+vendre|to sell|vends,vends,vend,vendons,vendez,vendent|vendu|avoir
+entendre|to hear|entends,entends,entend,entendons,entendez,entendent|entendu|avoir`],
+['Choose, succeed, grow, fill', `choisir|to choose|choisis,choisis,choisit,choisissons,choisissez,choisissent|choisi|avoir
+réussir|to succeed|réussis,réussis,réussit,réussissons,réussissez,réussissent|réussi|avoir
+grandir|to grow up|grandis,grandis,grandit,grandissons,grandissez,grandissent|grandi|avoir
+remplir|to fill|remplis,remplis,remplit,remplissons,remplissez,remplissent|rempli|avoir`],
+['Believe, receive, live, follow', `croire|to believe|crois,crois,croit,croyons,croyez,croient|cru|avoir
+recevoir|to receive|reçois,reçois,reçoit,recevons,recevez,reçoivent|reçu|avoir
+vivre|to live|vis,vis,vit,vivons,vivez,vivent|vécu|avoir
+suivre|to follow|suis,suis,suit,suivons,suivez,suivent|suivi|avoir`],
+['Start, call, send, prefer', `commencer|to start|commence,commences,commence,commençons,commencez,commencent|commencé|avoir
+appeler|to call|appelle,appelles,appelle,appelons,appelez,appellent|appelé|avoir
+envoyer|to send|envoie,envoies,envoie,envoyons,envoyez,envoient|envoyé|avoir
+préférer|to prefer|préfère,préfères,préfère,préférons,préférez,préfèrent|préféré|avoir`],
+['Verbs with se', `se lever|to get up|lève,lèves,lève,levons,levez,lèvent|levé|être
+se coucher|to go to bed|couche,couches,couche,couchons,couchez,couchent|couché|être
+s’habiller|to get dressed|habille,habilles,habille,habillons,habillez,habillent|habillé|être
+se souvenir|to remember|souviens,souviens,souvient,souvenons,souvenez,souviennent|souvenu|être`]
 ],
 // note, then: sentence with ___ | right | wrong | wrong
 grammar: [
@@ -691,6 +1532,109 @@ ___ tu fais ce soir ?|Qu’est-ce que|Est-ce que|Où
 ___ habites-tu ? À Paris.|Où|Quand|Qui
 ___ part le train ? À midi.|Quand|Où|Combien
 ___ est cette femme ? C’est ma tante.|Qui|Que|Où
-___ tu es triste ? Parce que je suis seul.|Pourquoi|Comment|Quand`]
+___ tu es triste ? Parce que je suis seul.|Pourquoi|Comment|Quand`],
+['Ce, cette, ces', `This, that, these and those are all one little word that agrees with the noun: ce for masculine, cette for feminine, ces for plural.
+ce livre · cette maison · ces enfants
+Before a masculine word that starts with a vowel or a silent h, ce becomes cet: cet ami, cet hôtel.`, `J’aime ___ film.|ce|cette|ces
+___ robe est belle.|Cette|Ce|Ces
+___ chaussures sont chères.|Ces|Cette|Ce
+Où est ___ hôtel ?|cet|ce|cette
+___ homme parle fort.|Cet|Ce|Cette
+Je prends ___ pommes.|ces|ce|cette`],
+['En, au, à with places', `Cities take à: à Paris. Feminine countries (most end in -e) take en: en France, en Turquie. Masculine countries take au: au Canada, au Maroc. Plural ones take aux: aux États-Unis.
+Coming from: de Paris, de France, du Canada, des États-Unis.`, `J’habite ___ Lyon.|à|en|au
+Elle travaille ___ Italie.|en|à|au
+Nous allons ___ Japon.|au|en|à
+Il vit ___ États-Unis.|aux|en|au
+Je viens ___ Turquie.|de|du|des
+Ils arrivent ___ Canada.|du|de|des`],
+['Verbs with se', `Many everyday verbs are things you do to yourself: se lever, se coucher, s’habiller. The little word changes with the person: me, te, se, nous, vous, se.
+Je me lève · tu te lèves · il se lève · nous nous levons
+Negative: Je ne me lève pas tôt. In the past they always take être: Elle s’est levée.`, `Je ___ couche à dix heures.|me|se|te
+Tu ___ lèves tôt.|te|me|se
+Nous ___ promenons au parc.|nous|se|vous
+Elle ___ est habillée vite.|s’|se|m’
+Ils ___ reposent le dimanche.|se|les|leur
+Vous ___ appelez comment ?|vous|se|nous`],
+['Imparfait', `For how things were, or what used to happen. Take the nous form of the present, drop -ons, and add -ais, -ais, -ait, -ions, -iez, -aient.
+nous parlons → je parlais · nous finissons → il finissait
+Only être is irregular: j’étais. Use it for descriptions, habits, the weather, feelings and age in the past.`, `Quand j’___ petit, j’habitais ici.|étais|ai été|suis
+Il ___ beau hier matin.|faisait|fait|fera
+Avant, nous ___ au foot tous les jours.|jouions|jouons|jouerons
+Elle ___ les cheveux longs.|avait|a|aura
+Tu ___ souvent à la plage ?|allais|vas|iras
+Ils ___ dans une ferme.|vivaient|vivent|vivront`],
+['Passé composé or imparfait', `One event that happened and finished: passé composé. The scene around it, or a habit: imparfait.
+Je dormais (scene) quand le téléphone a sonné (event).
+Clues for an event: hier, soudain, une fois, à huit heures. Clues for a scene or habit: toujours, souvent, tous les jours, pendant que.`, `Je lisais quand tu ___.|es arrivé|arrivais|arrives
+Soudain, il ___ un bruit.|a entendu|entendait|entend
+Tous les étés, nous ___ à la mer.|allions|sommes allés|allons
+Hier, elle ___ une robe.|a acheté|achetait|achète
+Il ___ quand je suis sorti.|pleuvait|a plu|pleut
+Un jour, le chat ___.|a disparu|disparaissait|disparaît`],
+['Future', `Take the whole verb and add -ai, -as, -a, -ons, -ez, -ont. Verbs in -re lose the e: prendre → je prendrai.
+je parlerai · tu finiras · nous vendrons
+Learn these starts: être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-, voir → verr-, pouvoir → pourr-, savoir → saur-. After quand and dès que, French uses the future too: Quand tu seras là.`, `Demain, je ___ à la mer.|irai|vais|allais
+Tu ___ content.|seras|es|étais
+Nous ___ le train.|prendrons|prenons|prenions
+Quand il ___ là, on mangera.|sera|est|était
+Vous ___ du travail.|aurez|avez|aviez
+Elles ___ demain.|viendront|viennent|venaient`],
+['Conditional', `For what would happen, for wishes, and to be polite. The start of the future + the endings of the imparfait: -ais, -ais, -ait, -ions, -iez, -aient.
+je voudrais · tu pourrais · nous aimerions
+Je voudrais un café: I would like a coffee. Tu devrais dormir: you should sleep.`, `Je ___ un thé, s’il vous plaît.|voudrais|voulais|veux
+Tu ___ te reposer.|devrais|devras|devais
+Est-ce que vous ___ m’aider ?|pourriez|pourrez|pouviez
+Nous ___ vivre ici.|aimerions|aimerons|aimions
+À ta place, je ___ la vérité.|dirais|dirai|disais
+Ils ___ contents de te voir.|seraient|seront|étaient`],
+['Sentences with si', `Something really possible: si + present, then the future. Si j’ai le temps, je viendrai.
+Something imagined: si + imparfait, then the conditional. Si j’avais le temps, je viendrais.
+Never put the future or the conditional right after si. Si + il becomes s’il.`, `Si tu veux, on ___ demain.|ira|irait|allait
+Si j’___ riche, je voyagerais.|étais|serais|suis
+S’il ___, nous resterons ici.|pleut|pleuvra|pleuvrait
+Si vous étudiez, vous ___.|réussirez|réussiriez|réussissiez
+Si elle avait le temps, elle ___.|viendrait|viendra|vient
+Que ferais-tu si tu ___ ton travail ?|perdais|perdrais|perdras`],
+['Subjunctive', `After il faut que, je veux que, j’ai peur que, bien que and pour que, the verb changes. Take the ils form, drop -ent, add -e, -es, -e, -ions, -iez, -ent.
+ils finissent → que je finisse
+Irregular: que je sois, que j’aie, que j’aille, que je fasse, que je puisse, que je sache. After je pense que and j’espère que, keep the normal form.`, `Il faut que tu ___ tes devoirs.|fasses|fais|feras
+Je veux qu’il ___.|vienne|vient|viendra
+Il faut que nous ___ à l’heure.|soyons|sommes|serons
+J’espère qu’elle ___ demain.|viendra|vienne|venir
+Bien qu’il ___ froid, je sors.|fasse|fait|fera
+Il faut que j’___ à la banque.|aille|vais|irai`],
+['Le, la, les, lui, leur', `To avoid repeating a noun, put a small word before the verb. Le, la, l’ and les replace a person or thing: Je vois Paul → Je le vois.
+Lui (to him, to her) and leur (to them) replace à + a person: Je parle à Marie → Je lui parle.
+With two verbs, it goes before the second one: Je vais le prendre.`, `Ce livre ? Je ___ lis.|le|la|lui
+Tes clés ? Je ne ___ trouve pas.|les|leur|la
+Je téléphone à ma mère. Je ___ téléphone.|lui|la|le
+Je parle aux enfants. Je ___ parle.|leur|les|lui
+Ta sœur ? Je ___ connais.|la|lui|le
+Cette robe est belle, je vais ___ acheter.|l’|lui|le`],
+['Y and en', `Y replaces a place or à + a thing: Je vais à Paris → J’y vais. Tu penses à ton examen ? Oui, j’y pense.
+En replaces de + something, or an amount: Tu veux du pain ? Oui, j’en veux. Tu as des frères ? J’en ai deux.
+Both go before the verb. Il y en a: there are some.`, `La gare ? J’___ vais.|y|en|le
+Du café ? J’___ veux bien.|en|y|le
+Combien de chats as-tu ? J’___ ai trois.|en|y|les
+Tu habites à Lyon ? Oui, j’___ habite.|y|en|la
+Tu as besoin d’aide ? Oui, j’___ ai besoin.|en|y|l’
+Il reste du gâteau ? Oui, il ___ reste.|en|y|le`],
+['Qui, que, où, dont', `These join two sentences. Qui is the one doing the action: l’homme qui parle. Que (qu’) receives it: le film que je regarde.
+Où is for places and times: la ville où j’habite, le jour où je suis arrivé.
+Dont replaces de + noun: le livre dont je parle (parler de).`, `C’est la femme ___ habite ici.|qui|que|dont
+Le gâteau ___ tu as fait est bon.|que|qui|où
+Voici la maison ___ je suis né.|où|que|dont
+C’est le film ___ tout le monde parle.|dont|que|qui
+Le train ___ part à midi est plein.|qui|que|où
+C’est l’ami ___ j’ai rencontré hier.|que|qui|dont`],
+['Comparing', `plus … que: more than · moins … que: less than · aussi … que: as … as
+Il est plus grand que moi. With nouns use de: plus de travail, autant de temps.
+The most: le plus, la plus, les plus. Good and well are irregular: bon → meilleur, bien → mieux.`, `Elle est plus grande ___ son frère.|que|de|comme
+Ce pain est ___ que l’autre.|meilleur|mieux|plus bon
+Tu chantes ___ que moi.|mieux|meilleur|plus bien
+Il a ___ de travail que toi.|plus|aussi|très
+Je suis ___ fatigué que toi.|aussi|autant|comme
+C’est la ville la ___ belle.|plus|mieux|aussi`]
 ]
 };

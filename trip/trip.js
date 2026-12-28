@@ -1,10 +1,10 @@
 // Defterim — Le Voyage: the train trip inside Learn (course.js: texts, words.js: meanings, art.js: drawings, sounds.js: voices).
-// Saved in db.trip = { d: {stop: times finished}, days: {date: {xp, l: lessons, p: perfect ones, s: stories, by: {device: the same}}}, miss/ok: {item: last time} }.
+// Saved in db.trip = { d: {stop: times finished}, days: {date: {xp, l: lessons, p: perfect ones, s: stories, by: {device: the same}}}, miss/ok: {item: last time}, rev: {word: when and how well you last knew it} }.
 // Every number only grows, so two devices can be joined by taking the larger one.
 window.Trip = app => {
   const { $, $$, esc, shuffle, haptic, toast, db, save, confetti } = app, C = window.TRIP, A = window.TRIP_ART, S = window.TRIP_SOUNDS, ic = A.icon;
   const root = $('#trip'), box = $('#tl');
-  const st = () => { const t = db().trip = db().trip || {}; for (const k of ['d', 'days', 'miss', 'ok']) t[k] = t[k] || {}; return t; };
+  const st = () => { const t = db().trip = db().trip || {}; for (const k of ['d', 'days', 'miss', 'ok', 'rev']) t[k] = t[k] || {}; return t; };
   const set = () => db().settings;
   let calm = false; // the trip has its own switch: many devices ask for less motion without their owner knowing
   function motion() { calm = set().tripAnim === false; root.classList.toggle('calm', calm); box.classList.toggle('calm', calm); }
@@ -50,6 +50,7 @@ window.Trip = app => {
   let dev = localStorage.getItem('defterim.device'); if (!dev) { dev = Math.random().toString(36).slice(2, 7); try { localStorage.setItem('defterim.device', dev); } catch (e) {} }
   const total = d => { const o = {}; for (const x of [d, ...Object.values(d.by || {})]) for (const k in x) if (k !== 'by') o[k] = (o[k] || 0) + x[k]; return o; };
   const days = () => Object.fromEntries(Object.entries(st().days).map(([k, d]) => [k, total(d)]));
+  const dueWords = () => { const r = st().rev; return Object.keys(r).filter(id => ALL[id] && app.rev.due(r[id])).sort((a, b) => r[a] - r[b]); }; // words of finished stops, on the day they should come back
   const today = () => total(st().days[key()] || {});
   const xpAll = () => Object.values(days()).reduce((a, d) => a + (d.xp || 0), 0);
   function streak() { const d = new Date(), ds = days(); let n = 0; if (!ds[key(d)]?.xp) d.setDate(d.getDate() - 1); while (ds[key(d)]?.xp) { n++; d.setDate(d.getDate() - 1); } return n; }
@@ -143,7 +144,7 @@ window.Trip = app => {
   function fill(c, on) { const ci = +c.dataset.ci, l = c.querySelector('.tline'); if (on === !!l.firstChild) return; l.innerHTML = on ? line_(ci) : ''; }
   function home(moved) {
     const cur = current(), t = today(); let last = ''; openNode = null;
-    root.innerHTML = `<div class="tbar"><button data-pass aria-label="Passport and streak"><span class="${t.xp ? '' : 'off'}">${ic.flame}</span><b>${streak()}</b></button><button data-pass aria-label="Points today"><span>${ic.bolt}</span><b>${t.xp || 0} / ${goal()}</b><i class="tgoal"><i style="width:${Math.min(100, (t.xp || 0) / goal() * 100)}%"></i></i></button><button data-pass class="tpass">Passport</button></div>`
+    root.innerHTML = `<div class="tbar"><button data-pass aria-label="Passport and streak"><span class="${t.xp ? '' : 'off'}">${ic.flame}</span><b>${streak()}</b></button><button data-pass aria-label="Points today"><span>${ic.bolt}</span><b>${t.xp || 0} / ${goal()}</b><i class="tgoal"><i style="width:${Math.min(100, (t.xp || 0) / goal() * 100)}%"></i></i></button>${dueWords().length ? `<button data-review class="trev">Review ${Math.min(15, dueWords().length)}</button>` : ''}<button data-pass class="tpass">Passport</button></div>`
       + C.cities.map((c, ci) => {
         const [node, edge] = PAINT[c.id], sec = c.level === last ? '' : `<div class="tsec"><b>${c.level}</b><span>${LEVELS[c.level]}</span></div>`; last = c.level;
         return `${sec}<div class="tcity" data-ci="${ci}" style="--node:${node};--edge:${edge}"><div class="tsign"><div><small>${esc(c.name)}, ${c.level}</small><h2>${esc(c.about)}</h2></div><button data-guide="${ci}" aria-label="Guidebook">${ic.story}</button></div><div class="tline" style="height:${H}px"></div></div>`;
@@ -165,14 +166,14 @@ window.Trip = app => {
     if (openNode === k) { openNode = null; return; } openNode = k;
     const b = $(`#trip [data-n="${k}"]`), done = lvl(n), shut = !done && k !== current(), x = parseFloat(b.style.left) + 36;
     const p = document.createElement('div'); p.className = 'tpop'; p.style.top = parseFloat(b.style.top) + 92 + 'px'; p.style.setProperty('--x', x + 'px');
-    const go = n.type === 'chest' ? done ? '' : 'Open' : n.type === 'stop' ? done >= 3 ? 'Practise again' : done ? `Round ${done + 1} of 3` : 'Start' : done ? 'Play again' : 'Start';
+    const go = paused && paused.n === n ? 'Continue' : n.type === 'chest' ? done ? '' : 'Open' : n.type === 'stop' ? done >= 3 ? 'Practise again' : done ? `Round ${done + 1} of 3` : 'Start' : done ? 'Play again' : 'Start';
     p.innerHTML = `<b>${esc(n.name)}</b><p>${esc(n.goal || (done ? 'Already opened.' : 'Something nice is inside.'))}</p>${go ? `<button data-go="${k}">${shut ? 'Skip ahead to here' : go}</button>` : ''}`;
     b.parentElement.append(p); fx.tap(); p.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) { const p = $('#trip .tpop'); if (p && !e.target.closest('.tpop')) { p.remove(); openNode = null; } return; }
     prime(); haptic(); const d = b.dataset;
-    if ('pass' in d) passport(); else if (d.guide) guide(+d.guide); else if (d.n) bubble(+d.n); else if (d.go) { openNode = null; start(NODES[+d.go]); }
+    if ('pass' in d) passport(); else if ('review' in d) start({ id: 'review', type: 'review', name: 'Review', city: C.cities[0], ci: NODES[Math.max(0, current())].ci, max: 0 }); else if (d.guide) guide(+d.guide); else if (d.n) bubble(+d.n); else if (d.go) { openNode = null; start(NODES[+d.go]); }
   });
 
   // ---------- making a lesson ----------
@@ -186,6 +187,8 @@ window.Trip = app => {
   const LEX = new Map(window.TRIP_WORDS.split(';').map(x => x.split('='))); for (const k in ALL) if (ALL[k].word) { const f = ALL[k].fr.toLowerCase().replace(/^(une?|des|du|de la|la|le|les) |^(de l’|l’)/, ''); if (!f.includes(' ') && !LEX.has(f)) LEX.set(f, ALL[k].en); }
   function gloss(w) { const t = bare(w).toLowerCase().replace(/[«»()]/g, ''); if (LEX.has(t)) return LEX.get(t); const m = /^(\w+’|[a-zà-ÿ]+’)(.+)$/.exec(t); return m && LEX.has(m[2]) ? (LEX.get(m[1]) ? LEX.get(m[1]).split(',')[0] + ' + ' : '') + LEX.get(m[2]) : ''; }
   const tips = fr => fr.split(' ').map(w => { const g = gloss(w); return g ? `<button class="hw" data-hw="${esc(g)}">${esc(w)}</button>` : esc(w); }).join(' ');
+  // English has one "you" and one "we": say which French one is meant, so a right answer is never marked wrong
+  const which = x => { if (x.word) return ''; const f = ' ' + plain(x.raw) + ' ', e = x.en.toLowerCase(), has = r => r.test(f); return / il faut /.test(f) && /\b(you|we)\b/.test(e) ? 'il faut' : /\b(we|let’s|us|our)\b/.test(e) && has(/ on /) ? 'on' : /\bwe\b/.test(e) && has(/ nous /) ? 'nous' : has(/ (vous|votre|vos|[a-z]+-vous) /) || /^ (?!chez )[a-z]+ez /.test(f) ? 'vous' : /^ (tourne|parle|pose|souffle|dis-moi|eteins|clique|allume|attends|mets|prends|reste|regarde) /.test(f) ? 'tu' : (/\byour?\b/.test(e) || / t'| toi |-toi /.test(f)) && has(/ (tu|te|toi|ton|ta|tes|t'[a-z]+|[a-z]+-tu|[a-z]+-toi) /) ? 'tu' : ''; };
   const Q = {
     pic: (x, s) => ({ t: 'pic', x, ask: `Which one of these is “${mean(x)}”?`, opts: shuffle([x, ...some(s.w.filter(w => w.pic), 3, [x.pic], w => w.pic)]) }),
     mean: (x, s) => ({ t: 'pick', x, ask: 'What does it mean?', show: x.fr, auto: true, ans: mean(x), opts: shuffle([mean(x), ...some(x.word ? s.w : s.l, 2, [mean(x)], mean).map(mean)]) }),
@@ -193,9 +196,9 @@ window.Trip = app => {
     gap: (x, s) => ({ t: 'pick', x, ask: 'Fill in the blank', fr: 1, show: x.gapped, hint: mean(x), ans: x.gap, opts: shuffle([x.gap, ...some(s.l, 2, [x.gap], w => w.gap).map(w => w.gap)]) }),
     reply: (r, s) => ({ t: 'pick', x: { id: '', v: r.v, raw: r.raw, fr: r.q }, ask: 'What do you answer?', fr: 1, show: r.q, auto: true, ans: nb(r.ok), opts: shuffle([r.ok, ...some(REPLIES[s.ci].filter(o => !s.r.includes(o) && !(kind(o.ok) && kind(r.ok))), 2, [r.ok], o => o.ok).map(o => o.ok)].map(nb)), sayAns: r.ok }),
     read: (x, s) => ({ t: 'tiles', x, ask: 'Write this in English', show: x.fr, auto: true, en: true, tiles: shuffle([...tokEn(x), ...some(s.l.flatMap(tokEn), 3, tokEn(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
-    build: (x, s) => ({ t: 'tiles', x, ask: 'Write this in French', show: mean(x), tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 3, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
+    build: (x, s) => ({ t: 'tiles', x, ask: 'Write this in French', show: mean(x), hint: which(x), tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 3, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
     listen: (x, s) => ({ t: 'tiles', x, ask: 'Tap what you hear', auto: true, big: true, tiles: shuffle([...tok(x), ...some(s.l.flatMap(tok), 2, tok(x).map(t => t.toLowerCase()), t => t.toLowerCase())]) }),
-    type: x => ({ t: 'type', x, ask: 'Write it in French', show: mean(x) }),
+    type: x => ({ t: 'type', x, ask: 'Write it in French', show: mean(x), hint: which(x) }),
     dict: x => ({ t: 'type', x, ask: 'Write what you hear', auto: true, big: true }),
     pairs: xs => ({ t: 'pairs', xs, ask: 'Tap the matching pairs' }),
     pairsA: xs => ({ t: 'pairs', xs, heard: true, ask: 'Tap what you hear and its meaning' }),
@@ -211,6 +214,7 @@ window.Trip = app => {
   const intoFour = xs => { const out = [], seen = new Set(); for (const x of xs) { if (seen.has(mean(x))) continue; seen.add(mean(x)); out.push(x); if (out.length === 5) break; } return out; };
   const older = (n, k) => { const pool = NODES.slice(0, NODES.indexOf(n)).filter(x => x.type === 'stop' && lvl(x)).slice(-8).flatMap(x => x.stop.l); return some(pool, k, [], x => x.id); };
   function lesson(n) {
+    if (n.type === 'review') return dueWords().slice(0, 15).map(id => { const x = ALL[id], s = x.s; return st().rev[id] % 10 > 2 ? pick([Q.type, Q.dict])(x) : pick([word, Q.hear, Q.type])(x, s); });
     if (n.type === 'stop') {
       const s = n.stop, l = s.l, w = s.w, r = lvl(n), old = s.ci > 0 || n.stop !== n.city.stops[0] ? older(n, 2) : [];
       const fresh = q => ({ ...q, tag: 'new' }), hard = q => ({ ...q, tag: 'hard' });
@@ -230,6 +234,7 @@ window.Trip = app => {
   }
 
   // ---------- playing a lesson ----------
+  let paused = null; // a lesson you left keeps its place until the app is closed
   let L = null; // { n, qs, at, right, first, combo, t0 }
   function open(html, cls = '') { document.documentElement.classList.add('inlesson'); box.className = 'on ' + cls + (calm ? ' calm' : ''); box.hidden = false; box.innerHTML = html; }
   function close(moved) { quiet(); stopMic(); stopEar(); L = null; document.documentElement.classList.remove('inlesson'); box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
@@ -237,7 +242,7 @@ window.Trip = app => {
     prime(); fetchCity([String(n.ci + 1).padStart(2, '0')]); haptic();
     if (n.type === 'chest') return openChest(n);
     if (n.type === 'story' || n.type === 'radio') return story(n);
-    const qs = lesson(n); L = { n, qs, at: 0, right: 0, first: qs.length, combo: 0, t0: Date.now() };
+    const back = paused && paused.n === n && paused; paused = null; const qs = back ? back.qs : lesson(n); if (!qs.length) return; L = back || { n, qs, at: 0, right: 0, first: qs.length, combo: 0, t0: Date.now() };
     open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><div class="lp"><i></i><em></em></div></div><div class="lb" id="lb"></div><div class="lf" id="lf"></div>`); ask();
   }
   const scene = (q, body) => `<div class="lsc"><div class="lchar">${A.char(q.x.v || 'I')}</div><div class="lbub">${body}</div></div>`;
@@ -250,8 +255,8 @@ window.Trip = app => {
     let h = `${tag ? `<div class="ltag ${tag[0]}">${ic[tag[0] === 'miss' ? 'again' : tag[0] === 'new' ? 'stop' : 'bolt']}${tag[1]}</div>` : ''}<h2>${esc(q.ask)}</h2>`;
     if (q.t === 'pic') h += `<div class="lpics">${q.opts.map((o, i) => `<button data-o="${i}"><span>${o.pic}</span>${esc(o.fr)}</button>`).join('')}</div>`;
     if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${q.show ? `<p>${q.sayAns || q.show === q.x.fr ? tips(q.show) : esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}" class="${q.fr ? 'fr' + q.fr : ''}">${q.fr ? ic.ear : ''}<span>${esc(o)}</span></button>`).join('')}</div>`;
-    if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
-    if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
+    if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
+    if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
     if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'f' : 'm'}" ${q.heard ? `aria-label="Sound"` : ''}>${q.heard ? `${ic.ear}<i class="wave2"><b></b><b></b><b></b><b></b><b></b><b></b></i>` : esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'm' : 'f'}">${esc(q.heard ? mean(x) : x.fr)}</button>`).join('')}</div></div>`; }
     if (q.t === 'talk') h += scene(q, `${ears(q)}<p class="said">${q.show.split(' ').map(w => `<span>${tips(w)}</span>`).join(' ')}</p><small>${esc(q.hint)}</small>`) + ((q.cmp = q.cmp || !canCheck()) ? '' : `<div class="lmic"><button data-ear>${ic.mic}<b>Tap to speak</b></button><p role="status"></p></div>`) + `<div class="lmic" ${q.cmp ? '' : 'hidden'}><button data-mic aria-label="Record">${ic.mic}</button><p>${SR ? 'Your phone can’t check speech right now. ' : ''}Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
     $('#lb').innerHTML = `<div class="lq">${h}</div>`; $('#lb').scrollTop = 0;
@@ -288,11 +293,11 @@ window.Trip = app => {
     if (q.t === 'pic') { ok = q.opts[L.sel] === q.x; }
     else if (q.t === 'pick') ok = q.opts[L.sel] === q.ans;
     else if (q.t === 'tiles') ok = plain(L.picked.map(i => q.tiles[i]).join(' ')) === plain((q.en ? tokEn(q.x) : tok(q.x)).join(' '));
-    else { const v = $('#lin').value, a = q.x.raw || q.x.fr; ok = plain(v) === plain(a); if (ok && same(v) !== same(a)) note = 'Watch the accents'; $('#lin').blur(); $('#lin').readOnly = true; }
+    else { const v = $('#lin').value, a = q.x.raw || q.x.fr; ok = plain(v) === plain(a); if (ok && same(v) !== same(a)) note = 'Watch the accents'; if (!ok && app.slip(plain(v), plain(a))) { ok = true; note = 'Almost, check the spelling'; } $('#lin').blur(); $('#lin').readOnly = true; }
     result(ok, note);
   }
   function result(ok, note) {
-    const q = L.qs[L.at], t = st(), ids = q.xs ? q.xs.map(x => x.id) : [q.x.id]; L.done = true;
+    const q = L.qs[L.at], t = st(), ids = q.xs ? q.xs.map(x => x.id) : [q.x.id]; L.done = true; if (!q.again && !q.xs && t.rev[q.x.id]) t.rev[q.x.id] = app.rev.mark(t.rev[q.x.id], ok);
     if (ok) { if (!q.again) L.right++; L.combo++; L.best = Math.max(L.best || 0, L.combo); ids.forEach(i => { if (i && t.miss[i]) t.ok[i] = Date.now(); }); fx.good(L.combo); }
     else { L.combo = 0; if (q.x.id) t.miss[q.x.id] = Date.now(); L.qs.push({ ...q, again: true, ...(q.opts ? { opts: shuffle(q.opts) } : {}), ...(q.tiles ? { tiles: shuffle(q.tiles) } : {}) }); fx.bad(); }
     haptic(); $('#lb').classList.add('locked');
@@ -396,7 +401,7 @@ window.Trip = app => {
   function count(node, to) { if (calm) { node.textContent = to; return; } let i = 0; const s = Math.max(1, Math.round(to / 20)), t = setInterval(() => { i = Math.min(to, i + s); node.textContent = i; fx.count(); if (i >= to || !node.isConnected) clearInterval(t); }, 45); }
   function reward(n, { pct, title, xp, mins }) {
     const t = st(), firstToday = !today().xp, was = t.d[n.id] || 0, before = BADGES.filter(b => b[2]()).length, stops = n.type === 'stop' ? 'l' : n.type === 'story' || n.type === 'radio' ? 's' : 'l';
-    earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); t.d[n.id] = Math.min(n.max, was + 1); save();
+    earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); if (n.max) t.d[n.id] = Math.min(n.max, was + 1); if (n.stop) n.stop.w.forEach(x => { t.rev[x.id] = t.rev[x.id] || app.rev.first(); }); save();
     const steps = [];
     steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div class="s1"><span>Points</span><b data-c="${xp}">0</b></div>${pct == null ? '' : `<div class="s2"><span>${pct >= 90 ? 'Amazing' : 'Good'}</span><b><i data-c="${pct}">0</i>%</b></div>`}<div class="s3"><span>${mins < 3 ? 'Speedy' : 'Committed'}</span><b>${mins}<i>m</i></b></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
     if (firstToday) steps.push(() => { fx.chest(); const s = streak(), ds = days(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${ds[key(x)]?.xp ? 'on' : ''}"><span>${ds[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
@@ -437,12 +442,13 @@ window.Trip = app => {
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   function guide(ci) {
     const c = C.cities[ci];
-    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Guidebook: ${esc(c.name)}</b></div><div class="lb"><div class="lq lguide">${c.stops.map((s, i) => `<details ${i ? '' : 'open'}><summary>${i + 1}. ${esc(s.name)}<small>${esc(s.goal)}</small></summary>${s.l.slice(0, 4).map((x, j) => `<button class="lgb ${j % 2 ? 'me' : ''}" data-say="${x.id}">${ic.ear}<span><b>${esc(x.fr)}</b><small>${esc(x.en)}</small></span></button>`).join('')}<div class="ltip"><em>Tip</em>${s.tip.map(p => `<p>${rich(p)}</p>`).join('')}</div>${s.w.map(x => `<div class="lgl"><button data-say="${x.id}" aria-label="Listen">${ic.ear}</button><div><b>${esc(x.fr)}</b><span>${esc(mean(x))}</span></div>${x.word ? `<button data-add="${x.id}" aria-label="Add to my notebook">+</button>` : ''}</div>`).join('')}</details>`).join('')}</div></div>`);
+    open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Guidebook: ${esc(c.name)}</b></div><div class="lb"><div class="lq lguide">${c.stops.map((s, i) => `<details ${i ? '' : 'open'}><summary>${i + 1}. ${esc(s.name)}<small>${esc(s.goal)}</small></summary>${s.l.slice(0, 4).map((x, j) => `<button class="lgb ${j % 2 ? 'me' : ''}" data-say="${x.id}">${ic.ear}<span><b>${esc(x.fr)}</b><small>${esc(x.en)}</small></span></button>`).join('')}<div class="ltip"><em>Tip</em>${s.tip.map(p => `<p>${rich(p)}</p>`).join('')}</div>${s.w.map(x => `<div class="lgl"><button data-say="${x.id}" aria-label="Listen">${ic.ear}</button><div><b>${esc(x.fr)}</b><span>${esc(mean(x))}</span></div>${x.word ? `<button data-add="${x.id}" aria-label="Add to my notebook">+</button>` : ''}</div>`).join('')}<button class="lgo soft" data-addall="${ci}.${i}">Add these ${s.w.length} words to my notebook</button></details>`).join('')}</div></div>`);
   }
   function passport() {
     const t = today();
     open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><b>Passport</b></div><div class="lb"><div class="lq lpass">
       <div class="lnums"><div>${ic.flame}<b>${streak()}</b><span>day streak</span></div><div>${ic.bolt}<b>${xpAll()}</b><span>points</span></div><div>${ic.story}<b>${learnedWords()}</b><span>words</span></div></div>
+      <h3>My progress</h3><div class="lmine">${app.progress().map(([n, a, b]) => `<div><span>${n}</span><small>${a}${b ? ` of ${b}` : ''}</small>${b ? `<i><i style="width:${Math.min(100, a / b * 100)}%"></i></i>` : ''}</div>`).join('')}</div>
       <h3>Today</h3>${QUESTS.map(([n, a, b]) => `<div class="lquest"><span>${n}</span><small>${Math.min(a(), b())} / ${b()}</small><i><i style="width:${Math.min(100, a() / b() * 100)}%"></i></i></div>`).join('')}
       <h3>Stamps</h3><div class="lpage">${C.cities.map((c, i) => st().d[c.id + '-final'] ? A.stamp(c.name.toUpperCase(), PAINT[c.id][1], c.level) : `<div class="lempty">${esc(c.name)}</div>`).join('')}</div>
       <h3>Friends</h3><div class="lrow">${Object.keys(C.friends).slice(0, 6).map(k => A.char(k, '', 1)).join('')}</div><button class="lgo soft" data-friends>Meet everyone</button>
@@ -468,12 +474,16 @@ window.Trip = app => {
   box.addEventListener('pointerdown', e => { if (e.target.closest('.lacc')) e.preventDefault(); });
   box.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; prime();
-    if ('x' in d) { if (L && L.qs && L.at > 0 && !confirm('Leave this lesson? Its progress will be lost.')) return; haptic(); return close(false); }
+    if ('x' in d) {
+      if (L && L.qs && (L.at > 0 || L.done)) { if (L.done && L.at + 1 >= L.qs.length) return next(); if (L.n.type !== 'review') { if (L.done) L.at++; paused = L; toast('Your place is kept'); } save(); }
+      haptic(); return close(false);
+    }
     if ('next' in d) return next(); if ('check' in d) return check(); if ('again' in d) return ask(); if ('step' in d) { haptic(); quiet(); return step(); } if ('line' in d) { haptic(); return line(); }
     if ('hw' in d) return hint(b); if ('friends' in d) return friends(); if (d.friend) return meet(b); if ('hear' in d) return hear(); if ('slow' in d) return hear(true); if ('lid' in d) return lid(b);
     if (d.sq) return answerStory(b); if (d.sl) { b.classList.toggle('open'); const r = L.rows[+d.sl]; return speak(r[0], r[1], false, b.parentElement.querySelector('.ch')); }
     if (d.say) { const x = ALL[d.say]; return speak(x.v, x.raw || x.fr); }
     if (d.add) { const x = ALL[d.add], s = C.cities.flatMap(c => c.stops).find(s => s.w.includes(x)); toast(app.addWord(x, s.name) ? 'Added to your notebook ✓' : 'Already in your notebook'); b.textContent = '✓'; return haptic(); }
+    if (d.addall) { const [c, i] = d.addall.split('.'), s = C.cities[c].stops[i], n = s.w.filter(x => app.addWord(x, s.name, true)).length; save(); app.refresh(); b.textContent = n ? `${n} added ✓` : 'All of them are already there ✓'; b.disabled = true; return haptic(); }
     if (d.goal) { set().tripGoal = +d.goal; save(); return passport(); } if ('anim' in d) { set().tripAnim = !!d.anim; save(); motion(); return passport(); } if ('fx' in d) { set().tripFx = !!d.fx; save(); return passport(); } if ('mics' in d) { set().tripMic = !!d.mics; hushTill = deaf = 0; save(); return passport(); }
     if ('dl' in d) { b.disabled = true; const ok = await fetchCity(null, p => { b.textContent = `Downloading… ${Math.round(p * 100)}%`; }); b.textContent = ok ? 'All voices are on this device ✓' : 'Some are missing, tap to try again'; b.disabled = ok; return; }
     if ('ear' in d) return L.done ? 0 : listen(b); if ('mic' in d) return mic(b); if ('mine' in d) return playMine(); if ('nomic' in d) { stopMic(); hushTill = Date.now() + 9e5; toast('No speaking for 15 minutes'); return skipTalk(); } if ('ok' in d) { stopMic(); L.right++; L.done = true; fx.good(); return next(); }
@@ -485,5 +495,5 @@ window.Trip = app => {
     else if (d.t) { if (!b.classList.contains('used')) tile(+d.t); } else if (d.l) tile(+d.l); else if (d.p) pair(b);
     else if (d.a) { const i = $('#lin'); i.setRangeText(d.a, i.selectionStart, i.selectionEnd, 'end'); i.focus(); i.oninput(); }
   });
-  return { home, quiet, close: () => { if (!box.hidden) close(false); } };
+  return { bump: xp => { earn(xp); save(); }, home, quiet, close: () => { if (!box.hidden) close(false); } };
 };
