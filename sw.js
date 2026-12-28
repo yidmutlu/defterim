@@ -1,8 +1,8 @@
 // Defterim — made by yid.
 // The app opens from the copy stored on the phone, so it works with no internet.
 // When online, the page itself (index.html) is fetched fresh first, so updates show up right away.
-const CACHE = 'defterim-v30';
-const FILES = ['./', 'index.html', 'lessons.js?v=30', 'learn.js?v=30', 'trip/trip.css?v=30', 'trip/course.js?v=30', 'trip/words.js?v=30', 'trip/art.js?v=30', 'trip/font/nunito-latin.woff2', 'fonts/intertight-latin.woff2', 'fonts/intertight-latin-ext.woff2', 'trip/sounds.js?v=30', 'trip/trip.js?v=30', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'defterim-v31';
+const FILES = ['./', 'index.html', 'lessons.js?v=31', 'learn.js?v=31', 'trip/trip.css?v=31', 'trip/course.js?v=31', 'trip/words.js?v=31', 'trip/art.js?v=31', 'trip/font/nunito-latin.woff2', 'fonts/intertight-latin.woff2', 'fonts/intertight-latin-ext.woff2', 'trip/sounds.js?v=31', 'trip/trip.js?v=31', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const VOICE = 'defterim-voice'; // the downloaded French voice lives in its own store and is kept across updates
 
 self.addEventListener('install', e => {
@@ -45,7 +45,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(CACHE).then(async c => {
       try {
         const r = await timeout(fetch(req, { cache: 'no-store' }), 2500);
-        if (r.ok) { c.put('index.html', r.clone()); return r; }
+        if (r.ok) { const copy = r.clone(); e.waitUntil(copy.clone().text().then(t => t.includes('const VERSION = ' + CACHE.slice(10) + ';') && c.put('index.html', copy))); return r; } // a newer page is stored together with its own files (install), never mixed with these
       } catch (_) {}
       return (await c.match('index.html')) || (await c.match('./')) || new Response('Offline', { status: 503 });
     }));

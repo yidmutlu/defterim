@@ -1,5 +1,5 @@
 // Defterim — Le Voyage: the train trip inside Learn (course.js: texts, words.js: meanings, art.js: drawings, sounds.js: voices).
-// Saved in db.trip = { d: {stop: times finished}, days: {date: {xp, l: lessons, p: perfect ones, s: stories}}, miss/ok: {item: last time} }.
+// Saved in db.trip = { d: {stop: times finished}, days: {date: {xp, l: lessons, p: perfect ones, s: stories, by: {device: the same}}}, miss/ok: {item: last time} }.
 // Every number only grows, so two devices can be joined by taking the larger one.
 window.Trip = app => {
   const { $, $$, esc, shuffle, haptic, toast, db, save, confetti } = app, C = window.TRIP, A = window.TRIP_ART, S = window.TRIP_SOUNDS, ic = A.icon;
@@ -46,14 +46,18 @@ window.Trip = app => {
 
   // ---------- days, streak, goal ----------
   const key = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const today = () => st().days[key()] || {};
-  const xpAll = () => Object.values(st().days).reduce((a, d) => a + (d.xp || 0), 0);
-  function streak() { const d = new Date(), days = st().days; let n = 0; if (!days[key(d)]?.xp) d.setDate(d.getDate() - 1); while (days[key(d)]?.xp) { n++; d.setDate(d.getDate() - 1); } return n; }
+  // each device counts its own points of a day (by), so a day worked on two devices adds up when they join
+  let dev = localStorage.getItem('defterim.device'); if (!dev) { dev = Math.random().toString(36).slice(2, 7); try { localStorage.setItem('defterim.device', dev); } catch (e) {} }
+  const total = d => { const o = {}; for (const x of [d, ...Object.values(d.by || {})]) for (const k in x) if (k !== 'by') o[k] = (o[k] || 0) + x[k]; return o; };
+  const days = () => Object.fromEntries(Object.entries(st().days).map(([k, d]) => [k, total(d)]));
+  const today = () => total(st().days[key()] || {});
+  const xpAll = () => Object.values(days()).reduce((a, d) => a + (d.xp || 0), 0);
+  function streak() { const d = new Date(), ds = days(); let n = 0; if (!ds[key(d)]?.xp) d.setDate(d.getDate() - 1); while (ds[key(d)]?.xp) { n++; d.setDate(d.getDate() - 1); } return n; }
   const goal = () => set().tripGoal || 30;
-  function earn(xp, more = {}) { const t = st(), d = t.days[key()] = t.days[key()] || {}; d.xp = (d.xp || 0) + xp; for (const k in more) d[k] = (d[k] || 0) + more[k]; }
+  function earn(xp, more = {}) { const t = st(), o = t.days[key()] = t.days[key()] || {}, by = o.by = o.by || {}, d = by[dev] = by[dev] || {}; d.xp = (d.xp || 0) + xp; for (const k in more) d[k] = (d[k] || 0) + more[k]; }
   const QUESTS = [['Reach your daily goal', () => today().xp || 0, () => goal()], ['Finish 2 lessons', () => today().l || 0, () => 2], ['One lesson with 90% or more', () => today().p || 0, () => 1]];
-  const sum = k => Object.values(st().days).reduce((a, d) => a + (d[k] || 0), 0);
-  function best() { let m = 0, n = 0, prev = null; for (const k of Object.keys(st().days).filter(k => st().days[k].xp).sort()) { const t = Date.parse(k + 'T12:00'); n = prev && Math.round((t - prev) / 864e5) === 1 ? n + 1 : 1; prev = t; m = Math.max(m, n); } return m; }
+  const sum = k => Object.values(days()).reduce((a, d) => a + (d[k] || 0), 0);
+  function best() { let m = 0, n = 0, prev = null; const ds = days(); for (const k of Object.keys(ds).filter(k => ds[k].xp).sort()) { const t = Date.parse(k + 'T12:00'); n = prev && Math.round((t - prev) / 864e5) === 1 ? n + 1 : 1; prev = t; m = Math.max(m, n); } return m; }
   const learnedWords = () => NODES.filter(n => n.type === 'stop' && lvl(n)).length * 10;
   const BADGES = [['First trip', 'Finish 1 lesson', () => sum('l') >= 1, 'stop'], ['Three days', '3 days in a row', () => best() >= 3, 'flame'], ['A whole week', '7 days in a row', () => best() >= 7, 'flame'], ['Sharp ear', 'Finish 2 stories or radios', () => sum('s') >= 2, 'radio'], ['50 words', 'Learn 50 words', () => learnedWords() >= 50, 'story'], ['250 words', 'Learn 250 words', () => learnedWords() >= 250, 'story'], ['500 words', 'Learn 500 words', () => learnedWords() >= 500, 'story'], ['Precise', '5 lessons with 90% or more', () => sum('p') >= 5, 'check'], ['500 points', 'Collect 500 points', () => xpAll() >= 500, 'bolt'], ['A2 traveller', 'Get all four A1 stamps', () => ['paris', 'lyon', 'marseille', 'nice'].every(c => st().d[c + '-final']), 'final'], ['B1 traveller', 'Get every A2 stamp', () => ['bordeaux', 'toulouse', 'strasbourg'].every(c => st().d[c + '-final']), 'final'], ['Bout du voyage', 'Reach the end in Annecy', () => !!st().d['annecy-final'], 'final']];
 
@@ -395,7 +399,7 @@ window.Trip = app => {
     earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); t.d[n.id] = Math.min(n.max, was + 1); save();
     const steps = [];
     steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div class="s1"><span>Points</span><b data-c="${xp}">0</b></div>${pct == null ? '' : `<div class="s2"><span>${pct >= 90 ? 'Amazing' : 'Good'}</span><b><i data-c="${pct}">0</i>%</b></div>`}<div class="s3"><span>${mins < 3 ? 'Speedy' : 'Committed'}</span><b>${mins}<i>m</i></b></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
-    if (firstToday) steps.push(() => { fx.chest(); const s = streak(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${st().days[key(x)]?.xp ? 'on' : ''}"><span>${st().days[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
+    if (firstToday) steps.push(() => { fx.chest(); const s = streak(), ds = days(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${ds[key(x)]?.xp ? 'on' : ''}"><span>${ds[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
     if (n.type === 'final' && !was) steps.push(() => { open(`<div class="lend"><h2>${esc(n.city.name)} is in your passport</h2><div class="lpage"><div class="slam">${A.stamp(n.city.name.toUpperCase(), PAINT[n.city.id][1], new Date().toLocaleDateString('fr-FR'))}</div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); setTimeout(fx.stamp, calm ? 0 : 420); });
     const fresh = BADGES.filter(b => b[2]()); if (fresh.length > before) steps.push(() => { fx.chest(); const b = fresh.at(-1); open(`<div class="lend"><div class="lbadge">${ic[b[3]]}</div><h2>New badge: ${b[0]}</h2><p>${b[1]}</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
     L = { steps }; step();
