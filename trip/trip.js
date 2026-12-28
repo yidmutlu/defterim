@@ -83,16 +83,17 @@ window.Trip = app => {
   }
   const play = fn => { if (!fxOn()) return; try { studio(); fn(ac.currentTime + .005); } catch (e) {} };
   const note = (f, at = 0, len = .16, type = 'sine', vol = .16, to) => play(t => tone(f, t + at, len, vol, type, to));
-  const bar = (f, at = 0, vol = .2, len = .55) => play(t => { t += at; const v = vol * (.94 + Math.random() * .12); tone(f, t, len, v); tone(f * 3.93, t, len * .3, v * .22); tone(f * 9.6, t, len * .09, v * .07); knock(t, v * .5, 2600, .012); }); // a wooden bar, like a marimba
+  const bell = (f, at = 0, vol = .16, len = .7) => play(t => { t += at; tone(f, t, len, vol); tone(f * 2, t, len * .55, vol * .35); tone(f * 3, t, len * .25, vol * .14); }); // small, bright and clean
+  const pluck = (f, at = 0, vol = .2, len = .3) => play(t => { t += at; tone(f, t, len, vol, 'triangle'); tone(f * 2, t, len * .4, vol * .18); });
   const wood = (f, at = 0, vol = .2, len = .13) => play(t => { t += at; tone(f, t, len, vol, 'sine', f * .94); tone(f * 2.4, t, len * .4, vol * .2); knock(t, vol * .6, 1500, .018); });
   const UP = [0, 2, 4, 5, 7]; // right answers in a row climb a little
   const fx = {
     tap: () => wood(620 + Math.random() * 40, 0, .15, .06), drop: () => wood(440, 0, .14, .08),
-    good: (n = 1) => { const k = 2 ** (UP[Math.min(4, Math.max(0, n - 1))] / 12); bar(659.3 * k, 0, .17, .4); bar(987.8 * k, .095, .2, .75); bar(1318.5 * k, .1, .05, .6); },
-    bad: () => { wood(349.2, 0, .24, .2); wood(277.2, .15, .24, .32); },
-    pair: () => { bar(880, 0, .13, .35); bar(1174.7, .07, .13, .45); },
-    win: () => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => bar(f, i * .11, .17, .5)); [784, 1046.5, 1318.5].forEach(f => bar(f, .52, .14, 1.3)); },
-    chest: () => [523.3, 659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => bar(f, i * .065, .14, .7)), stamp: () => play(t => { knock(t, 2.2, 520, .12); tone(130, t, .16, .5, 'sine', 60); }), count: () => wood(900, 0, .04, .03)
+    good: (n = 1) => { const k = 2 ** (UP[Math.min(4, Math.max(0, n - 1))] / 12); bell(1046.5 * k, 0, .15, .3); bell(1568 * k, .085, .2, .8); bell(2093 * k, .17, .07, .9); },
+    bad: () => { pluck(311.1, 0, .2, .22); pluck(233.1, .13, .2, .34); },
+    pair: () => { bell(1318.5, 0, .11, .3); bell(1760, .07, .12, .45); },
+    win: () => { [784, 1046.5, 1318.5, 1568].forEach((f, i) => bell(f, i * .09, .16, .5)); [1046.5, 1318.5, 1568, 2093].forEach(f => bell(f, .42, .11, 1.5)); },
+    chest: () => [784, 987.8, 1174.7, 1568, 1975.5, 2349.3].forEach((f, i) => bell(f, i * .055, .12, .8)), stamp: () => play(t => { knock(t, 2.2, 520, .12); tone(130, t, .16, .5, 'sine', 60); }), count: () => wood(900, 0, .04, .03)
   };
   const el = new Audio(); el.setAttribute('playsinline', ''); el.preload = 'auto';
   let primed = false, playing = 0, talker = null;
