@@ -10,7 +10,7 @@
 <meta name="author" content="yid">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="apple-touch-icon" href="icon-180.png?v=35">
+<link rel="apple-touch-icon" href="icon-180.png?v=36">
 <link rel="manifest" href="manifest.json">
 <title>Defterim</title>
 <!--
@@ -321,7 +321,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=35">
+<link rel="stylesheet" href="trip/trip.css?v=36">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -521,9 +521,15 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
       </div>
       <div id="cbOn" hidden>
         <button class="btn block soft" id="cbNow">Sync now</button>
-        <button class="btn block soft" id="cbDays" style="margin-top:8px">Go back to an earlier day</button>
         <button class="btn block danger" id="cbOff" style="margin-top:4px;height:40px;font-size:14.5px">Remove token</button>
       </div>
+    </div>
+
+    <h3 class="rv">Earlier days</h3>
+    <div class="box rv">
+      <p>This device keeps the last ten days you used it. With sync on, older days are there too.</p>
+      <button class="btn block soft" id="cbDays">Go back to an earlier day</button>
+      <button class="btn block soft" id="undoBack" style="margin-top:8px" hidden></button>
     </div>
 
     <h3 class="rv">Backup file</h3>
@@ -531,7 +537,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
       <p>If you like, keep a copy of everything as a file too.</p>
       <button class="btn block soft" id="exp">Save a file</button>
       <label class="btn block soft" style="margin-top:8px">Open a saved file<input type="file" id="imp" accept=".json,application/json" hidden></label>
-      <button class="btn block soft" id="undoBack" style="margin-top:8px" hidden></button>
+      <button class="btn block soft" id="expText" style="margin-top:8px">Copy my words as text</button>
     </div>
 
     <h3 class="rv">Trash</h3>
@@ -648,24 +654,24 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div class="toast" id="toast"></div>
 <div id="upp" role="status"><i></i><span></span></div>
 
-<script src="voice/engine.js?v=35"></script>
-<script src="lessons.js?v=35"></script>
-<script src="learn.js?v=35"></script>
-<script src="trip/course.js?v=35"></script>
-<script src="trip/words.js?v=35"></script>
-<script src="trip/art.js?v=35"></script>
-<script src="trip/sounds.js?v=35"></script>
-<script src="trip/trip.js?v=35"></script>
+<script src="voice/engine.js?v=36"></script>
+<script src="lessons.js?v=36"></script>
+<script src="learn.js?v=36"></script>
+<script src="trip/course.js?v=36"></script>
+<script src="trip/words.js?v=36"></script>
+<script src="trip/art.js?v=36"></script>
+<script src="trip/sounds.js?v=36"></script>
+<script src="trip/trip.js?v=36"></script>
 <script>
 /* Defterim — made by yid */
-(() => {
+(async () => {
 if (!window.Learn || !window.Trip || !window.LESSONS || !window.TRIP || !window.TRIP_WORDS || !window.TRIP_ART || !window.TRIP_SOUNDS) { // the connection dropped while a new version was arriving
-  let once = true; try { once = !sessionStorage.half; sessionStorage.half = 1; } catch (e) {}
+  let once = true; try { once = !sessionStorage['defterim.half']; sessionStorage['defterim.half'] = 1; } catch (e) {}
   if (once) return location.reload();
   document.body.innerHTML = '<div style="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#161616;color:#f2f2f2;text-align:center;padding:30px;font-size:17px"><p style="margin:0">The connection dropped.<br>Your words are safe.</p><button class="btn" onclick="location.reload()">Try again</button></div>';
   return;
 }
-try { delete sessionStorage.half; } catch (e) {}
+try { delete sessionStorage['defterim.half']; } catch (e) {}
 const KEY = 'defterim.v1', COPY = KEY + '.copy', BEFORE = KEY + '.before'; // the notebook, a spare copy from the last opening, and what was here before going back in time
 const keep = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }; // a full phone never stops the app
 const $ = s => document.querySelector(s);
@@ -678,14 +684,14 @@ const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const LEARNED = 3;
 const isLearned = w => w.known === 1, notLearned = w => w.known === 0; // your own choice, never the app's: known is 1, 0, or missing when you have not chosen yet
 // ---------- the right day: each time you know a word it comes back later, each miss brings it back soon ----------
-const GAPS = [1, 1, 3, 7, 16, 35, 70]; // days until the next look, by level (0-6)
+const GAPS = [1, 1, 3, 7, 16, 35, 70, 150, 300], TOP = GAPS.length - 1; // days until the next look, by level
 const SESSION = 20; // most words in one round of "Today"
 const dayFromNow = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); };
-const isDue = w => !w.due || w.due <= Date.now(); // a word with no date yet (new, or from an older version) is due
+const isDue = w => !w.due || w.due <= Date.now() || w.due > Date.now() + 320 * 86400000; // a date too far away came from a wrong clock. // a word with no date yet (new, or from an older version) is due
 function answered(w, ok) {
   if (!ok) { w.level = 0; w.due = 0; return; }
   if (!isDue(w)) return; // extra practice before its day changes nothing
-  w.level = Math.min(6, (w.level || 0) + 1); w.due = dayFromNow(GAPS[w.level]);
+  w.level = Math.min(TOP, (w.level || 0) + 1); w.due = dayFromNow(GAPS[w.level]);
 }
 function nextLook() { // "tomorrow: 3 words"
   const ds = db.words.filter(w => !isDue(w)).map(w => w.due); if (!ds.length) return '';
@@ -696,31 +702,58 @@ function nextLook() { // "tomorrow: 3 words"
 // ---------- data: fr, en (English), tr (Türkçe) ----------
 let stored = localStorage.getItem(KEY), saveFailed = false, rescued = ''; // stored: the text this window last read or wrote
 const SHARED = ['tripGoal', 'qLang', 'frFirst']; // choices that follow you to your other device (voice and sound stay with each device)
-let baseSet = {}, baseLists = [];
+let baseSet = {}, baseLists = [], pointer = '', over = 0; // over: how long a text no longer fitted the small store (0: it always has)
+// the last ten days, one copy each, in the phone's big store (IndexedDB): room for a lifetime of words, with or without sync
+const vault = {
+  at: null, open() { return this.at = this.at || new Promise((ok, no) => { const r = indexedDB.open('defterim', 1); r.onupgradeneeded = () => r.result.createObjectStore('days'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async run(mode, f) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction('days', mode), q = f(t.objectStore('days')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); },
+  async keep() { try { if (!db.words.length) return; const text = JSON.stringify(db); const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, v = { t: Date.now(), text }; await this.run('readwrite', o => o.put(v, k)); const all = await this.days(); for (const x of all.slice(0, -10)) await this.run('readwrite', o => o.delete(x)); } catch (e) {} },
+  busy: null, next: null, main(text) { // the notebook itself, the newest text wins
+    this.next = { t: Date.now(), text }; return this.busy = this.busy || (async () => { try { while (this.next) { const v = this.next; this.next = null; await this.run('readwrite', o => o.put(v, 'main')); } return true; } catch (e) { return false; } finally { this.busy = null; } })();
+  },
+  async days() { try { return (await this.run('readonly', o => o.getAllKeys())).filter(k => /^\d/.test(k)); } catch (e) { return []; } },
+  async get(k) { try { return await this.run('readonly', o => o.get(k)); } catch (e) { return null; } }
+};
+if (/^\{"big"/.test(stored || '')) { // the notebook outgrew the small store: read it from the big one before anything else
+  const v = await vault.get('main'); try { over = JSON.parse(stored).over || 0; } catch (e) {} pointer = stored; if (v && read(v.text)) stored = v.text;
+}
+let lost = false; // no readable notebook and no small spare copy: look in the big store
 let db = load();
-let base = new Map(); snap(); // how every word looked at the last save, to notice what changed
+let base = new Map(), raws = new Map(); snap(); // how every word looked at the last save, to notice what changed
 function read(t) { try { const d = JSON.parse(t); if (d && Array.isArray(d.words)) { d.settings = d.settings || {}; return d; } } catch (e) {} return null; }
+async function fromVault() {
+  try { if (sessionStorage['defterim.vault']) { lost = false; return; } sessionStorage['defterim.vault'] = 1; } catch (e) { return; }
+  for (const k of (await vault.days()).reverse()) { const v = await vault.get(k), d = v && read(v.text); if (d && d.words.some(w => !/^seed/.test(w.id))) { if (keep(KEY, v.text) || await vault.main(v.text) && keep(KEY, JSON.stringify({ big: Date.now(), over: v.text.length }))) location.reload(); return; } }
+  lost = false; vault.keep();
+}
 function load() {
-  const d = read(stored); if (d) return d;
+  const d = read(stored); if (d) { if (pointer) stored = pointer; return d; } lost = true;
   const spare = read(localStorage.getItem(COPY));
   if (stored) keep(KEY + '.broken', stored); // never thrown away
-  if (spare) { rescued = 'The saved notebook was damaged. The spare copy is back ✓'; if (stored === null) rescued = 'Your notebook was missing. The spare copy is back ✓'; stored = JSON.stringify(spare); keep(KEY, stored); return spare; }
+  if (spare) { rescued = 'The saved notebook was damaged. The spare copy is back ✓'; lost = false; if (stored === null) rescued = 'Your notebook was missing. The spare copy is back ✓'; stored = JSON.stringify(spare); keep(KEY, stored); return spare; }
   return { words: [], settings: {} };
 }
+const small = t => (!over || t.length < over * .9) && keep(KEY, t);
 function write() { // the only place that saves the notebook
-  const t = JSON.stringify(db); let ok = keep(KEY, t);
-  if (!ok) { localStorage.removeItem(COPY); ok = keep(KEY, t); } // room for the notebook comes before the spare copy
-  if (ok) { stored = t; if (db.words.length && localStorage.getItem(COPY) === null) keep(COPY, t); } // never without a spare copy for long
-  if (saveFailed === ok) { saveFailed = !ok; renderCloud(); }
+  const t = JSON.stringify(db); let ok = small(t);
+  if (!ok && !over) { localStorage.removeItem(COPY); ok = small(t); } // room for the notebook comes before the spare copy
+  if (ok) { over = 0; stored = t; if (db.words.length && t.length < 2e6 && localStorage.getItem(COPY) === null) keep(COPY, t); told(true); } // never without a spare copy for long
+  else { // too long for the small store: the text goes to the big one, and a note about it stays in the small one
+    over = over || (t.length > 1e6 ? t.length : 0); /* a short text that does not fit means the phone is full for now: keep trying */ const note = JSON.stringify({ big: Date.now(), over, settings: { tripAnim: db.settings.tripAnim } });
+    vault.main(t).then(done => { if (done) { localStorage.removeItem(COPY); if (keep(KEY, note)) stored = note; else done = false; } told(done); });
+  }
   return ok;
 }
+function told(ok) { if (saveFailed === ok) { saveFailed = !ok; renderCloud(); } }
 function joinStored() { // another window of Defterim saved something: join it instead of writing over it
-  const t = localStorage.getItem(KEY); if (t === stored || !t) return; const d = read(t); if (!d) return; stored = t; mergeCloud(d);
+  const t = localStorage.getItem(KEY); if (t === stored || !t) return; if (/^\{"big"/.test(t)) { vault.get('main').then(v => { const d = v && read(v.text); if (d) { stored = t; mergeCloud(d); } }); return; } const d = read(t); if (!d) return; stored = t; mergeCloud(d);
 }
 // Every change stamps its word with the time (mod), so two devices can agree on the newest copy.
 // Words removed for good leave their id and time in db.gone, so another device doesn't bring them back.
 function canon(w) { return JSON.stringify(Object.keys(w).filter(k => k !== 'mod').sort().map(k => [k, w[k]])); }
-function snap() { base = new Map(); (db.trash || []).forEach(w => base.set(w.id, 't' + canon(w))); db.words.forEach(w => base.set(w.id, 'w' + canon(w))); baseSet = Object.fromEntries(SHARED.map(k => [k, db.settings[k]])); baseLists = [...(db.settings.lists || [])]; }
+function snap() {
+  const was = base || new Map(), oldRaws = raws; base = new Map(); raws = new Map(); const see = (w, p) => { const r = p + JSON.stringify(w); raws.set(w.id, r); base.set(w.id, oldRaws.get(w.id) === r && was.has(w.id) ? was.get(w.id) : p + canon(w)); };
+  (db.trash || []).forEach(w => see(w, 't')); db.words.forEach(w => see(w, 'w')); baseSet = Object.fromEntries(SHARED.map(k => [k, db.settings[k]])); baseLists = [...(db.settings.lists || [])]; }
 function stampChanges() {
   const now = Date.now(), gone = db.gone = db.gone || {}, live = new Set(db.words.map(w => w.id));
   if (db.trash) db.trash = db.trash.filter(w => !live.has(w.id));
@@ -728,7 +761,7 @@ function stampChanges() {
   for (const k of SHARED) if (oldSet[k] !== baseSet[k]) (db.setAt = db.setAt || {})[k] = now;
   for (const n of new Set([...oldLists, ...baseLists])) { const on = baseLists.includes(n); if (on !== oldLists.includes(n)) (db.listAt = db.listAt || {})[n] = { at: now, on: on ? 1 : 0 }; }
   const touch = (w, p) => {
-    if (old.has(w.id)) { if (old.get(w.id) !== p + canon(w)) w.mod = Math.max(now, (w.mod || 0) + 1); }
+    if (old.has(w.id)) { if (old.get(w.id) !== base.get(w.id)) w.mod = Math.max(now, (w.mod || 0) + 1); }
     else w.mod = gone[w.id] ? Math.max(now, gone[w.id] + 1) : w.mod || w.deletedAt || w.created || now;
     delete gone[w.id];
   };
@@ -1414,7 +1447,7 @@ function confetti() {
 $('#bulkGo').onclick = () => {
   const list = listName($('#bulkList').value), bad = []; let n = 0, skip = 0; if (!list) return toast('Pick another list name');
   $('#bulk').value.split('\n').forEach((line, i) => {
-    const m = line.split(/\s*(?:=|\t|;| - | – )\s*/);
+    const m = line.split(line.includes('=') ? /\s*=\s*/ : /\s*(?:\t|;| - | – )\s*/);
     if (m.length < 2 || !m[0].trim() || !m[1].trim()) { if (line.trim()) bad.push(line); return; }
     const fr = m[0].trim(), en = (m[1] || '').trim(), tr = m.slice(2).join(', ').trim(), nw = { fr, en, tr };
     if (db.words.some(w => sameWord(w, nw))) { skip++; return; }
@@ -1426,9 +1459,9 @@ $('#bulkGo').onclick = () => {
 $('#exp').onclick = async () => {
   const name = `defterim-backup-${new Date().toISOString().slice(0, 10)}.json`;
   const blob = new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' });
-  const file = new File([blob], name, { type: 'application/json' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Defterim backup' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const file = new File([blob], name, { type: 'application/json' }), filed = () => { keep('defterim.filed', Date.now()); renderCloud(); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Defterim backup' }); filed(); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); filed(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 // Two honest choices, and a way out: add what is missing, or go back. Leaving changes nothing.
 function openBack(d, title, when) {
@@ -1454,14 +1487,14 @@ function addFrom(d) {
   keepLists(l => [...l, ...((d.settings || {}).lists || [])]); afterBack();
 }
 function goBack(d) {
-  const now = Date.now(); if (!keep(BEFORE, JSON.stringify({ at: now, db }))) { toast('Not enough space on this device to do this safely'); return false; }
+  const now = Date.now(); const was = JSON.stringify({ at: now, db }); if (!keep(BEFORE, was)) vault.run('readwrite', o => o.put({ t: now, text: was }, 'before')).catch(() => {}); if (localStorage.getItem(BEFORE) !== was && !keep(BEFORE, `{"at":${now},"big":1}`)) { toast('Not enough space on this device to do this safely'); return false; }
   const then = new Set(d.words.map(w => w.id));
   db.trash = [...db.words.filter(w => !then.has(w.id)).map(w => ({ ...w, deletedAt: now })), ...(db.trash || []).filter(w => !then.has(w.id))];
   db.words = d.words.map(w => { const c = { ...w }; delete c.deletedAt; return c; });
   db.learn = d.learn || {}; db.trip = d.trip || {}; db.era = Math.max(now, (db.era || 0) + 1); // lessons only grow when devices join, except across a step back in time: there the newer decision wins
   db.settings.lists = [...((d.settings || {}).lists || [])]; afterBack(); return true;
 }
-function undoBack() { let b; try { b = JSON.parse(localStorage.getItem(BEFORE)); } catch (e) {} if (b && b.db && goBack(b.db)) toast('Undone ✓'); }
+async function undoBack() { let b; try { b = JSON.parse(localStorage.getItem(BEFORE)); if (b.big) b = JSON.parse((await vault.get('before')).text); } catch (e) {} if (b && b.db && goBack(b.db)) toast('Undone ✓'); }
 function renderUndo() { let b; try { b = JSON.parse(localStorage.getItem(BEFORE)); } catch (e) {} $('#undoBack').hidden = !b; if (b) $('#undoBack').textContent = 'Undo the last step back, ' + new Date(b.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); }
 $('#undoBack').onclick = () => { if (confirm('Return your words and lessons to how they were before the last step back?')) undoBack(); };
 $('#imp').onchange = async e => {
@@ -1514,8 +1547,8 @@ $('#wipe').onclick = () => {
 // words from lessons that come back by themselves: one number holds the time (ms) and the level (last digit), so the newest wins when devices join
 const rev = {
   first: () => Date.now() * 10 + 1,
-  due: c => { const d = new Date(Math.floor(c / 10)); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + GAPS[c % 10]); return d.getTime() <= Date.now(); },
-  mark: (c, ok) => ok ? rev.due(c) ? Date.now() * 10 + Math.min(6, c % 10 + 1) : c : Date.now() * 10
+  due: c => { const d = new Date(Math.floor(c / 10)); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (GAPS[c % 10] || 300)); return d.getTime() <= Date.now() || c / 10 > Date.now() + 2 * 86400000; },
+  mark: (c, ok) => ok ? rev.due(c) ? Date.now() * 10 + Math.min(TOP, c % 10 + 1) : c : Date.now() * 10
 };
 const points = n => { if (n > 0) trip.bump(n); }; // every kind of practice keeps the flame alive
 function progress() {
@@ -1551,14 +1584,14 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 35;
+const VERSION = 36;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 window.appBusy = () => !!document.querySelector('.sheet.on') || !$('#tl').hidden || !$('#s-lesson').hidden || vDownloading || !!($('#bulk').value.trim() || $('#cbToken').value) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
   || mode === 'cards' && seen > 0 || mode === 'write' && wi > 0 || mode === 'quiz' && (qi > 0 || qLock); // typing, a lesson, a round: an update waits for these
 // an update on its way: Shino with a ring turning around, and a green ring when it is done
 function updating(state) { const u = $('#upp'); u.className = state ? 'on ' + state : ''; if (state) { u.firstElementChild.innerHTML = Shino() + '<svg class="ring" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#e8954a" stroke-width="3" stroke-linecap="round" stroke-dasharray="70 44"/></svg>'; u.lastElementChild.textContent = state === 'ok' ? `Updated to version ${VERSION}` : 'Updating Defterim…'; } }
-const markUpdate = () => { try { sessionStorage.updated = 1; } catch (e) {} };
-afterOpening(() => { try { if (!sessionStorage.updated) return; delete sessionStorage.updated; } catch (e) { return; } updating('ok'); shinoWink($('#upp i'), 500); setTimeout(() => updating(''), 2200); });
+const markUpdate = () => { try { sessionStorage['defterim.updated'] = 1; } catch (e) {} };
+afterOpening(() => { try { if (!sessionStorage['defterim.updated']) return; delete sessionStorage['defterim.updated']; } catch (e) { return; } updating('ok'); shinoWink($('#upp i'), 500); setTimeout(() => updating(''), 2200); });
 async function freshStart(msg) {
   while (appBusy()) await new Promise(r => setTimeout(r, 1000));
   if (msg) { updating('go'); markUpdate(); await new Promise(r => setTimeout(r, 900)); } // long enough to be seen
@@ -1573,8 +1606,8 @@ async function checkUpdate(manual) {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
     const v = (await r.json()).version;
     if (v > VERSION) {
-      if (sessionStorage.updTried == v) return; // don't loop if the site is still serving an old copy
-      sessionStorage.updTried = v; freshStart('Updating…');
+      if (sessionStorage['defterim.updTried'] == v) return; // don't loop if the site is still serving an old copy
+      sessionStorage['defterim.updTried'] = v; freshStart('Updating…');
     } else if (manual) toast('You have the latest version ✓');
   } catch (e) { if (manual) toast("You're offline, try again later"); }
 }
@@ -1590,21 +1623,21 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) afte
 // The token is kept only on this phone (its own key, never inside backups or the app's code).
 // words.json goes straight from the phone to api.github.com.
 var CLOUD_REPO = 'yidmutlu/defterim-data', CLOUD_FILE = 'words.json', TOKEN_KEY = 'defterim.ghtoken', SYNC_KEY = 'defterim.sync';
-var cloudTimer = null, cloudBusy = false, cloudAgain = false, cloudSince = 0;
+var cloudTimer = null, cloudBusy = false, cloudAgain = false, cloudSince = 0, unsent = false; // unsent: remembered here too, for a phone too full to write it down
 function syncState() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } }
 function setSync(p) { keep(SYNC_KEY, JSON.stringify(Object.assign(syncState(), p))); renderCloud(); }
 function cloudToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
 function cloudDirty() { // a quarter of a minute after your last change, two minutes at most while you keep going, and at once when you leave the app
-  if (!cloudToken()) return;
+  if (!cloudToken()) return renderCloud(); unsent = true;
   keep(SYNC_KEY, JSON.stringify(Object.assign(syncState(), { dirty: true }))); cloudSince = cloudSince || Date.now();
   clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, Math.max(0, Math.min(15000, cloudSince + 120000 - Date.now())));
 }
 function b64encode(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 function b64decode(b64) { const s = atob(b64.replace(/\s/g, '')), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
-async function gh(method, body, path) {
+async function gh(method, body, path) { // no version is named on purpose: GitHub retires each one after a while, and sync must outlive them
   return fetch(`https://api.github.com/repos/${CLOUD_REPO}/${path || 'contents/' + CLOUD_FILE}`, {
     method, cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
-    headers: { Authorization: 'Bearer ' + cloudToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Authorization: 'Bearer ' + cloudToken(), Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined
   });
 }
@@ -1686,18 +1719,20 @@ async function cloudSync() {
       write(); setSync({ v2: true });
     }
     for (let attempt = 0; ; attempt++) {
-      const { sha, data } = await readCloud();
-      const behind = data ? mergeCloud(data) : true;
-      setSync({ linked: true, v2: true });
+      let sha, data, same = false; const known = syncState().sha;
+      if (known && !attempt) { const l = await gh('GET', null, 'contents/'); if (l.ok) { const f = (await l.json()).find?.(x => x.name === CLOUD_FILE); same = !!f && f.sha === known; } }
+      if (same) sha = known; else ({ sha, data } = await readCloud());
+      const behind = same ? false : data ? mergeCloud(data) : true;
+      setSync({ linked: true, v2: true, sha });
       if (db.words.some(w => w.en === undefined)) { db.settings.v3 = false; write(); location.reload(); return; }
       const snapshot = JSON.stringify(db);
-      if (behind || syncState().dirty) {
-        const content = b64encode(JSON.stringify({ app: 'Defterim', by: 'yid', savedAt: new Date().toISOString(), ...JSON.parse(snapshot) }, null, 1));
+      if (behind || unsent || syncState().dirty) {
+        const content = b64encode(JSON.stringify({ app: 'Defterim', by: 'yid', savedAt: new Date().toISOString(), ...JSON.parse(snapshot) }));
         const r = await gh('PUT', { message: 'Defterim backup ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content, ...(sha ? { sha } : {}) });
         if ((r.status === 409 || r.status === 422) && attempt < 3) continue; // another device saved in between: read and join again
-        if (!r.ok) throw await whyNot(r);
+        if (!r.ok) throw await whyNot(r); setSync({ sha: (await r.json().catch(() => ({}))).content?.sha });
       }
-      setSync({ last: Date.now(), dirty: JSON.stringify(db) !== snapshot, err: '' });
+      unsent = JSON.stringify(db) !== snapshot; setSync({ last: Date.now(), dirty: unsent, err: '' });
       break;
     }
   } catch (e) {
@@ -1725,7 +1760,7 @@ function renderCloud(busy) {
     else { cls = 'wait'; txt = 'Ready'; }
   }
   el.className = 'cbst ' + cls; el.textContent = txt;
-  const late = on && st.dirty && st.last && Date.now() - st.last > 3 * 86400000, bad = saveFailed ? ['This phone is out of space. Your latest changes are not saved here.', 'Help'] : on && st.err === 'auth' ? ['Sync has stopped: GitHub no longer accepts your token. Your words are safe here.', 'Fix'] : late ? [`Not synced for ${Math.floor((Date.now() - st.last) / 86400000)} days.`, 'Sync'] : null;
+  const late = on && st.dirty && st.last && Date.now() - st.last > 3 * 86400000, bad = saveFailed ? ['This phone is out of space. Your latest changes are not saved here.', 'Help'] : on && st.err === 'auth' ? ['Sync has stopped: GitHub no longer accepts your token. Your words are safe here.', 'Fix'] : late ? [`Not synced for ${Math.floor((Date.now() - st.last) / 86400000)} days.`, 'Sync'] : !on && db.words.filter(w => !/^seed\d/.test(w.id)).length > 25 && !(Math.abs(Date.now() - (+localStorage.getItem('defterim.filed') || 0)) < 90 * 86400000) ? ['Your words are only on this phone.', 'Protect'] : null; // sync, or a saved file every three months, keeps it quiet
   const w = $('#warn'); w.hidden = !bad; if (bad) w.innerHTML = `<span>${esc(bad[0])}</span><b>${bad[1]}</b>`; w.dataset.do = saveFailed ? 'space' : late && st.err !== 'auth' ? 'sync' : 'fix';
   const b = $('#syB'); b.className = 'icon sy ' + (saveFailed ? 'err' : cls); b.setAttribute('aria-label', 'Sync: ' + txt);
 }
@@ -1736,7 +1771,7 @@ $('#cbSave').onclick = async () => {
   const t = $('#cbToken').value.trim();
   if (!t) { toast('Paste your token first'); return; }
   if (!keep(TOKEN_KEY, t)) { toast('This phone is out of space'); return; } $('#cbToken').value = '';
-  setSync({ dirty: true, err: '', linked: false });
+  setSync({ dirty: true, err: '', linked: false, sha: undefined });
   if (!navigator.onLine) { toast('Saved. It will back up when you are online'); return; }
   const n0 = db.words.length;
   await cloudSync();
@@ -1754,27 +1789,33 @@ $('#cbOff').onclick = () => {
 };
 // Earlier days: every sync stays on GitHub, so any day can be opened again. One line per day, its last sync.
 async function openDays() {
-  if (!navigator.onLine) return toast("You're offline");
   $('#bTitle').textContent = 'Go back to a day'; const box = $('#bBody'); box.innerHTML = '<p>One moment…</p>'; box.onclick = null; openUp('#back');
   let page = 0, last = true; const days = new Map(), dayOf = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }), clock = t => new Date(t).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hour12: false });
+  for (const k of (await vault.days()).reverse()) { const v = await vault.get(k); if (v) days.set(dayOf(v.t), { local: k, t: new Date(v.t).toISOString() }); }
   const more = async () => {
+    if (cloudToken() && navigator.onLine) try { await page_(); } catch (e) { last = true; if (!days.size) throw e; }
+    const list = [...days].sort((a, b) => b[1].t < a[1].t ? -1 : 1);
+    box.innerHTML = list.length ? `<p>Pick a day to see what was in your notebook. Nothing changes yet.</p><div class="pick" id="bDays">${list.map(([d, x]) => `<button class="lst" data-sha="${esc(x.sha || '')}" data-local="${esc(x.local || '')}" data-t="${esc(x.t)}"><span class="nm">${esc(d)}</span><span class="ct">${clock(x.t)}</span></button>`).join('')}</div>${last ? '' : '<button class="btn block soft" data-more-days>Older days</button>'}` : '<p>No earlier days yet.</p>';
+  }, page_ = async () => {
     const r = await gh('GET', null, `commits?path=${CLOUD_FILE}&per_page=100&page=${++page}`); if (!r.ok) throw await whyNot(r);
     const l = await r.json(); last = l.length < 100; l.forEach(c => { const t = c.commit.committer.date; if (!days.has(dayOf(t))) days.set(dayOf(t), { sha: c.sha, t }); });
-    box.innerHTML = days.size ? `<p>Pick a day to see what was in your notebook. Nothing changes yet.</p><div class="pick" id="bDays">${[...days].map(([d, x]) => `<button class="lst" data-sha="${esc(x.sha)}" data-t="${esc(x.t)}"><span class="nm">${esc(d)}</span><span class="ct">${clock(x.t)}</span></button>`).join('')}</div>${last ? '' : '<button class="btn block soft" data-more-days>Older days</button>'}` : '<p>No earlier days yet.</p>';
   }, fail = e => { box.innerHTML = `<p>${e && e.err === 'auth' ? 'GitHub refused the token.' : "Couldn't reach GitHub. Nothing was changed."}</p>`; };
   box.onclick = async e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; haptic(); b.disabled = true;
-    try { if ('moreDays' in b.dataset) await more(); else if (b.dataset.sha) { const t = b.dataset.t, { data } = await readCloud(b.dataset.sha); if ($('#back').classList.contains('on')) openBack(data, dayOf(t), 'on ' + dayOf(t).replace(/^\w+,? /, '')); } } catch (e) { fail(e); }
+    try { if ('moreDays' in b.dataset) await more(); else if (b.dataset.t) { const t = b.dataset.t, data = b.dataset.local ? read(((await vault.get(b.dataset.local)) || {}).text) : (await readCloud(b.dataset.sha)).data; if (!data) throw {}; if ($('#back').classList.contains('on')) openBack(data, dayOf(t), 'on ' + dayOf(t).replace(/^\w+,? /, '')); } } catch (e) { fail(e); }
   };
   try { await more(); } catch (e) { fail(e); }
 }
 $('#cbDays').onclick = openDays;
+$('#expText').onclick = async () => { // plain lines any app can read, and that "Add many at once" takes back
+  const t = db.words.map(w => [w.fr, w.en, w.tr].map(x => (x || '').replace(/\s*[=\n]\s*/g, ' ')).join(' = ').replace(/( = )+$/, '')).join('\n'); try { await navigator.clipboard.writeText(t); toast(`${db.words.length} words copied ✓`); } catch (e) { toast("Couldn't copy here"); }
+};
 addEventListener('online', () => { renderCloud(); cloudSync(); });
 addEventListener('offline', () => renderCloud());
 setInterval(() => { if (!$('#s-more').hidden) renderCloud(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (document.hidden && cloudToken() && syncState().dirty) cloudSync(); }); // leaving: what you just did goes now
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (!lost) vault.keep(); if (cloudToken() && syncState().dirty) cloudSync(); }); // leaving: what you just did goes now
 renderCloud(); renderUndo(); afterOpening(() => setTimeout(() => { cloudSync(); if (rescued) toast(rescued); }, 600));
-afterOpening(() => setTimeout(() => { if (db.words.length && stored && !saveFailed && stored !== localStorage.getItem(COPY)) keep(COPY, stored); }, 700)); // the spare copy: how the notebook was at this opening
+afterOpening(() => setTimeout(() => { if (db.words.length && !over && stored && stored.length < 2e6 && !saveFailed && stored !== localStorage.getItem(COPY)) keep(COPY, stored); if (lost) fromVault(); else vault.keep(); }, 700)); // the spare copy: how the notebook was at this opening
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.addEventListener('updatefound', () => {
