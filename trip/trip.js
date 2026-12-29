@@ -497,5 +497,5 @@ window.Trip = app => {
     else if (d.t) { if (!b.classList.contains('used')) tile(+d.t); } else if (d.l) tile(+d.l); else if (d.p) pair(b);
     else if (d.a) { const i = $('#lin'); i.setRangeText(d.a, i.selectionStart, i.selectionEnd, 'end'); i.focus(); i.oninput(); }
   });
-  return { bump: xp => { earn(xp); save(); }, home, quiet, close: () => { if (!box.hidden) close(false); } };
+  return { mood() { const ds = days(), w = Object.keys(ds).filter(k => ds[k].xp).sort().pop(); return { xp: today().xp || 0, streak: streak(), away: w ? Math.round((Date.parse(key() + 'T12:00') - Date.parse(w + 'T12:00')) / 864e5) : 0 }; }, release: letGo => { quiet(); letGo(el); primed = false; if (ac) try { ac.suspend(); } catch (e) {} }, bump: xp => { earn(xp); save(); }, home, quiet, close: () => { if (!box.hidden) close(false); } };
 };
