@@ -10,7 +10,7 @@
 <meta name="author" content="yid">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="apple-touch-icon" href="icon-180.png?v=38">
+<link rel="apple-touch-icon" href="icon-180.png?v=39">
 <link rel="manifest" href="manifest.json">
 <title>Defterim</title>
 <!--
@@ -321,7 +321,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=38">
+<link rel="stylesheet" href="trip/trip.css?v=39">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -421,7 +421,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     <div class="chips" id="chips"></div>
     <div class="lbar" id="listBar" hidden><button class="btn sm" id="lbGo">Practise this list</button><button class="btn soft sm" id="lbNot"></button><button class="btn soft sm" id="lbEdit">Edit</button></div>
     <div class="list" id="list"></div>
-    <div class="sig"><b>Defterim</b> · made by yid · est. 2026<br><span class="ver"></span></div>
+    <div class="sig"><b>Defterim</b> · made by yid · © <span class="yr">2027</span><br><span class="ver"></span></div>
   </section>
 
   <!-- ===== PRACTICE: home ===== -->
@@ -573,7 +573,7 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
     <button class="btn block danger rv" id="vbDel" style="margin-top:6px;height:40px;font-size:14.5px" hidden>Remove built-in voice (frees ~100 MB)</button>
     <button class="btn block soft rv" id="upd" style="margin-top:14px">Check for updates</button>
     <button class="btn block danger rv" id="wipe" style="margin-top:6px">Move all words to trash</button>
-    <div class="sig"><b>Defterim</b> · made by yid · est. 2026<br>a little French notebook<br><span class="ver"></span><br><small>Spelling help made from Lexique 3.83 (lexique.org), CC BY-SA 4.0</small></div>
+    <div class="sig"><b>Defterim</b> · made by yid · © <span class="yr">2027</span><br>a little French notebook<br><span class="ver"></span><br><small>Spelling help made from Lexique 3.83 (lexique.org), CC BY-SA 4.0</small></div>
   </section>
 </main>
 
@@ -654,14 +654,14 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div class="toast" id="toast"></div>
 <div id="upp" role="status"><i></i><span></span></div>
 
-<script src="voice/engine.js?v=38"></script>
-<script src="lessons.js?v=38"></script>
-<script src="learn.js?v=38"></script>
-<script src="trip/course.js?v=38"></script>
-<script src="trip/words.js?v=38"></script>
-<script src="trip/art.js?v=38"></script>
-<script src="trip/sounds.js?v=38"></script>
-<script src="trip/trip.js?v=38"></script>
+<script src="voice/engine.js?v=39"></script>
+<script src="lessons.js?v=39"></script>
+<script src="learn.js?v=39"></script>
+<script src="trip/course.js?v=39"></script>
+<script src="trip/words.js?v=39"></script>
+<script src="trip/art.js?v=39"></script>
+<script src="trip/sounds.js?v=39"></script>
+<script src="trip/trip.js?v=39"></script>
 <script>
 /* Defterim — made by yid */
 (async () => {
@@ -825,7 +825,7 @@ $('#how .sh').innerHTML = Shino(); $('#howOk').onclick = () => { haptic(); say('
 // every French text on the screen can be heard: a dotted line or a loudspeaker, one tap
 const hear = (t, inner = esc(t)) => `<button type="button" class="hear" data-fr="${esc(t.replace(/\*\*/g, ''))}">${inner}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-fr]'); if (!b) return; say(b.dataset.fr); haptic(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 700); });
-const greet = () => { const h = new Date().getHours(); $('#hello').textContent = $('#hello').dataset.fr = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'; };
+const greet = () => { const h = new Date().getHours(); $$('.yr').forEach(e => { e.textContent = Math.max(2027, new Date().getFullYear()); }); /* the year moves on by itself */ $('#hello').textContent = $('#hello').dataset.fr = h >= 5 && h < 18 ? 'Bonjour' : 'Bonsoir'; };
 greet();
 
 // ---------- voice (on-device voices: no internet needed) ----------
@@ -1589,7 +1589,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 38;
+const VERSION = 39;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 window.appBusy = () => !!document.querySelector('.sheet.on') || !$('#tl').hidden || !$('#s-lesson').hidden || vDownloading || !!($('#bulk').value.trim() || $('#cbToken').value) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
   || mode === 'cards' && seen > 0 || mode === 'write' && wi > 0 || mode === 'quiz' && (qi > 0 || qLock); // typing, a lesson, a round: an update waits for these
