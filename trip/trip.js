@@ -108,7 +108,7 @@ window.Trip = app => {
     catch (e) { const r = await fetch(u); if (!r.ok) throw e; return r.blob(); }
   }
   async function speak(v, text, slow, who) {
-    const me = ++playing; hush();
+    const me = ++playing; hush(); if (telling) { telling = false; app.hush(); }
     const s = find(v, text.replace(/\u00a0/g, ' ').trim());
     if (!s) { if (!/^\S{1,2}’$/.test(text)) app.say(text); return; } // l’ and t’ have no sound of their own
     try {
@@ -121,8 +121,18 @@ window.Trip = app => {
       await new Promise(r => { const t = setInterval(() => { if (me !== playing || el.ended || el.paused) { clearInterval(t); r(); } }, 60); });
     } catch (e) { if (me === playing && !(e && e.name === 'NotAllowedError')) app.say(text); }
   }
+  // a sentence you have put together yourself is read by the app's own voice, right or wrong: the recorded voice would give the right one away
+  let telling = false; const gapped = (q, w) => q.show.replace('____', w), isGap = q => q.t === 'pick' && !!q.show && q.show.includes('____');
+  const EAR = (off = '') => `<button data-built aria-label="Listen to your sentence"${off}>${ic.ear}</button>`;
+  async function sayBuilt(t) {
+    t = (t || '').replace(/\u00a0/g, ' ').trim(); if (!t) return; quiet(); t = t.replace(/\p{L}/u, c => c.toUpperCase());
+    if (app.voiced()) { app.say(t); telling = true; return; }
+    const ws = t.split(' ').map(w => bare(w).toLowerCase()).filter(w => w && find('w', w)); if (!ws.length) return app.say(t); // no voice on this phone: the recorded words, one after another
+    let mine = playing; for (const w of ws) { mine++; await speak('w', w); if (playing !== mine) return; }
+  }
+  function myWords() { const q = L.qs[L.at]; return isGap(q) ? L.done ? '' : gapped(q, L.sel === null ? '…' : q.opts[L.sel]) : q.t === 'tiles' ? L.picked.map(i => q.tiles[i]).join(' ') : q.t === 'type' ? $('#lin').value : ''; }
   function hush() { if (talker) talker.style.setProperty('--m', 0); talker = null; }
-  function quiet() { playing++; hush(); el.pause(); }
+  function quiet() { playing++; hush(); el.pause(); if (telling) { telling = false; app.hush(); } }
   let got = null; // which voice files are already on this device (looked up once)
   async function fetchCity(ids, onStep) { // voices for offline use, a few at a time
     if (!got) try { got = new Set((await (await caches.open(STORE)).keys()).map(r => r.url.slice(r.url.indexOf('/audio/') + 1))); } catch (e) { got = new Set(); }
@@ -255,9 +265,9 @@ window.Trip = app => {
     const tag = q.again ? ['miss', 'Previous mistake'] : q.tag === 'new' ? ['new', 'New word'] : q.tag === 'hard' ? ['hard', 'Hard exercise'] : null;
     let h = `${tag ? `<div class="ltag ${tag[0]}">${ic[tag[0] === 'miss' ? 'again' : tag[0] === 'new' ? 'stop' : 'bolt']}${tag[1]}</div>` : ''}<h2>${esc(q.ask)}</h2>`;
     if (q.t === 'pic') h += `<div class="lpics">${q.opts.map((o, i) => `<button data-o="${i}"><span>${o.pic}</span>${esc(o.fr)}</button>`).join('')}</div>`;
-    if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${q.show ? `<p>${q.sayAns || q.show === q.x.fr ? tips(q.show) : esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}" class="${q.fr ? 'fr' + q.fr : ''}">${q.fr ? ic.ear : ''}<span>${esc(o)}</span></button>`).join('')}</div>`;
-    if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<div class="lline"></div><div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
-    if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}</div>`;
+    if (q.t === 'pick') h += scene(q, `${q.auto || q.big ? ears(q) : ''}${isGap(q) ? `<span class="lear">${EAR()}</span>` : ''}${q.show ? `<p>${q.sayAns || q.show === q.x.fr ? tips(q.show) : esc(q.show).replace('____', '<u></u>')}</p>` : ''}${q.hint ? `<small>${esc(q.hint)}</small>` : ''}`) + `<div class="lopts">${q.opts.map((o, i) => `<button data-o="${i}" class="${q.fr ? 'fr' + q.fr : ''}">${q.fr ? ic.ear : ''}<span>${esc(o)}</span></button>`).join('')}</div>`;
+    if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<div class="lline"></div>${q.en ? '' : `<div class="lsayit">${EAR(' disabled')}</div>`}<div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
+    if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}${EAR()}</div>`;
     if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'f' : 'm'}" ${q.heard ? `aria-label="Sound"` : ''}>${q.heard ? `${ic.ear}<i class="wave2"><b></b><b></b><b></b><b></b><b></b><b></b></i>` : esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'm' : 'f'}">${esc(q.heard ? mean(x) : x.fr)}</button>`).join('')}</div></div>`; }
     if (q.t === 'talk') h += scene(q, `${ears(q)}<p class="said">${q.show.split(' ').map(w => `<span>${tips(w)}</span>`).join(' ')}</p><small>${esc(q.hint)}</small>`) + ((q.cmp = q.cmp || !canCheck()) ? '' : `<div class="lmic"><button data-ear>${ic.mic}<b>Tap to speak</b></button><p role="status"></p></div>`) + `<div class="lmic" ${q.cmp ? '' : 'hidden'}><button data-mic aria-label="Record">${ic.mic}</button><p>${SR ? 'Your phone can’t check speech right now. ' : ''}Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
     $('#lb').innerHTML = `<div class="lq">${h}</div>`; $('#lb').scrollTop = 0;
@@ -324,7 +334,7 @@ window.Trip = app => {
     b.classList.toggle('used', put);
     const to = put ? $(`#lb .lline [data-l="${i}"]`) : b, z = to.getBoundingClientRect();
     if (!calm) to.animate([{ transform: `translate(${a.left - z.left}px,${a.top - z.top}px)` }, { transform: 'none' }], { duration: 230, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    $('#lf [data-check]').disabled = !L.picked.length;
+    $('#lf [data-check]').disabled = !L.picked.length; const e = $('#lb [data-built]'); if (e) e.disabled = !L.picked.length;
   }
   function pair(b) {
     if (b.classList.contains('gone')) return; const q = L.qs[L.at], on = $('#lb .lpairs .sel');
@@ -490,12 +500,13 @@ window.Trip = app => {
     if ('dl' in d) { b.disabled = true; const ok = await fetchCity(null, p => { b.textContent = `Downloading… ${Math.round(p * 100)}%`; }); b.textContent = ok ? 'All voices are on this device ✓' : 'Some are missing, tap to try again'; b.disabled = ok; return; }
     if ('ear' in d) return L.done ? 0 : listen(b); if ('mic' in d) return mic(b); if ('mine' in d) return playMine(); if ('nomic' in d) { stopMic(); hushTill = Date.now() + 9e5; toast('No speaking for 15 minutes'); return skipTalk(); } if ('ok' in d) { stopMic(); L.right++; L.done = true; fx.good(); return next(); }
     if ('replay' in d) { const q = L.qs[L.at], slow = d.replay === 'slow'; L.heard = true; return q.sayAns ? speak('I', q.sayAns, slow) : hear(slow); }
+    if ('built' in d) { const t = myWords(); if (L.done) L.heard = true; return t ? sayBuilt(t) : isGap(L.qs[L.at]) ? hear() : 0; }
     if (d.os) return speak('I', d.os);
     if (L && L.done && d.o && L.qs) { const q = L.qs[L.at]; L.heard = true; if (q.t === 'pic') speak(q.x.v, q.opts[d.o].fr); else if (q.fr) speak('I', q.opts[d.o]); return; } // after the answer every choice can still be heard
     if (!L || L.done) return;
-    if (d.o) { const q = L.qs[L.at]; L.sel = +d.o; $$('#lb [data-o]').forEach(x => x.classList.toggle('sel', x === b)); $('#lf [data-check]').disabled = false; fx.tap(); if (q.t === 'pic') speak(q.x.v, q.opts[L.sel].fr); else if (q.fr === 1) speak('I', q.opts[L.sel]); }
+    if (d.o) { const q = L.qs[L.at]; L.sel = +d.o; $$('#lb [data-o]').forEach(x => x.classList.toggle('sel', x === b)); $('#lf [data-check]').disabled = false; fx.tap(); if (q.t === 'pic') speak(q.x.v, q.opts[L.sel].fr); else if (isGap(q)) { const u = $('#lb u'); if (u) u.textContent = q.opts[L.sel]; speak('I', q.opts[L.sel]); } else if (q.fr === 1) speak('I', q.opts[L.sel]); }
     else if (d.t) { if (!b.classList.contains('used')) tile(+d.t); } else if (d.l) tile(+d.l); else if (d.p) pair(b);
     else if (d.a) { const i = $('#lin'); i.setRangeText(d.a, i.selectionStart, i.selectionEnd, 'end'); i.focus(); i.oninput(); }
   });
-  return { mood() { const ds = days(), w = Object.keys(ds).filter(k => ds[k].xp).sort().pop(); return { xp: today().xp || 0, streak: streak(), away: w ? Math.round((Date.parse(key() + 'T12:00') - Date.parse(w + 'T12:00')) / 864e5) : 0 }; }, release: letGo => { quiet(); letGo(el); primed = false; if (ac) try { ac.suspend(); } catch (e) {} }, bump: xp => { earn(xp); save(); }, home, quiet, close: () => { if (!box.hidden) close(false); } };
+  return { mood() { const ds = days(), w = Object.keys(ds).filter(k => ds[k].xp).sort().pop(); return { xp: today().xp || 0, streak: streak(), away: w ? Math.round((Date.parse(key() + 'T12:00') - Date.parse(w + 'T12:00')) / 864e5) : 0 }; }, release: letGo => { quiet(); letGo(el); primed = false; if (ac) try { ac.suspend(); } catch (e) {} }, bump: xp => { earn(xp); save(); }, home, quiet, sayBuilt, close: () => { if (!box.hidden) close(false); } };
 };

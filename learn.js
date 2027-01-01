@@ -129,8 +129,8 @@ window.Learn = app => {
     const c = queue[at]; answered = false; picked = [];
     $('#lsCount').textContent = `${unit.name} · ${Math.min(at + 1, queue.length)} of ${queue.length}`; $('#lsBar').style.width = at / queue.length * 100 + '%';
     $('#lsBody').innerHTML = `<div class="q">${c.say ? `<button class="icon say" data-say="${esc(c.say)}" aria-label="Listen">${SPEAK}</button>` : ''}<span class="ask">${esc(c.ask)}</span><div class="big">${c.q ? esc(c.q) : `<button class="lnear" data-say="${esc(c.say)}" aria-label="Listen again">${SPEAK}</button>`}</div>${c.hint ? `<div class="lnhint">${esc(c.hint)}</div>` : ''}</div>`
-      + (c.type ? `<input id="lsType" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Your answer" enterkeyhint="done"><div class="acc" id="lsAcc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button type="button">${a}</button>`).join('')}</div><button class="btn block" data-check style="margin-top:14px">Check</button>`
-        : c.tiles ? `<div class="lnline" id="lsLine"></div><div class="lntiles" id="lsTiles">${c.tiles.map((w, i) => `<button data-t="${i}">${esc(w)}</button>`).join('')}</div><button class="btn block" data-check style="margin-top:14px">Check</button>`
+      + (c.type ? `<input id="lsType" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Your answer" enterkeyhint="done"><div class="lnsay"><button type="button" class="icon" data-built aria-label="Listen to what you wrote">${SPEAK}</button></div><div class="acc" id="lsAcc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button type="button">${a}</button>`).join('')}</div><button class="btn block" data-check style="margin-top:14px">Check</button>`
+        : c.tiles ? `<div class="lnline" id="lsLine"></div><div class="lnsay"><button type="button" class="icon" data-built aria-label="Listen to your sentence">${SPEAK}</button></div><div class="lntiles" id="lsTiles">${c.tiles.map((w, i) => `<button data-t="${i}">${esc(w)}</button>`).join('')}</div><button class="btn block" data-check style="margin-top:14px">Check</button>`
           : `<div class="opts">${c.opts.map((o, i) => `<div class="optw">${c.ov ? `<button class="icon" data-say="${esc(c.ov(o))}" aria-label="Listen"${c.late ? ' hidden' : ''}>${SPEAK}</button>` : ''}<button class="opt" data-o="${i}">${esc(o)}<span class="dot"></span></button></div>`).join('')}</div>`)
       + '<div id="lsFb" role="status"></div>';
     $('#main').scrollTop = 0;
@@ -167,7 +167,8 @@ window.Learn = app => {
   $('#lsBody').addEventListener('pointerdown', e => { if (e.target.closest('#lsAcc')) e.preventDefault(); }); // keep the keyboard open
   $('#lsBody').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.say) { say(d.say); b.classList.add('seen'); }
+    if ('built' in d) { const c = queue[at], v = c.type ? $('#lsType').value.trim() : picked.map(i => c.tiles[i]).join(' '); v ? app.built(c.ov ? c.ov(v) : v) : toast(c.type ? 'Write something first' : 'Tap the words first'); } // what you have put together so far
+    else if (d.say) { say(d.say); b.classList.add('seen'); }
     else if ('start' in d) { haptic(); ask(); }
     else if (d.round) start(unit, +d.round);
     else if (d.o) check(queue[at].opts[d.o]);
