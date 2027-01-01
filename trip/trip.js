@@ -50,7 +50,7 @@ window.Trip = app => {
   let dev = localStorage.getItem('defterim.device'); if (!dev) { dev = Math.random().toString(36).slice(2, 7); try { localStorage.setItem('defterim.device', dev); } catch (e) {} }
   const total = d => { const o = {}; for (const x of [d, ...Object.values(d.by || {})]) for (const k in x) if (k !== 'by') o[k] = (o[k] || 0) + x[k]; return o; };
   const days = () => Object.fromEntries(Object.entries(st().days).map(([k, d]) => [k, total(d)]));
-  const dueWords = () => { const r = st().rev; return Object.keys(r).filter(id => ALL[id] && app.rev.due(r[id])).sort((a, b) => r[a] - r[b]); }; // words of finished stops, on the day they should come back
+  const dueWords = () => { const r = st().rev; return Object.keys(r).filter(id => ALL[id] && app.rev.due(r[id])).sort((a, b) => r[a] - r[b]); }; // words and sentences of finished stops, on the day they should come back
   const today = () => total(st().days[key()] || {});
   const xpAll = () => Object.values(days()).reduce((a, d) => a + (d.xp || 0), 0);
   function streak() { const d = new Date(), ds = days(); let n = 0; if (!ds[key(d)]?.xp) d.setDate(d.getDate() - 1); while (ds[key(d)]?.xp) { n++; d.setDate(d.getDate() - 1); } return n; }
@@ -155,7 +155,7 @@ window.Trip = app => {
   function fill(c, on) { const ci = +c.dataset.ci, l = c.querySelector('.tline'); if (on === !!l.firstChild) return; l.innerHTML = on ? line_(ci) : ''; }
   function home(moved) {
     const cur = current(), t = today(); let last = ''; openNode = null;
-    root.innerHTML = `<div class="tbar"><button data-pass aria-label="Passport and streak"><span class="${t.xp ? '' : 'off'}">${ic.flame}</span><b>${streak()}</b></button><button data-pass aria-label="Points today"><span>${ic.bolt}</span><b>${t.xp || 0} / ${goal()}</b><i class="tgoal"><i style="width:${Math.min(100, (t.xp || 0) / goal() * 100)}%"></i></i></button>${dueWords().length ? `<button data-review class="trev">Review ${Math.min(15, dueWords().length)}</button>` : ''}<button data-pass class="tpass">Passport</button></div>`
+    root.innerHTML = `<div class="tbar"><button data-pass aria-label="Passport and streak"><span class="${t.xp ? '' : 'off'}">${ic.flame}</span><b>${streak()}</b></button><button data-pass aria-label="Points today"><span>${ic.bolt}</span><b>${t.xp || 0} / ${goal()}</b><i class="tgoal"><i style="width:${Math.min(100, (t.xp || 0) / goal() * 100)}%"></i></i></button>${more.button()}<button data-pass class="tpass">Passport</button></div>`
       + C.cities.map((c, ci) => {
         const [node, edge] = PAINT[c.id], sec = c.level === last ? '' : `<div class="tsec"><b>${c.level}</b><span>${LEVELS[c.level]}</span></div>`; last = c.level;
         return `${sec}<div class="tcity" data-ci="${ci}" style="--node:${node};--edge:${edge}"><div class="tsign"><div><small>${esc(c.name)}, ${c.level}</small><h2>${esc(c.about)}</h2></div><button data-guide="${ci}" aria-label="Guidebook">${ic.story}</button></div><div class="tline" style="height:${H}px"></div></div>`;
@@ -184,7 +184,7 @@ window.Trip = app => {
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) { const p = $('#trip .tpop'); if (p && !e.target.closest('.tpop')) { p.remove(); openNode = null; } return; }
     prime(); haptic(); const d = b.dataset;
-    if ('pass' in d) passport(); else if ('review' in d) start({ id: 'review', type: 'review', name: 'Review', city: C.cities[0], ci: NODES[Math.max(0, current())].ci, max: 0 }); else if (d.guide) guide(+d.guide); else if (d.n) bubble(+d.n); else if (d.go) { openNode = null; start(NODES[+d.go]); }
+    if ('pass' in d) passport(); else if ('hub' in d) more.hub(); else if (d.guide) guide(+d.guide); else if (d.n) bubble(+d.n); else if (d.go) { openNode = null; start(NODES[+d.go]); }
   });
 
   // ---------- making a lesson ----------
@@ -225,13 +225,12 @@ window.Trip = app => {
   const intoFour = xs => { const out = [], seen = new Set(); for (const x of xs) { if (seen.has(mean(x))) continue; seen.add(mean(x)); out.push(x); if (out.length === 5) break; } return out; };
   const older = (n, k) => { const pool = NODES.slice(0, NODES.indexOf(n)).filter(x => x.type === 'stop' && lvl(x)).slice(-8).flatMap(x => x.stop.l); return some(pool, k, [], x => x.id); };
   function lesson(n) {
-    if (n.type === 'review') return dueWords().slice(0, 15).map(id => { const x = ALL[id], s = x.s; return st().rev[id] % 10 > 2 ? pick([Q.type, Q.dict])(x) : pick([word, Q.hear, Q.type])(x, s); });
     if (n.type === 'stop') {
       const s = n.stop, l = s.l, w = s.w, r = lvl(n), old = s.ci > 0 || n.stop !== n.city.stops[0] ? older(n, 2) : [];
       const fresh = q => ({ ...q, tag: 'new' }), hard = q => ({ ...q, tag: 'hard' });
       if (r === 0) return [...w.slice(0, 4).map(x => fresh(word(x, s))), Q.pairs(w.slice(0, 5)), Q.read(l[0], s), Q.gap(l[2], s), Q.build(l[0], s), ...aloud(l[0]), ...w.slice(5, 8).map(x => fresh(word(x, s))), Q.pairsA(w.slice(5)), Q.listen(l[3], s), Q.read(l[1], s), Q.build(l[4], s), ...aloud(l[4]), Q.reply(s.r[0], s)];
       if (r === 1) return [Q.pairsA(some(w, 5)), Q.read(l[5], s), Q.hear(some(w, 1)[0], s), Q.build(l[6], s), ...aloud(l[6]), Q.gap(l[7], s), ...old.slice(0, 1).map(x => Q.read(x, x.s)), Q.listen(l[8], s), Q.reply(s.r[1], s), hard(Q.type(some(w, 1)[0])), ...aloud(l[8]), Q.read(l[9], s), Q.build(l[2], s), hard(Q.dict(some(w, 1)[0])), Q.build(l[3], s)];
-      const m = shuffle(l); return [Q.listen(m[0], s), Q.build(m[1], s), hard(Q.type(m[2])), Q.gap(m[3], s), Q.pairsA(some(w, 5)), hard(Q.dict(m[4])), ...old.map(x => Q.build(x, x.s)), Q.read(m[5], s), ...aloud(m[6]), Q.hear(m[7], s), Q.reply(pick(s.r), s), hard(Q.type(m[8])), ...aloud(m[1]), Q.listen(m[9], s)];
+      const m = shuffle(l); return [Q.listen(m[0], s), Q.build(m[1], s), hard(Q.type(m[2])), Q.gap(m[3], s), Q.pairsA(some(w, 5)), hard(Q.dict(m[4])), ...old.map(x => Q.build(x, x.s)), Q.read(m[5], s), ...aloud(m[6]), Q.hear(m[7], s), Q.reply(pick(s.r), s), hard(Q.type(m[8])), ...(canTalk() ? [more.reply(pick(s.r))] : []), Q.listen(m[9], s)];
     }
     const mix = (x, s, hard) => x.word ? pick([word, Q.hear, Q.type])(x, s) : pick(hard ? [Q.build, Q.listen, Q.gap, Q.dict, Q.read] : [Q.build, Q.listen, Q.gap, Q.read])(x, s);
     const of = x => x.s;
@@ -248,12 +247,15 @@ window.Trip = app => {
   let paused = null; // a lesson you left keeps its place until the app is closed
   let L = null; // { n, qs, at, right, first, combo, t0 }
   function open(html, cls = '') { document.documentElement.classList.add('inlesson'); box.className = 'on ' + cls + (calm ? ' calm' : ''); box.hidden = false; box.innerHTML = html; }
-  function close(moved) { quiet(); stopMic(); stopEar(); L = null; document.documentElement.classList.remove('inlesson'); box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
+  function close(moved) { more.stop(); quiet(); stopMic(); stopEar(); L = null; document.documentElement.classList.remove('inlesson'); box.hidden = true; box.innerHTML = ''; box.className = ''; home(moved); }
   function start(n) {
     prime(); fetchCity([String(n.ci + 1).padStart(2, '0')]); haptic();
     if (n.type === 'chest') return openChest(n);
     if (n.type === 'story' || n.type === 'radio') return story(n);
-    const back = paused && paused.n === n && paused; paused = null; const qs = back ? back.qs : lesson(n); if (!qs.length) return; L = back || { n, qs, at: 0, right: 0, first: qs.length, combo: 0, t0: Date.now() };
+    const back = paused && paused.n === n && paused; paused = null; begin(n, back ? back.qs : lesson(n), back);
+  }
+  function begin(n, qs, back) {
+    if (!qs.length) return; L = back || { n, qs, at: 0, right: 0, first: qs.length, combo: 0, t0: Date.now() };
     open(`<div class="lt"><button data-x aria-label="Close">${ic.x}</button><div class="lp"><i></i><em></em></div></div><div class="lb" id="lb"></div><div class="lf" id="lf"></div>`); ask();
   }
   const scene = (q, body) => `<div class="lsc"><div class="lchar">${A.char(q.x.v || 'I')}</div><div class="lbub">${body}</div></div>`;
@@ -269,7 +271,7 @@ window.Trip = app => {
     if (q.t === 'tiles') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${q.en ? tips(q.show) : esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<div class="lline"></div>${q.en ? '' : `<div class="lsayit">${EAR(' disabled')}</div>`}<div class="ltiles">${q.tiles.map((w, i) => `<span><button data-t="${i}">${esc(w)}</button></span>`).join('')}</div>`;
     if (q.t === 'type') h += scene(q, `${q.auto ? ears(q) : ''}${q.show ? `<p>${esc(q.show)}</p>` : ''}${q.hint ? `<small class="lwho">with “${q.hint}”</small>` : ''}`) + `<input id="lin" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" aria-label="Your answer" placeholder="Type in French"><div class="lacc">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', '’'].map(a => `<button data-a="${a}">${a}</button>`).join('')}${EAR()}</div>`;
     if (q.t === 'pairs') { L.left = q.xs.length; h += `<div class="lpairs"><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'f' : 'm'}" ${q.heard ? `aria-label="Sound"` : ''}>${q.heard ? `${ic.ear}<i class="wave2"><b></b><b></b><b></b><b></b><b></b><b></b></i>` : esc(mean(x))}</button>`).join('')}</div><div>${shuffle(q.xs).map(x => `<button data-p="${x.id}" data-side="${q.heard ? 'm' : 'f'}">${esc(q.heard ? mean(x) : x.fr)}</button>`).join('')}</div></div>`; }
-    if (q.t === 'talk') h += scene(q, `${ears(q)}<p class="said">${q.show.split(' ').map(w => `<span>${tips(w)}</span>`).join(' ')}</p><small>${esc(q.hint)}</small>`) + ((q.cmp = q.cmp || !canCheck()) ? '' : `<div class="lmic"><button data-ear>${ic.mic}<b>Tap to speak</b></button><p role="status"></p></div>`) + `<div class="lmic" ${q.cmp ? '' : 'hidden'}><button data-mic aria-label="Record">${ic.mic}</button><p>${SR ? 'Your phone can’t check speech right now. ' : ''}Tap, say the sentence, tap again. Then compare.</p><div hidden><button data-mine>My voice</button><button data-hear>${esc(C.cast[q.x.v])}</button></div></div>`;
+    if (q.t === 'talk') h += scene(q, `${ears(q)}<p class="said">${q.show.split(' ').map(w => `<span>${tips(w)}</span>`).join(' ')}</p><small>${esc(q.hint)}</small>`) + ((q.cmp = q.cmp || !canCheck()) ? '' : `<div class="lmic"><button data-ear>${ic.mic}<b>${q.free ? 'Tap to answer' : 'Tap to speak'}</b></button><p role="status"></p></div>`) + `<div class="lmic" ${q.cmp ? '' : 'hidden'}><button data-mic aria-label="Record">${ic.mic}</button><p>${SR ? 'Your phone can’t check speech right now. ' : ''}Tap, ${q.free ? 'answer' : 'say the sentence'}, tap again. Then compare.</p><div hidden><button data-mine>My voice</button>${q.free ? `<button data-os="${esc(q.sayAns)}">${esc(q.ans)}</button>` : `<button data-hear>${esc(C.cast[q.x.v])}</button>`}</div></div>`;
     $('#lb').innerHTML = `<div class="lq">${h}</div>`; $('#lb').scrollTop = 0;
     $('#lf').className = 'lf'; $('#lf').innerHTML = q.t === 'pairs' ? '' : q.t === 'talk' ? '<button class="lgo soft" data-nomic>I can’t speak now</button>' + (q.cmp ? '<button class="lgo" data-ok disabled>Done</button>' : '') : '<button class="lgo" data-check disabled>Check</button>';
     wake(who(), 2800); if (q.auto) hear();
@@ -311,6 +313,7 @@ window.Trip = app => {
     const q = L.qs[L.at], t = st(), ids = q.xs ? q.xs.map(x => x.id) : [q.x.id]; L.done = true; if (!q.again && !q.xs && t.rev[q.x.id]) t.rev[q.x.id] = app.rev.mark(t.rev[q.x.id], ok);
     if (ok) { if (!q.again) L.right++; L.combo++; L.best = Math.max(L.best || 0, L.combo); ids.forEach(i => { if (i && t.miss[i]) t.ok[i] = Date.now(); }); fx.good(L.combo); }
     else { L.combo = 0; if (q.x.id) t.miss[q.x.id] = Date.now(); L.qs.push({ ...q, again: true, ...(q.opts ? { opts: shuffle(q.opts) } : {}), ...(q.tiles ? { tiles: shuffle(q.tiles) } : {}) }); fx.bad(); }
+    const given = q.t === 'tiles' ? L.picked.map(i => q.tiles[i]).join(' ') : q.t === 'type' ? $('#lin').value : q.opts && q.opts[L.sel], whyNot = ok && !q.tip || given == null ? '' : more.line(more.forTrip(q, given)); // before the same question is mixed again
     haptic(); $('#lb').classList.add('locked');
     const bar = $('#tl .lp'); bar.classList.toggle('hot', L.combo >= 5); bar.querySelector('em').textContent = L.combo > 1 ? `${L.combo} in a row` : ''; if (ok) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); }
     if (q.opts) $$('#lb [data-o]').forEach(b => { const o = q.opts[b.dataset.o]; if (o === (q.t === 'pic' ? q.x : q.ans)) b.classList.add('ok'); else if (+b.dataset.o === L.sel) b.classList.add('bad'); });
@@ -319,7 +322,7 @@ window.Trip = app => {
     const full = q.xs ? '' : q.sayAns ? `${q.show} – ${q.ans}` : q.x.fr, m = q.xs || q.sayAns ? '' : mean(q.x);
     $('#tl .lp i').style.width = (L.at + (ok ? 1 : 0)) / L.qs.length * 100 + '%';
     $('#lf').className = 'lf up ' + (ok ? 'ok' : 'bad');
-    $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(['Correct!', 'Great!', 'Nicely done!', 'Excellent!', 'Amazing!']) : 'Correct answer:'}</b>${full ? `<p>${esc(q.en ? q.x.en : full)}</p>` : ''}${m ? `<small>${ok ? 'Meaning: ' : ''}${esc(q.en ? q.x.fr : m)}</small>` : ''}</div>${q.xs ? '' : `<span class="lagain"><button data-replay aria-label="Listen again">${ic.ear}</button><button data-replay="slow" aria-label="Listen slowly">${ic.slow}</button></span>`}</div><button class="lgo" data-next>Continue</button>`;
+    $('#lf').innerHTML = `<div class="lres"><span>${ok ? ic.check : ic.x}</span><div><b>${ok ? note || pick(['Correct!', 'Great!', 'Nicely done!', 'Excellent!', 'Amazing!']) : 'Correct answer:'}</b>${full ? `<p>${esc(q.en ? q.x.en : full)}</p>` : ''}${m ? `<small>${ok ? 'Meaning: ' : ''}${esc(q.en ? q.x.fr : m)}</small>` : ''}${whyNot}</div>${q.xs ? '' : `<span class="lagain"><button data-replay aria-label="Listen again">${ic.ear}</button><button data-replay="slow" aria-label="Listen slowly">${ic.slow}</button></span>`}</div><button class="lgo" data-next>Continue</button>`;
     if (ok && L.combo && L.combo % 5 === 0) banner(`${L.combo} in a row`);
     if (!q.xs) setTimeout(() => { if (L && L.done && !L.heard && L.qs && L.qs[L.at] === q) q.sayAns ? speak('I', q.sayAns) : hear(); }, ok ? 800 : 1000); // after the sound and the reaction, not on top of them
   }
@@ -367,8 +370,8 @@ window.Trip = app => {
   function stopEar() { if (!ear) return; const e = ear; ear = null; clearTimeout(e.dog); if (!APPLE) try { e.r.abort(); } catch (x) {} sound(true); } // on iPhone a session cut short can leave the next ones deaf, so it ends by itself
   async function listen(b) {
     if (ear) { if (!APPLE) try { ear.r.stop(); } catch (e) {} clearTimeout(ear.dog); const e = ear; ear.dog = setTimeout(() => e.end(), 2500); b.querySelector('b').textContent = 'One moment…'; return; } // tapped again: finished speaking
-    const q = L.qs[L.at], me = ear = { r: new SR(), text: '', hit: new Set(), err: '' }, r = me.r, note_ = $('#lb .lmic p'), spans = $$('#lb .said>span'), want = [], home = [];
-    q.show.split(' ').forEach((w, i) => words(w).forEach(x => { want.push(x); home.push(i); }));
+    const q = L.qs[L.at], me = ear = { r: new SR(), text: '', hit: new Set(), err: '' }, r = me.r, note_ = $('#lb .lmic p'), spans = q.free ? [] : $$('#lb .said>span'), want = [], home = [];
+    (q.free ? q.sayAns : q.show).split(' ').forEach((w, i) => words(w).forEach(x => { want.push(x); home.push(i); }));
     quiet(); sound(false); b.classList.add('rec'); b.querySelector('b').textContent = 'Listening…'; note_.textContent = '';
     r.lang = 'fr-FR'; r.interimResults = true; r.maxAlternatives = 4; r.continuous = false;
     const paint = () => spans.forEach((x, i) => { const mine = home.map((h, k) => h === i ? k : -1).filter(k => k >= 0); x.classList.toggle('yes', mine.length > 0 && mine.every(k => me.hit.has(k))); });
@@ -379,11 +382,12 @@ window.Trip = app => {
     };
     r.onerror = e => { me.err = e.error; };
     me.end = lost => {
-      if (ear !== me) return; stopEar(); if (!b.isConnected || L.done) return; b.classList.remove('rec'); b.querySelector('b').textContent = 'Tap to speak';
+      if (ear !== me) return; stopEar(); if (!b.isConnected || L.done) return; b.classList.remove('rec'); b.querySelector('b').textContent = q.free ? 'Tap to answer' : 'Tap to speak';
       if (me.ok) { L.heard = true; return result(true); }
       if (/not-allowed/.test(me.err) && me.err !== 'service-not-allowed') { toast('The microphone is off for this app. Skipping the speaking part.'); hushTill = Date.now() + 9e5; return skipTalk(); }
       if (/service-not-allowed|language|audio-capture|network|start/.test(me.err)) deaf = 2; else if (!me.text && (lost || me.err === 'aborted' || (q.mute = (q.mute || 0) + 1) > 1)) deaf++; else if (!me.text) { note_.textContent = 'I didn’t hear anything. Tap and try again.'; return; }
       if (!me.text) { if (!canRec()) { hushTill = Date.now() + 9e5; return skipTalk(); } q.cmp = true; return ask(); }
+      if (q.free) return more.heard(me.text);
       react(who(), false); if (++q.tries < 3) { fx.drop(); note_.textContent = `I heard: “${me.text}”. Try once more!`; return; }
       L.done = L.heard = true; L.first--; $('#lb').classList.add('locked'); $('#lf').className = 'lf up'; $('#lf').innerHTML = `<div class="lres"><div><b>Good effort! Let’s move on.</b><p>${esc(q.show)}</p></div><span class="lagain"><button data-replay aria-label="Listen again">${ic.ear}</button><button data-replay="slow" aria-label="Listen slowly">${ic.slow}</button></span></div><button class="lgo" data-next>Continue</button>`; // three tries and no penalty
     };
@@ -412,7 +416,7 @@ window.Trip = app => {
   function count(node, to) { if (calm) { node.textContent = to; return; } let i = 0; const s = Math.max(1, Math.round(to / 20)), t = setInterval(() => { i = Math.min(to, i + s); node.textContent = i; fx.count(); if (i >= to || !node.isConnected) clearInterval(t); }, 45); }
   function reward(n, { pct, title, xp, mins }) {
     const t = st(), firstToday = !today().xp, was = t.d[n.id] || 0, before = BADGES.filter(b => b[2]()).length, stops = n.type === 'stop' ? 'l' : n.type === 'story' || n.type === 'radio' ? 's' : 'l';
-    earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); if (n.max) t.d[n.id] = Math.min(n.max, was + 1); if (n.stop) n.stop.w.forEach(x => { t.rev[x.id] = t.rev[x.id] || app.rev.first(); }); save();
+    earn(xp, { [stops]: 1, ...(pct >= 90 && stops === 'l' ? { p: 1 } : {}) }); if (n.max) t.d[n.id] = Math.min(n.max, was + 1); if (n.stop) more.learned(n, was).forEach(x => { t.rev[x.id] = t.rev[x.id] || app.rev.first(); }); save();
     const steps = [];
     steps.push(() => { fx.win(); if (pct >= 70) confetti(); open(`<div class="lend">${A.char(n.type === 'radio' ? 'M' : pick(Object.keys(C.cast)), 'dance')}<h2>${esc(title)}</h2><div class="lstats"><div class="s1"><span>Points</span><b data-c="${xp}">0</b></div>${pct == null ? '' : `<div class="s2"><span>${pct >= 90 ? 'Amazing' : 'Good'}</span><b><i data-c="${pct}">0</i>%</b></div>`}<div class="s3"><span>${mins < 3 ? 'Speedy' : 'Committed'}</span><b>${mins}<i>m</i></b></div></div></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); const c = $('#tl .ch'), v = Object.keys(C.cast).find(k => c.classList.contains('ch-' + k)); setTimeout(() => c.isConnected && speak(v, pick(C.cheers.end), false, c), 900); $$('#tl [data-c]').forEach(b => count(b, +b.dataset.c)); });
     if (firstToday) steps.push(() => { fx.chest(); const s = streak(), ds = days(), d = new Date(); open(`<div class="lend"><div class="bigflame">${ic.flame}</div><h2>${s === 1 ? 'Day 1. Here we go!' : `${s} days in a row`}</h2><div class="lweek">${Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 6 + i); return `<div class="${ds[key(x)]?.xp ? 'on' : ''}"><span>${ds[key(x)]?.xp ? ic.check : ''}</span>${x.toLocaleDateString('en', { weekday: 'short' })}</div>`; }).join('')}</div><p>A few minutes a day is enough.</p></div><div class="lf"><button class="lgo" data-step>Continue</button></div>`, 'end'); });
@@ -485,7 +489,7 @@ window.Trip = app => {
   // ---------- taps inside the full-screen part ----------
   box.addEventListener('pointerdown', e => { if (e.target.closest('.lacc')) e.preventDefault(); });
   box.addEventListener('click', async e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; prime();
+    const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('hear')) return; const d = b.dataset; prime(); if (more.tap(d)) return;
     if ('x' in d) {
       if (L && L.qs && (L.at > 0 || L.done)) { if (L.done && L.at + 1 >= L.qs.length) return next(); if (L.n.type !== 'review') { if (L.done) L.at++; paused = L; toast('Your place is kept'); } save(); }
       haptic(); return close(false);
@@ -508,5 +512,6 @@ window.Trip = app => {
     else if (d.t) { if (!b.classList.contains('used')) tile(+d.t); } else if (d.l) tile(+d.l); else if (d.p) pair(b);
     else if (d.a) { const i = $('#lin'); i.setRangeText(d.a, i.selectionStart, i.selectionEnd, 'end'); i.focus(); i.oninput(); }
   });
-  return { mood() { const ds = days(), w = Object.keys(ds).filter(k => ds[k].xp).sort().pop(); return { xp: today().xp || 0, streak: streak(), away: w ? Math.round((Date.parse(key() + 'T12:00') - Date.parse(w + 'T12:00')) / 864e5) : 0 }; }, release: letGo => { quiet(); letGo(el); primed = false; if (ac) try { ac.suspend(); } catch (e) {} }, bump: xp => { earn(xp); save(); }, home, quiet, sayBuilt, close: () => { if (!box.hidden) close(false); } };
+  const more = window.TripMore({ $, $$, esc, shuffle, app, ALL, NODES, C, A, ic, Q, S, lvl, st, save, some, gloss, bare, plain, low, nb, rich, open, close: () => close(false), begin, reward, speak, quiet, wake, canTalk, L: () => L, due: dueWords, unhush: () => { hushTill = 0; }, cityNow: () => NODES[Math.max(0, current())].ci, file: x => { const s = find(x.v, x.raw || x.fr); return s ? file(url(s)) : Promise.reject(Error('no voice')); } });
+  return { why: more.forTopic, line: more.line, walking: more.walking, mood() { const ds = days(), w = Object.keys(ds).filter(k => ds[k].xp).sort().pop(); return { xp: today().xp || 0, streak: streak(), away: w ? Math.round((Date.parse(key() + 'T12:00') - Date.parse(w + 'T12:00')) / 864e5) : 0 }; }, release: letGo => { quiet(); letGo(el); primed = false; if (ac) try { ac.suspend(); } catch (e) {} }, bump: xp => { earn(xp); save(); }, home, quiet, sayBuilt, close: () => { if (!box.hidden) close(false); } };
 };

@@ -10,7 +10,7 @@
 <meta name="author" content="yid">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="apple-touch-icon" href="icon-180.png?v=40">
+<link rel="apple-touch-icon" href="icon-180.png?v=41">
 <link rel="manifest" href="manifest.json">
 <title>Defterim</title>
 <!--
@@ -311,6 +311,7 @@ nav button.on svg{transform:scale(1.08)}
 .lnline,.lntiles{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-bottom:8px}
 .lnline button,.lntiles button{border:0;background:var(--card2);border-radius:12px;min-height:46px;padding:0 14px;font-size:17px}
 .lntiles .used{opacity:.25}
+.wgap{display:block;margin-top:14px;font-size:20px;line-height:1.4;font-weight:600}.wgap u{display:inline-block;min-width:74px;text-align:center;text-decoration:none;border-bottom:2px solid currentColor}
 .lnsay{display:flex;justify-content:flex-end;margin:6px 0}
 .lnfb{border-radius:18px;padding:14px 16px;margin:14px 0 10px;background:var(--acc-soft)}
 .lnfb.ok{background:var(--ok-soft)}
@@ -322,7 +323,7 @@ nav button.on svg{transform:scale(1.08)}
 #boot .nm{left:0;right:0;text-align:center;font-weight:500;letter-spacing:-.045em;line-height:1;opacity:0}
 .opening #main,.opening #nav,.opening .fab,.opening .topbar{visibility:hidden}
 </style>
-<link rel="stylesheet" href="trip/trip.css?v=40">
+<link rel="stylesheet" href="trip/trip.css?v=41">
 </head>
 <body data-tab="words">
 <div id="boot" aria-hidden="true"></div>
@@ -655,14 +656,16 @@ window.shinoWink = (c, t = 0) => { // c: the box around the drawing
 <div class="toast" id="toast"></div>
 <div id="upp" role="status"><i></i><span></span></div>
 
-<script src="voice/engine.js?v=40"></script>
-<script src="lessons.js?v=40"></script>
-<script src="learn.js?v=40"></script>
-<script src="trip/course.js?v=40"></script>
-<script src="trip/words.js?v=40"></script>
-<script src="trip/art.js?v=40"></script>
-<script src="trip/sounds.js?v=40"></script>
-<script src="trip/trip.js?v=40"></script>
+<script src="voice/engine.js?v=41"></script>
+<script src="lessons.js?v=41"></script>
+<script src="learn.js?v=41"></script>
+<script src="trip/course.js?v=41"></script>
+<script src="trip/words.js?v=41"></script>
+<script src="trip/art.js?v=41"></script>
+<script src="trip/sounds.js?v=41"></script>
+<script src="trip/rules.js?v=41"></script>
+<script src="trip/more.js?v=41"></script>
+<script src="trip/trip.js?v=41"></script>
 <script>
 /* Defterim — made by yid */
 (async () => {
@@ -882,11 +885,12 @@ function unlockAudio() {
 }
 // Safari only counts these as a real tap (not pointerdown)
 ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
-document.addEventListener('visibilitychange', () => { // leaving the app, or locking the phone: nothing of ours stays behind as "now playing"
-  if (!document.hidden) return; clearTimeout(keepAlive && keepAlive.rest); voiceTok++; try { speechSynthesis.cancel(); } catch (e) {} stopTaking();
+const leaving = () => { // leaving the app, or locking the phone: nothing of ours stays behind as "now playing", except listen and repeat, which is meant to go on
+  if (!document.hidden || trip.walking()) return; clearTimeout(keepAlive && keepAlive.rest); voiceTok++; try { speechSynthesis.cancel(); } catch (e) {} stopTaking();
   [keepAlive, voiceEl, meEl].forEach(letGo); voicePrimed = false; trip.release(letGo);
   try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {} try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
-});
+};
+document.addEventListener('visibilitychange', leaving);
 
 var speakTimer = null, lastUtter = null;
 // ---------- built-in (offline, female) voice: plays as a normal sound, so the silent switch doesn't mute it ----------
@@ -1406,11 +1410,16 @@ $('#wAcc').addEventListener('click', e => { const b = e.target.closest('button')
 function startWrite() {
   const ask = poolFor(pickList);
   if (!ask.length) return pickList === '__today' && !part && db.words.length ? nothing('À demain !', 'Done for today. ' + nextLook(), 'Practise all words', allWords) : nothing('Nothing here yet', 'There are no words to write here.', 'Practise all words', allWords);
-  mode = 'write'; run++; wz = byNeed(ask).slice(0, 10).map((w, i) => ({ w, ear: i % 3 === 2 })); qz = wz.slice(); wi = 0; qScore = 0; pane('write'); showW();
+  mode = 'write'; run++; wz = byNeed(ask).slice(0, 10).map((w, i) => ({ w, ear: i % 3 === 2, gap: i % 3 !== 2 && gapOf(w) })); qz = wz.slice(); wi = 0; qScore = 0; pane('write'); showW();
 }
+const gapOf = w => { // the word inside the example you wrote yourself: whole, or its longest part
+  const ex = w.ex || '', low = ex.toLowerCase(), core = noArt(w.fr.toLowerCase().replace(/\(.*?\)/g, '').replace(/[.?!¿¡]/g, '').trim()), letter = c => !!c && /[\p{L}]/u.test(c);
+  for (const t of [core, ...core.split(/[\s’']+/).filter(x => x.length > 3).sort((a, b) => b.length - a.length)]) { if (!t) continue; for (let i = low.indexOf(t); i >= 0; i = low.indexOf(t, i + 1)) if (!letter(low[i - 1]) && !letter(low[i + t.length])) return ex.trim().length > t.length + 3 && { a: ex.slice(0, i), t: ex.slice(i, i + t.length), b: ex.slice(i + t.length) }; }
+  return null;
+};
 function showW() {
-  if (wi >= wz.length) return finish(); const { w, ear, again } = wz[wi]; wDone = false;
-  $('#wQ').innerHTML = ear ? '<span class="ask">write what you hear</span><button class="lnear" id="wEar" aria-label="Listen again">' + SPEAK + '</button>' : `<span class="ask">write it in French</span><span class="qboth means">${[['en', '🇬🇧'], ['tr', '🇹🇷']].filter(([l]) => hasL(w, l)).map(([l, f]) => `<span class="ml">${f} ${esc(w[l])}</span>`).join('')}</span>`;
+  if (wi >= wz.length) return finish(); const { w, ear, again, gap } = wz[wi]; wDone = false;
+  $('#wQ').innerHTML = ear ? '<span class="ask">write what you hear</span><button class="lnear" id="wEar" aria-label="Listen again">' + SPEAK + '</button>' : `<span class="ask">write it in French</span><span class="qboth means">${[['en', '🇬🇧'], ['tr', '🇹🇷']].filter(([l]) => hasL(w, l)).map(([l, f]) => `<span class="ml">${f} ${esc(w[l])}</span>`).join('')}</span>${gap ? `<span class="wgap">${esc(gap.a)}<u></u>${esc(gap.b)}</span>` : ''}`; if (gap && !ear) $('#wQ .ask').textContent = 'write the missing part of your sentence';
   $('#wSay').hidden = true; if (ear) $('#wEar').onclick = () => say(w.fr);
   $('#wCount').textContent = again ? 'Once more' : `${wi + 1} of ${qz.length} · ${qScore} right`; $('#wBar').style.width = wi / wz.length * 100 + '%';
   const i = $('#wIn'); i.value = ''; i.readOnly = false; $('#wFb').innerHTML = ''; $('#wGo').textContent = 'Check'; $('#wAcc').hidden = false; if (!hush) i.focus({ preventScroll: true }); if (ear && !hush) say(w.fr); hush = false;
@@ -1418,12 +1427,12 @@ function showW() {
 const tidyFr = s => norm(s).replace(/\(.*?\)/g, ' ').replace(/[.,!?…:;«»"]/g, ' ').replace(/\s+/g, ' ').trim(), noArt = s => s.replace(/^(une?|des|du|de la|la|le|les) |^(de l'|l')/, '');
 function checkW() {
   if (mode !== 'write') return; if (wDone) { wi++; return showW(); }
-  const { w, again } = wz[wi], v = $('#wIn').value; if (!v.trim()) return toast('Write your answer first');
-  const g = tidyFr(v), all = [w.fr, ...w.fr.split(/\s*[\/,]\s*/)].map(tidyFr).filter(Boolean); let ok = all.includes(g), note = 'Right';
+  const { w, again, gap } = wz[wi], v = $('#wIn').value; if (!v.trim()) return toast('Write your answer first');
+  const g = tidyFr(v), all = [w.fr, ...w.fr.split(/\s*[\/,]\s*/), ...(gap ? [gap.t] : [])].map(tidyFr).filter(Boolean); let ok = all.includes(g), note = 'Right';
   if (ok) { if (![w.fr, ...w.fr.split(/\s*[\/,]\s*/)].some(x => x.trim().toLowerCase().replace(/[’']/g, "'") === v.trim().toLowerCase().replace(/[’']/g, "'"))) note = 'Right, compare the accents'; }
   else if (all.some(a => noArt(a) === noArt(g))) { ok = true; note = 'Right, but learn it with its article'; } else if (all.some(a => slip(g, a))) { ok = true; note = 'Almost, check the spelling'; }
-  wDone = true; if (!again) { answered(w, ok); if (ok) qScore++; save(); } if (!ok && !again) wz.push({ w, again: true });
-  $('#wFb').innerHTML = `<div class="wfb ${ok ? 'ok' : ''}"><b>${ok ? note : 'Not quite'}</b><span>${esc(w.fr)}</span></div>`; $('#wIn').readOnly = true; $('#wAcc').hidden = true; $('#wGo').textContent = 'Continue'; $('#wSay').hidden = false; $('#wSay').onclick = () => say(w.fr); haptic(); say(w.fr);
+  wDone = true; if (!again) { answered(w, ok); if (ok) qScore++; save(); } if (!ok && !again) wz.push({ w, again: true, gap });
+  $('#wFb').innerHTML = `<div class="wfb ${ok ? 'ok' : ''}"><b>${ok ? note : 'Not quite'}</b><span>${esc(w.fr)}</span>${ok ? '' : trip.line(trip.why({ ans: gap ? gap.t : w.fr }, v))}</div>`; if (gap) { const u = $('#wQ u'); if (u) u.textContent = gap.t; } $('#wIn').readOnly = true; $('#wAcc').hidden = true; $('#wGo').textContent = 'Continue'; $('#wSay').hidden = false; $('#wSay').onclick = () => say(gap ? w.ex : w.fr); haptic(); say(gap ? w.ex : w.fr);
 }
 $('#wGo').onclick = checkW; $('#wIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); checkW(); } };
 
@@ -1575,7 +1584,7 @@ const learnApi = {
     if (db.words.some(w => sameWord(w, nw))) return false;
     db.words.push({ id: uid(), ...nw, ex: '', note: '', list, level: 0, star: false, created: Date.now() }); if (!many) { save(); renderList(); } return true;
   },
-  silent: silentWavUrl
+  silent: silentWavUrl, verbs: () => lessons.allVerbs(), leave: () => leaving(), why: (c, given) => trip.line(trip.why(c, given))
 };
 const lessons = window.Learn(learnApi), trip = window.Trip(learnApi);
 const learn = { home(first) {
@@ -1591,7 +1600,7 @@ requestAnimationFrame(placeNav);
 // ---------- updates ----------
 // Every open (and every return to the app) asks the site which version is newest.
 // If it is newer than this one, the stored copy is replaced and the app reloads itself.
-const VERSION = 40;
+const VERSION = 41;
 $$('.ver').forEach(e => e.textContent = 'version ' + VERSION);
 window.appBusy = () => !!document.querySelector('.sheet.on') || !$('#tl').hidden || !$('#s-lesson').hidden || vDownloading || !!($('#bulk').value.trim() || $('#cbToken').value) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
   || mode === 'cards' && seen > 0 || mode === 'write' && wi > 0 || mode === 'quiz' && (qi > 0 || qLock); // typing, a lesson, a round: an update waits for these

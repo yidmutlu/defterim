@@ -43,7 +43,7 @@ window.Learn = app => {
 
   // ---------- questions: { ask, q, say, opts | tiles | type, ans, full, note } ----------
   const others = (x, pool, f) => { const out = []; for (const o of shuffle(pool)) { const v = f(o); if (v !== f(x) && !out.includes(v)) out.push(v); if (out.length === 3) break; } return out; };
-  const choice = (x, pool, f) => ({ ans: f(x), opts: shuffle([f(x), ...others(x, pool, f)]) });
+  const choice = (x, pool, f) => ({ who: v => pool.find(o => f(o) === v), ans: f(x), opts: shuffle([f(x), ...others(x, pool, f)]) });
   const both = x => `${x.fr} = ${x.en}`;
   const fr = x => x.fr;
   function pickMean(x, pool) { return { ask: 'What does it mean?', q: x.fr, say: x.fr, full: both(x), ...choice(x, pool, mean) }; }
@@ -103,7 +103,7 @@ window.Learn = app => {
       const ls = rows(u.text), long = f => (f.match(/\p{L}+/gu) || []).sort((a, b) => b.length - a.length)[0];
       const gaps = ls.map(([who, f, en]) => ({ who, f, en, w: long(f) })).filter(g => g.w.length > 3);
       const qs = [...rows(u.more).map(([q, ok, a, b]) => ({ ask: 'About the dialogue', q, say: q, ov: o => o, opts: shuffle([ok, a, b]), ans: ok, full: ok })),
-        ...shuffle(gaps).slice(0, 5).map(g => ({ ask: `Complete what ${g.who} says`, q: g.f.replace(g.w, '___'), ov: o => g.f.replace(g.w, o), hint: g.en, after: g.f, full: `${g.f} = ${g.en}`, ...choice(g, gaps, x => x.w.toLowerCase()) }))];
+        ...shuffle(gaps).slice(0, 5).map(g => ({ ask: `Complete what ${g.who} says`, q: g.f.replace(g.w, '___'), ov: o => g.f.replace(g.w, o), hint: g.en, after: g.f, full: `${g.f} = ${g.en}`, ...choice(g, gaps, x => x.w.toLowerCase()), who: null }))];
       return begin(u, `<p class="lede">Tap a line to hear it and see what it means.</p>${ls.map(([who, f, en]) => `<button class="lnl" data-say="${esc(f)}"><small>${esc(who)}</small><b>${esc(f)}</b><span>${esc(en)}</span></button>`).join('')}`, qs);
     }
     if (u.kind === 'verbs') {
@@ -150,6 +150,7 @@ window.Learn = app => {
     $('#lsFb').innerHTML = `<div class="lnfb ${ok ? 'ok' : 'bad'}"><b>${ok ? slip ? 'Almost, check the spelling' : accent ? 'Right, watch the accents' : 'Right' : 'Not quite'}</b><span class="exs"><span>${esc(c.full)}</span><button class="icon" data-say="${esc(c.after || c.say || c.ans)}" aria-label="Listen again">${SPEAK}</button></span></div><button class="btn block" data-next>Continue</button>`;
     $('#lsFb').scrollIntoView({ block: 'end' }); haptic();
     $$('#lsBody .optw [hidden]').forEach(b => { b.hidden = false; });
+    if (!ok) $('#lsFb .lnfb').insertAdjacentHTML('beforeend', app.why(c, given)); // one line that says why, when a rule is sure
     if (c.after) say(c.after);
   }
   function finish() {
@@ -184,6 +185,6 @@ window.Learn = app => {
     $$('#lsTiles button').forEach(b => b.classList.toggle('used', picked.includes(+b.dataset.t)));
     $('#lsLine').innerHTML = picked.map(i => `<button data-t="${i}">${esc(queue[at].tiles[i])}</button>`).join('');
   }
-  const allVerbs = () => window.LESSONS.verbs.flatMap(u => rows(u[1])).map(([inf, en, f, pp, aux]) => { const v = { inf, en, f: f.split(','), pp, aux }; return { inf, en, forms: [...new Set([...[0, 2, 3, 4, 5].flatMap(t => forms(v, t)), pp])] }; });
+  const allVerbs = () => window.LESSONS.verbs.flatMap(u => rows(u[1])).map(([inf, en, f, pp, aux]) => { const v = { inf, en, f: f.split(','), pp, aux }; return { inf: v.inf, en: v.en, pp: v.pp, aux: v.aux, at: TENSES.map((_, t) => forms(v, t)), forms: [...new Set([...[0, 2, 3, 4, 5].flatMap(t => forms(v, t)), pp])] }; });
   return { home, allVerbs };
 };
